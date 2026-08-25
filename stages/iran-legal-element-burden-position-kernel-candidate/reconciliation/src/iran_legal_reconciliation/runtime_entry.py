@@ -41,6 +41,7 @@ ALLOWED_OPERATIONS = (
     "workflow_select",
     "case_analyze",
     "inference_assess",
+    "position_assess",
     "predraft_check",
 )
 
@@ -106,6 +107,10 @@ class RuntimeEntry:
         self.router = GovernedWorkflowRouter(
             self.service.repository,
             actor_class=self.actor.authorization_class.value,
+        )
+        from .position_kernel import PositionKernel
+        self.position_kernel = PositionKernel(
+            self.service.repository, actor_class=self.actor.authorization_class.value
         )
 
     # ---------------------------------------------------------------- dispatch
@@ -355,6 +360,20 @@ class RuntimeEntry:
                 audit_event_ids=outcome.audit_event_ids,
             )
         return self._ok(**outcome.to_dict())
+
+    def _op_position_assess(self, payload: dict[str, Any]) -> dict[str, Any]:
+        from .position_kernel import PositionRequest
+        case_id = self._require_case_id(payload)
+        request = PositionRequest.from_payload(case_id, payload)
+        assessment = self.position_kernel.assess(request)
+        return self._ok(
+            case_id=case_id,
+            run_id=assessment.run_id,
+            audit_correlation_id=assessment.audit_correlation_id,
+            position=assessment.to_dict(),
+            deterministic_kernel=True,
+            model_provider_used=False,
+        )
 
     def _op_predraft_check(self, payload: dict[str, Any]) -> dict[str, Any]:
         case_id = self._require_case_id(payload)

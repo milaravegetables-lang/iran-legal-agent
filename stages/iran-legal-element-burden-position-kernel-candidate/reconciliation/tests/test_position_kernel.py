@@ -87,4 +87,21 @@ class PositionKernelTests(unittest.TestCase):
         p=self._payload(); p["elements"]=[]
         result=self.assess(p); self.assertEqual(result.status.value,"BLOCKED")
 
+    def test_runtime_entry_exposes_bounded_position_assess(self):
+        from iran_legal_reconciliation.runtime_entry import RuntimeEntry
+        with tempfile.TemporaryDirectory() as td:
+            entry=RuntimeEntry(Path(td))
+            created=entry.handle({"operation":"case_create","payload":{"title":"entry kernel"}})
+            self.assertTrue(created["ok"])
+            cid=created["case_id"]
+            repo=entry.service.repository
+            auth=repo.create_record(cid,RecordType.AUTHORITY,{"title":"rule"},{"source":"test"},status="VERIFIED")
+            fact=repo.create_record(cid,RecordType.FACT,{"fact":"x"},{"source":"test"},status="VERIFIED")
+            ev=repo.create_record(cid,RecordType.EVIDENCE,{"description":"x"},{"source":"test"},status="VERIFIED")
+            response=entry.handle({"operation":"position_assess","payload":{"case_id":cid,"rule_statement":"rule","rule_origin":"HUMAN_SUPPLIED","authority_refs":[auth.record_id],"currentness_required":False,"elements":[{"element_id":"E1","requirement":"x","fact_refs":[fact.record_id],"evidence_refs":[ev.record_id]}]}})
+            self.assertTrue(response["ok"])
+            self.assertEqual(response["position"]["position_status"],"SUPPORTED")
+            self.assertTrue(response["deterministic_kernel"])
+            self.assertFalse(response["model_provider_used"])
+
 if __name__ == "__main__": unittest.main()
