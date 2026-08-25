@@ -1,0 +1,21 @@
+{
+  "stage_family": "IRAN-LEGAL-ELEMENT-BURDEN-POSITION-KERNEL-001",
+  "attempt": "Original",
+  "status": "FROZEN_PENDING_VALIDATION_AND_INDEPENDENT_REVIEW",
+  "frozen_at_utc": "2026-08-25T22:41:14.3846140Z",
+  "repository": "milaravegetables-lang/iran-legal-agent",
+  "branch": "stage/element-burden-position-kernel-001",
+  "candidate_commit": "2de1dcba78e2607e1c2a5fde00f7b8437da201da",
+  "candidate_root": "stages/iran-legal-element-burden-position-kernel-candidate",
+  "candidate_tree_sha256": "7532758928fa0ff5e6976f668105378c233c2897197241f64dd725d749113cc0",
+  "candidate_file_count": 295,
+  "parent_routing_tree_sha256": "2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13",
+  "parent_routing_file_count": 287,
+  "runtime_tree_sha256": "8d0c9a17a8e67eb4d4d868d2237be0456670b031a68489048323f73f92da14fc",
+  "runtime_file_count": 256,
+  "mutation_count": 1,
+  "candidate_mutation_closed": true,
+  "candidate_bytes_must_not_change": true,
+  "independent_review_required": true,
+  "author_is_eligible_reviewer": false
+}
