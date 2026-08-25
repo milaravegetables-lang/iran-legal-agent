@@ -5,3 +5,5 @@ evidence/** -text
 
 # Binary archives
 *.zip binary
+
+stages/** -text

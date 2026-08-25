@@ -1,9 +1,8 @@
 {
-  "STAGE": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001",
-  "CORRECTIVE_SUCCESSOR": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
+  "STAGE": "IRAN-LEGAL-ELEMENT-BURDEN-POSITION-KERNEL-001",
   "FAILED_PREDECESSOR": "14994a690a703666a952030b7993e696ac95cb4f91db58e0745c446592673918",
   "FROZEN_CS1_INPUT": "b65c87607ce556ed7b39b24eec25797c5abf329aaaeb67905d172968d2335e3b",
-  "PRIOR_STAGE": "IRAN-LEGAL-BASELINE-RECONCILIATION-001-CS1",
+  "PRIOR_STAGE": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
   "MODE": "Apply",
   "generated_at": "2026-08-24T23:26:41+00:00",
   "RECONCILIATION_ARCHITECTURE": "B - incremental reconciliation onto the FULL v0.3.0-rc2 runtime",
@@ -27,9 +26,9 @@
     "replaced_full_runtime": false
   },
   "CANDIDATE": {
-    "root": "C:\\Users\\milad\\Desktop\\q\\iran-legal-workflow-routing-candidate-cs1",
-    "tree_sha256": "2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13",
-    "file_count": 287,
+    "root": "stages/iran-legal-element-burden-position-kernel-candidate",
+    "tree_sha256": "7532758928fa0ff5e6976f668105378c233c2897197241f64dd725d749113cc0",
+    "file_count": 295,
     "file_count_rule": {
       "description": "regular files under the candidate root, excluding caches, runtime data, compiled/database artifacts, and the manifest itself",
       "excluded_path_parts": [
@@ -52,7 +51,7 @@
     },
     "isolated": true,
     "mutations_applied": 1,
-    "mutation_input": "iran-legal-workflow-routing-candidate@14994a690a703666a952030b7993e696ac95cb4f91db58e0745c446592673918"
+    "mutation_input": "Routing CS1@2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13"
   },
   "REGISTRY_IDENTITY": {
     "tool_contract_count": 58,
@@ -157,5 +156,53 @@
     "official Iranian source live access (all 38 adapters fail closed)",
     "human legal acceptance",
     "live Cursor workspace subagent acceptance"
-  ]
+  ],
+  "PARENT_ROUTING_TREE_SHA256": "2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13",
+  "PARENT_ROUTING_FILE_COUNT": 287,
+  "FORMAL_REASONING_FAMILY_STATUS": "FAIL_CLOSED_ATTEMPT_CEILING_EXHAUSTED",
+  "FAILED_REASONING_DONOR_SHA256": "a7c6daeff352b16a9862d065e6c9bc0fa38e295c25a99844be9ed49f682ca51a",
+  "KERNEL_SCOPE": [
+    "COMMON_POSITION_CONTRACT",
+    "DEDUCTIVE_ELEMENT_GATING",
+    "BURDEN_EVIDENCE_SUFFICIENCY",
+    "SUPPORTED_ADVERSARIAL_POSITION",
+    "CONTRADICTION_PRIMITIVE"
+  ],
+  "KERNEL_PROHIBITIONS": [
+    "INDUCTIVE",
+    "ABDUCTIVE",
+    "ANALOGICAL",
+    "COUNTERFACTUAL",
+    "FULL_CONTRADICTION_REASONING",
+    "LITIGATION_STRATEGY",
+    "MODEL_PROVIDER_ENABLEMENT",
+    "OFFICIAL_ADAPTER_ENABLEMENT"
+  ],
+  "RUNTIME_PRESERVATION": {
+    "file_count": 256,
+    "tree_sha256": "8d0c9a17a8e67eb4d4d868d2237be0456670b031a68489048323f73f92da14fc",
+    "status": "BYTE_IDENTICAL"
+  },
+  "ATTEMPT": "Original",
+  "FAILED_DONOR": {
+    "stage": "IRAN-LEGAL-FORMAL-REASONING-ENGINE-001-CS1",
+    "tree_sha256": "a7c6daeff352b16a9862d065e6c9bc0fa38e295c25a99844be9ed49f682ca51a",
+    "file_count": 305,
+    "role": "READ_ONLY_DONOR_ONLY",
+    "promotion_allowed": false
+  },
+  "POSITION_KERNEL": {
+    "version": "1.0.0",
+    "operation": "position_assess",
+    "production_modules": 4,
+    "runtime_tool_contract_delta": 0,
+    "schema_migration_delta": 0,
+    "model_provider_calls": 0,
+    "external_actions": 0
+  },
+  "GOVERNANCE_ARTIFACTS": {
+    "STAGE-CONTRACT.md": "e52306edaef698c9aa1f830e4799b9d335085b1d3b33721a523138b84400711a",
+    "DONOR-DISPOSITION.md": "681ab5a8b88bcf08c20bd3cec9948056f04ade29604ab22d24adfdd3a32ab4bc",
+    "ACCEPTANCE-CONTRACT.md": "e5f21e7a3a1acc87eb8fc64cb81f517103bf02f6f0772a890a6bd379084c0a0a"
+  }
 }
