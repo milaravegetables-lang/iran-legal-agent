@@ -6,7 +6,7 @@ Curated repository for the accepted Iran Legal Agent workspace and runtime basel
 - Routing CS1: `2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13` (287 governed files)
 - Runtime subtree: `8d0c9a17a8e67eb4d4d868d2237be0456670b031a68489048323f73f92da14fc` (256 governed files)
 - Routing policy: `1.1.0`
-- Active agent SHA-256: `120a83c521191e6c13613782595dc5b655b55ac6c31a094bda2177dc981d1b3f`
+- Active agent SHA-256: `120a83c521191e6c13613782595dc5e655b55ac6c31a094bda2177dc981d1b3f`
 
 ## Repository layout
 - `workspace/` — active Cursor agent, project skill, 20 legal Project Sources, Project Instructions, source/workflow manifests.
