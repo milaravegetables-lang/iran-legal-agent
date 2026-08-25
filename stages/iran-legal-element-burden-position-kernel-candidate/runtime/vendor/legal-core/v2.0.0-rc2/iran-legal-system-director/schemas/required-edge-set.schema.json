@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/required-edge-set.schema.json",
+  "title": "Iran Legal required-edge-set record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "edge_set_id": {
+      "type": "string",
+      "pattern": "^EDGESET-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^WF-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_gate_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+          },
+          "target_gate_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Satisfied",
+              "Pending",
+              "Broken"
+            ]
+          }
+        },
+        "required": [
+          "source_gate_id",
+          "target_gate_id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "edge_set_id",
+    "case_id",
+    "workflow_id",
+    "edges"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "target cannot complete before required source",
+    "Broken edge blocks affected draft"
+  ],
+  "x-cross-reference-rules": [
+    "both gates exist in corresponding gate set"
+  ],
+  "x-failure-codes": [
+    "REQUIRED-EDGE-MISSING",
+    "EDGE-ORDER-VIOLATION"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "edge_set_id": "EDGESET-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "workflow_id": "WF-RESEARCH-CURRENT-LAW",
+      "edges": [
+        {
+          "source_gate_id": "GATE-CASE-ID",
+          "target_gate_id": "GATE-SOURCE",
+          "status": "Satisfied"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "incident_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "test_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "evidence_hash": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "incident_id",
+    "test_id",
+    "status",
+    "evidence_hash"
+  ],
+  "additionalProperties": false
+}

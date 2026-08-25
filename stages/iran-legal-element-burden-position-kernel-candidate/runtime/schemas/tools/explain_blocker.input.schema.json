@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "blocker_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "run_id",
+    "blocker_code"
+  ],
+  "additionalProperties": false
+}

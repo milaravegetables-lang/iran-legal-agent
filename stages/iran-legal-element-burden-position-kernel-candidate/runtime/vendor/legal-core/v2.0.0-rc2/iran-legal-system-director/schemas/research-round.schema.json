@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/research-round.schema.json",
+  "title": "Iran Legal research-round record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "research_round_id": {
+      "type": "string",
+      "pattern": "^RROUND-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "research_plan_id": {
+      "type": "string",
+      "pattern": "^RPLAN-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "snapshot_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "new_authority_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "no_gain": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Complete",
+        "Partial",
+        "Unavailable",
+        "Stopped"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "research_round_id",
+    "research_plan_id",
+    "sequence",
+    "query",
+    "adapter_ids",
+    "snapshot_ids",
+    "new_authority_count",
+    "no_gain",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "two consecutive no-gain rounds stop retrieval",
+    "Unavailable invokes bounded fallback"
+  ],
+  "x-cross-reference-rules": [
+    "adapter/snapshot IDs exist and round sequence is unique per plan"
+  ],
+  "x-failure-codes": [
+    "RESEARCH-NO-GAIN",
+    "ADAPTER-UNAVAILABLE",
+    "RESEARCH-ROUND-DUPLICATE"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "research_round_id": "RROUND-DEMO-001",
+      "research_plan_id": "RPLAN-DEMO-001",
+      "sequence": 1,
+      "query": "demo",
+      "adapter_ids": [
+        "SA-NAT-QAVANIN"
+      ],
+      "snapshot_ids": [],
+      "new_authority_count": 0,
+      "no_gain": true,
+      "status": "Partial"
+    }
+  ]
+}

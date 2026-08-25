@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/fact.schema.json",
+  "title": "Iran Legal fact record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "fact_id": {
+      "type": "string",
+      "pattern": "^FACT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fact_type": {
+      "type": "string",
+      "enum": [
+        "asserted",
+        "admitted",
+        "disputed",
+        "inferred",
+        "unknown"
+      ]
+    },
+    "event_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "entity_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Supported",
+        "Contradicted",
+        "Pending",
+        "Excluded"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "fact_id",
+    "case_id",
+    "matter_id",
+    "statement",
+    "fact_type",
+    "event_date",
+    "entity_ids",
+    "evidence_ids",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Pending->Supported|Contradicted|Excluded",
+    "upstream change invalidates dependent claim"
+  ],
+  "x-cross-reference-rules": [
+    "all entity/evidence IDs share case_id"
+  ],
+  "x-failure-codes": [
+    "FACT-ANCHOR-MISSING",
+    "FACT-CROSS-CASE"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "fact_id": "FACT-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "statement": "ابلاغ ادعا شده است",
+      "fact_type": "asserted",
+      "event_date": null,
+      "entity_ids": [
+        "ENTITY-DEMO-001"
+      ],
+      "evidence_ids": [
+        "EVID-DEMO-001"
+      ],
+      "status": "Pending"
+    }
+  ]
+}

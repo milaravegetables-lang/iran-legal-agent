@@ -1,0 +1,328 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "package": "iran-legal-system-director",
+  "release_class": "RC2 candidate",
+  "file_count_excluding_runtime_and_resource_manifests": 63,
+  "files_excluding_runtime_and_resource_manifests": [
+    {
+      "path": "SKILL.md",
+      "sha256": "423fb66179e627e90ad0a94c957826f529a9b26de7537d26308a48d8c6596726",
+      "bytes": 4653
+    },
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "55e7b0b9b065dd3a2b16c78c465df6468adbba2437183fa8af57a5a47b017263",
+      "bytes": 203
+    },
+    {
+      "path": "manifests/coverage-registry.json",
+      "sha256": "0d9f44323e0416c00382cc1d99f8038d33c318c9969112b6a82b077a65970880",
+      "bytes": 81774
+    },
+    {
+      "path": "manifests/interface-registry.json",
+      "sha256": "79dcfafbdc75f724692ca7a7ee6dc2947b07296bac4c86a651a71849d3ba09d4",
+      "bytes": 18952
+    },
+    {
+      "path": "manifests/observability-contract.json",
+      "sha256": "9978dc20236dfe8f6cf683f2551b35c89e27e6250e069d4f7bafa8be55ccd108",
+      "bytes": 948
+    },
+    {
+      "path": "manifests/performance-budgets.json",
+      "sha256": "b661b6f8519534777de8a03748da26420a36372a95205c1a003341381880c5ae",
+      "bytes": 741
+    },
+    {
+      "path": "manifests/schema-registry.json",
+      "sha256": "bcbdc9130e01a453088a0b3b13bfb9717cea90b375849e3b5cd29062a1a552f3",
+      "bytes": 5889
+    },
+    {
+      "path": "manifests/source-adapter-registry.json",
+      "sha256": "61bae899283696b1fdb4be8d15ee54d988f7dbc1e9babfaaeeadb47182606f9c",
+      "bytes": 77946
+    },
+    {
+      "path": "manifests/state-persistence-contract.json",
+      "sha256": "ae15e2e6171ee542567a44162d8a4c956f92ad9ffe286e97c98fb8bd6a98fe48",
+      "bytes": 835
+    },
+    {
+      "path": "manifests/workflow-registry.json",
+      "sha256": "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b",
+      "bytes": 137410
+    },
+    {
+      "path": "references/civil-criminal-operations.md",
+      "sha256": "296914935cd9cc706bb077bfb1be42d135ed5bfc57ecbd36b1c61a15fcc50867",
+      "bytes": 6763
+    },
+    {
+      "path": "references/contracts-operations.md",
+      "sha256": "019b99cf8e292f720f9a2f9fd0f764646a1bc0d39e994af679aebe79472fb778",
+      "bytes": 6910
+    },
+    {
+      "path": "references/diagnostics-observability-performance-v2.md",
+      "sha256": "feb5c36ac66e7b13a5c4d44722c0cc610dd0b6c384280017041348695d103319",
+      "bytes": 794
+    },
+    {
+      "path": "references/diagnostics.md",
+      "sha256": "3e2501afc8b6067c911e9e2f98042dae091f63bce0b93fb0d772659e0d5e29ec",
+      "bytes": 5531
+    },
+    {
+      "path": "references/document-review.md",
+      "sha256": "45f2d99376f27920f44e434bb60c982fe1596f8039d02058fcfa6f1f29bc3044",
+      "bytes": 6619
+    },
+    {
+      "path": "references/drafting-citation.md",
+      "sha256": "6df69003c8a629c149ef1a5d5467412a3083fa9870983e336aaba6b4f70ae920",
+      "bytes": 7226
+    },
+    {
+      "path": "references/drafting-enforcement-v2.md",
+      "sha256": "9a6aafcd42cbf256a834d58a47dfebb4d9f0884ebb5de5dcc7aabab10e6e1f3e",
+      "bytes": 789
+    },
+    {
+      "path": "references/evidence-document-v2.md",
+      "sha256": "0198ac80ee879d27c25f83e625249b0c8551060ccb8bb1b0c52c2f276c51b462",
+      "bytes": 781
+    },
+    {
+      "path": "references/expert-medical-traffic.md",
+      "sha256": "ee9b4fb3dda6ae021ce7e52fde66ff80895a015c78aa899678d39c95c1bcaba1",
+      "bytes": 7777
+    },
+    {
+      "path": "references/kernel-v2.md",
+      "sha256": "66d75be5830201699081d48bd1a22775d87e2e1c6925ee0baecf57c8b78d0cfa",
+      "bytes": 1182
+    },
+    {
+      "path": "references/matter-state-v2.md",
+      "sha256": "9462b628d8aff2f593e38f5f9fe3594e6d4ec712f2f5dd9da34790b2ecf3cc83",
+      "bytes": 935
+    },
+    {
+      "path": "references/orchestration-integrity.md",
+      "sha256": "146cf97354212c9e7522b00a6380b82c089a671e7fa3dcef1b3a9b214bf991fb",
+      "bytes": 5682
+    },
+    {
+      "path": "references/police-statement-first-contact-v2.md",
+      "sha256": "ec1874b4f04ab74c7d0b06e62076c3e82179ddc4b97033e64aafedb7b33fbec4",
+      "bytes": 1169
+    },
+    {
+      "path": "references/practice-procedure-operations-v2.md",
+      "sha256": "e7c639ef6b344b42677c3dc830a444e05f2240beb418eb862dd15d6793e24a55",
+      "bytes": 3743
+    },
+    {
+      "path": "references/procedure-venue-v2.md",
+      "sha256": "836e4f47fe872ff782af399eebfe87e5dd27c3ecd3f2d61a2741c8ad141c672a",
+      "bytes": 694
+    },
+    {
+      "path": "references/question-workflow-v2.md",
+      "sha256": "8e9ff8a8256302599298196783de34e2240e6bab4dfa0b010ea9d598f78bc0a3",
+      "bytes": 1013
+    },
+    {
+      "path": "references/retrieval-expert-calculation-v2.md",
+      "sha256": "7333e5466026611ba94415bc18c26a10afa57bf9f06ae93fcea162f2a0421f7e",
+      "bytes": 914
+    },
+    {
+      "path": "references/routing-depth.md",
+      "sha256": "339e6ce58b28a7e17a734b8975665ac840df880b2d27397e81c392d9ba4cff7f",
+      "bytes": 3977
+    },
+    {
+      "path": "references/source-authority-citator-v2.md",
+      "sha256": "126de8ed95be01572f4007b55e1fc1cc1fa6a6b1dd1166b358a3152ac8fbe756",
+      "bytes": 787
+    },
+    {
+      "path": "references/source-authority-temporal.md",
+      "sha256": "6eaad6202005e25a70f12e047c11a23e93e716d9ed7840a7894bf4939003783d",
+      "bytes": 3363
+    },
+    {
+      "path": "references/specialist-playbooks.md",
+      "sha256": "9dda5cc18c9ebdb4ea0f4c2b4176f9733854a3962bd39ad91f3ffc89e172cb4a",
+      "bytes": 8300
+    },
+    {
+      "path": "schemas/authority-edge.schema.json",
+      "sha256": "79c3b93b9863bc628ca473e7712d3b6d9a7f6949bf25613f66548c9f63f38258",
+      "bytes": 2164
+    },
+    {
+      "path": "schemas/authority.schema.json",
+      "sha256": "5a83a468fb201444042da153dc028247311197b768bd152f346bfbc6a20ec571",
+      "bytes": 2327
+    },
+    {
+      "path": "schemas/case.schema.json",
+      "sha256": "a489ebdc97f7cc1391251ac747adfebe6beaf29dcb03db3e716373a65ab438ec",
+      "bytes": 2259
+    },
+    {
+      "path": "schemas/citator-result.schema.json",
+      "sha256": "e32fc7b28579b7b3fef1a3c7915414ba94ce5a73b73f024b220b35482f81a651",
+      "bytes": 2514
+    },
+    {
+      "path": "schemas/client-intake.schema.json",
+      "sha256": "93fed173a1498047954bcde94630b7b748132381f48463bc7d836c62c74e7e4c",
+      "bytes": 3164
+    },
+    {
+      "path": "schemas/component-state.schema.json",
+      "sha256": "9bb2193a401f6b213605471d18001380c9f1a0feffd96e5659016050ccd465d9",
+      "bytes": 2760
+    },
+    {
+      "path": "schemas/conflict-check.schema.json",
+      "sha256": "3b96b2c261c8544cf4bda12f253d78f56d58a7da359ec230667857eebd9e02fe",
+      "bytes": 2884
+    },
+    {
+      "path": "schemas/deadline.schema.json",
+      "sha256": "e328751b0901746fdeb2964d73937afbb8b6c5f46b1b874be81e1b70ccb4a149",
+      "bytes": 2434
+    },
+    {
+      "path": "schemas/docket-event.schema.json",
+      "sha256": "292db0e56ccf4b4ad19822f0740d7873ab751924e34c9cb486faea49f5113997",
+      "bytes": 3017
+    },
+    {
+      "path": "schemas/document.schema.json",
+      "sha256": "d8991310a459c8f892b9d24966c55bb189b07ba806cd945bf34be533daf7675f",
+      "bytes": 2313
+    },
+    {
+      "path": "schemas/draft-state.schema.json",
+      "sha256": "9afc2311a3aad8e23ada269f49991142cd4fd9f20b4003575b5c4cc7e73e86d8",
+      "bytes": 2437
+    },
+    {
+      "path": "schemas/engagement.schema.json",
+      "sha256": "0309593d088667d13503f48832612de67fc09160c3379afbc65776ce17db6271",
+      "bytes": 3191
+    },
+    {
+      "path": "schemas/entity.schema.json",
+      "sha256": "ef816c959bf481367153a2aebb7d2a6e90c073d9760cb0643fd611d9e6ab1fdd",
+      "bytes": 2173
+    },
+    {
+      "path": "schemas/evidence.schema.json",
+      "sha256": "b328d4e3ad31b5450065293356ee34972c93f8426caa252673a0883ad839e26c",
+      "bytes": 2242
+    },
+    {
+      "path": "schemas/expert-question.schema.json",
+      "sha256": "dc1b4fa8c08f74a5e285496ccee915cb239aff9bab1802eb02b6e5c38948656f",
+      "bytes": 2307
+    },
+    {
+      "path": "schemas/expert-report-audit.schema.json",
+      "sha256": "93d265bcdcb9dc5d97a422f7ce21bed236c49b9f507eedbee52efec880d4a2fd",
+      "bytes": 2583
+    },
+    {
+      "path": "schemas/fact.schema.json",
+      "sha256": "fa65ba8256df5723d2da03e0cbc21dd709cfe6db7b106e4d36faa9d8ebd6b5ae",
+      "bytes": 2648
+    },
+    {
+      "path": "schemas/filing-event.schema.json",
+      "sha256": "b741b5991da4a98d3c0850b27620246658f738892fd99ca5b1dca375c92cbb9a",
+      "bytes": 3352
+    },
+    {
+      "path": "schemas/human-review.schema.json",
+      "sha256": "76b13fd9f0b1875083fa79b893e8f496c721587ad5af79f947543c41b4628518",
+      "bytes": 2383
+    },
+    {
+      "path": "schemas/incident.schema.json",
+      "sha256": "5d087899eeab70882ffe3ebfb1e47c633fcef53f72aae3a02d157a8d02b4f23f",
+      "bytes": 2231
+    },
+    {
+      "path": "schemas/matter.schema.json",
+      "sha256": "862c044f4b64bf27b7497e88ff9fc50957ab95f36afef87f33debf0de680cd01",
+      "bytes": 2231
+    },
+    {
+      "path": "schemas/pre-draft-integrity.schema.json",
+      "sha256": "98bd437b44a07eea9b5362870476d5e24945037600f96143267c079456d7d9d9",
+      "bytes": 2740
+    },
+    {
+      "path": "schemas/procedure-venue.schema.json",
+      "sha256": "2aecd0cb25312ad22f5e65d10a690e4d0baa2e884a03ce7ca88763db7a4cab4d",
+      "bytes": 2862
+    },
+    {
+      "path": "schemas/question.schema.json",
+      "sha256": "6dc31987fcfcb9d15becc3273185dc5b19f09dffb6a0acd41df91758ff135395",
+      "bytes": 2389
+    },
+    {
+      "path": "schemas/regression.schema.json",
+      "sha256": "b0f26da48f9d863f508ac6a2eb61ea77ce9b5edbce3080af5d89561794cb96e3",
+      "bytes": 2256
+    },
+    {
+      "path": "schemas/rendition-manifest.schema.json",
+      "sha256": "51755b04d1852d828944915e5d86768484fc4cb54b5d8672e9626e37d66f08dd",
+      "bytes": 2581
+    },
+    {
+      "path": "schemas/required-edge-set.schema.json",
+      "sha256": "0836ce74406cb3f1aa51a0382ca2724ffd98326d6dd1e171a0fa631dd473059c",
+      "bytes": 2359
+    },
+    {
+      "path": "schemas/required-gate-set.schema.json",
+      "sha256": "794a1d49793fdb72392148107c849080c927aaf24078fb160255197468094b18",
+      "bytes": 3397
+    },
+    {
+      "path": "schemas/research-plan.schema.json",
+      "sha256": "2bd2eb3bad3137d81e6f2fd3d1e8d77d1a4bbe790c818716b42db2ab8dd05651",
+      "bytes": 2326
+    },
+    {
+      "path": "schemas/research-round.schema.json",
+      "sha256": "f7de9481f802d8eeb0d8c22a39b57f3f88d6aafa492f94e2bc60a57b883754e2",
+      "bytes": 2519
+    },
+    {
+      "path": "schemas/source-snapshot.schema.json",
+      "sha256": "65880250d00e3595939b6afbe4c09a8ee2a45629ef67751a15475c2d03e86873",
+      "bytes": 2494
+    },
+    {
+      "path": "schemas/workflow.schema.json",
+      "sha256": "aa569eb725ce4ba265755c3f63bb9246b2fc0df348998fa308d9e5c84b5e3a52",
+      "bytes": 2319
+    }
+  ],
+  "workflow_count": 48,
+  "schema_count": 32,
+  "interface_count": 16,
+  "adapter_count": 38,
+  "live_acceptance": "Pending"
+}

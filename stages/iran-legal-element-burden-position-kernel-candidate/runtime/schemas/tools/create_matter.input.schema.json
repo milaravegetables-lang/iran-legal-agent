@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "provenance": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

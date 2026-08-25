@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "GOV-AGENTIC-REV2",
+      "claim_requirement_supported": "All authoritative scope, constraints, target deliverables, and release gates.",
+      "required_authority_level": "authoritative user instruction",
+      "preferred_primary_locator": "upload/FINAL-WORK-PROMPT-IRAN-LEGAL-AGENT-BOUNDED-ACTUAL-MODEL-PLANNER-EXECUTOR-v0.2.0-rc1-REV2 (1).md",
+      "fallback_source_class": "none; block on ambiguity",
+      "freshness_version_jurisdiction_boundary": "Revision 2; runtime mission only; no substitute legal doctrine",
+      "acquisition_method": "local uploaded bytes",
+      "completeness_check": "full file read and SHA-256 bound",
+      "failure_behavior": "BLOCKED_AGENTIC_BASELINE_IDENTITY_OR_SCOPE"
+    },
+    {
+      "source_id": "BASELINE-RC1-P1FIX1",
+      "claim_requirement_supported": "Exact predecessor, DEF-014 source-host invariant, rollback identity.",
+      "required_authority_level": "exact signed-off supplied release bytes",
+      "preferred_primary_locator": "iran-legal-agent-v0.1.0-rc1-p1fix1-MASTER-COMPLETE-DELIVERY.zip",
+      "fallback_source_class": "none; exact hash required",
+      "freshness_version_jurisdiction_boundary": "v0.1.0-rc1-p1fix1 only",
+      "acquisition_method": "bounded local archive inspection",
+      "completeness_check": "outer hash + member safety + manifest + inner checksums",
+      "failure_behavior": "BLOCKED_AGENTIC_BASELINE_IDENTITY"
+    },
+    {
+      "source_id": "CORE-RC2",
+      "claim_requirement_supported": "Protected legal contracts, workflows, gates, edges, source registry.",
+      "required_authority_level": "exact protected legal-core bytes",
+      "preferred_primary_locator": "vendor/legal-core/v2.0.0-rc2/CORE-INTEGRITY.json",
+      "fallback_source_class": "none; exact hash required",
+      "freshness_version_jurisdiction_boundary": "IRAN LEGAL SYSTEM DIRECTOR v2.0.0-rc2; Iranian legal domain",
+      "acquisition_method": "embedded integrity and nested ZIP verification",
+      "completeness_check": "65 expanded members and nested content hash",
+      "failure_behavior": "BLOCKED_AGENTIC_BASELINE_IDENTITY"
+    },
+    {
+      "source_id": "OPENAI-FUNCTION-CALLING-2026-08-14",
+      "claim_requirement_supported": "Strict function/structured output constraints and host-owned tool authorization.",
+      "required_authority_level": "official OpenAI documentation",
+      "preferred_primary_locator": "https://developers.openai.com/api/docs/guides/function-calling",
+      "fallback_source_class": "official OpenAI documentation only",
+      "freshness_version_jurisdiction_boundary": "verified 2026-08-14; platform behavior, not legal doctrine",
+      "acquisition_method": "official web documentation verification",
+      "completeness_check": "strict schema / tool input-output behavior reviewed",
+      "failure_behavior": "platform compliance marked UNVERIFIED; do not rely on SDK behavior"
+    },
+    {
+      "source_id": "OPENAI-STRUCTURED-OUTPUTS-2026-08-14",
+      "claim_requirement_supported": "Strict JSON schema mode requirements for model proposals.",
+      "required_authority_level": "official OpenAI documentation",
+      "preferred_primary_locator": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "fallback_source_class": "official OpenAI documentation only",
+      "freshness_version_jurisdiction_boundary": "verified 2026-08-14; platform behavior, not legal doctrine",
+      "acquisition_method": "official web documentation verification",
+      "completeness_check": "strict mode, root object, all required fields, additionalProperties reviewed",
+      "failure_behavior": "platform compliance marked UNVERIFIED; fail closed"
+    },
+    {
+      "source_id": "OPENAI-AGENTS-GUIDE-2026-08-14",
+      "claim_requirement_supported": "Agents SDK runner/tool loop comparison and host-loop decision.",
+      "required_authority_level": "official OpenAI documentation",
+      "preferred_primary_locator": "https://developers.openai.com/api/docs/guides/agents",
+      "fallback_source_class": "official OpenAI documentation only",
+      "freshness_version_jurisdiction_boundary": "verified 2026-08-14; platform behavior, not legal doctrine",
+      "acquisition_method": "official web documentation verification",
+      "completeness_check": "runner ownership, sessions, tool loop boundaries reviewed",
+      "failure_behavior": "do not select SDK runner by assumption"
+    },
+    {
+      "source_id": "OPENAI-TOOLS-2026-08-14",
+      "claim_requirement_supported": "Function/hosted tool distinction and hosted tool non-use decision.",
+      "required_authority_level": "official OpenAI documentation",
+      "preferred_primary_locator": "https://developers.openai.com/api/docs/guides/tools",
+      "fallback_source_class": "official OpenAI documentation only",
+      "freshness_version_jurisdiction_boundary": "verified 2026-08-14; platform behavior, not legal doctrine",
+      "acquisition_method": "official web documentation verification",
+      "completeness_check": "hosted/function tool scope reviewed",
+      "failure_behavior": "hosted tools remain disabled"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/engagement.schema.json",
+  "title": "Iran Legal engagement record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "engagement_id": {
+      "type": "string",
+      "pattern": "^ENGAGE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "client_intake_id": {
+      "type": "string",
+      "pattern": "^INTAKE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "conflict_check_id": {
+      "type": "string",
+      "pattern": "^CONFLICT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "authorized_scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "excluded_scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "authority_document_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "fee_terms_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Recorded",
+        "NotApplicable"
+      ]
+    },
+    "confidentiality_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Recorded",
+        "Restricted"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Active",
+        "Blocked",
+        "Terminated",
+        "Closed"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "engagement_id",
+    "case_id",
+    "client_intake_id",
+    "conflict_check_id",
+    "authorized_scope",
+    "excluded_scope",
+    "authority_document_ids",
+    "fee_terms_status",
+    "confidentiality_status",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Draft->Active|Blocked",
+    "Active->Terminated|Closed",
+    "scope expansion requires a new verified authorization state"
+  ],
+  "x-cross-reference-rules": [
+    "intake and conflict records share case_id",
+    "authority documents resolve before representation-dependent action"
+  ],
+  "x-failure-codes": [
+    "ENGAGEMENT-CONFLICT-UNCLEAR",
+    "ENGAGEMENT-SCOPE-UNCLEAR",
+    "ENGAGEMENT-AUTHORITY-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "engagement_id": "ENGAGE-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "client_intake_id": "INTAKE-DEMO-001",
+      "conflict_check_id": "CONFLICT-DEMO-001",
+      "authorized_scope": [
+        "analysis only"
+      ],
+      "excluded_scope": [
+        "filing"
+      ],
+      "authority_document_ids": [],
+      "fee_terms_status": "Pending",
+      "confidentiality_status": "Pending",
+      "status": "Draft"
+    }
+  ]
+}

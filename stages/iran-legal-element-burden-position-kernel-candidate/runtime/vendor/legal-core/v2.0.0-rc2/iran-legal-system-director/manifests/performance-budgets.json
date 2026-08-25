@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "classification": "internal architecture budgets; not OpenAI product/token limits",
+  "max_question_fanout": 24,
+  "max_active_workflows": 4,
+  "max_active_domains": 4,
+  "max_research_rounds": 3,
+  "max_fallbacks_per_plan": 2,
+  "max_source_snapshots_per_run": 40,
+  "max_documents_per_batch": 50,
+  "context_summary_max_characters": 12000,
+  "tool_timeout_seconds": 30,
+  "parser_timeout_seconds": 20,
+  "max_retry_per_component": 1,
+  "no_gain_stop_after_consecutive_rounds": 2,
+  "partial_batch_rule": "Record processed/total, omitted IDs and resume point; never mark Complete.",
+  "degraded_mode_rule": "Emit partial output, blocker, stop reason and Human handoff; never silently widen a budget."
+}

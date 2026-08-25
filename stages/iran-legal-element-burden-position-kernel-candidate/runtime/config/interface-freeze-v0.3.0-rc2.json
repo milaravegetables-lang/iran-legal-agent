@@ -1,0 +1,37 @@
+{
+  "runtime_version": "v0.3.0-rc2",
+  "baseline_runtime_version": "v0.3.0-rc1",
+  "tool_contract_baseline_version": "v0.2.0-rc1",
+  "protected_core": {
+    "identity": "IRAN LEGAL SYSTEM DIRECTOR v2.0.0-rc2",
+    "immutable": true,
+    "expected_sha256": "2db96ab460d14944b1f05e4c07e4290a1fe62bc36d8d559a1ef07254b1ad2053"
+  },
+  "runtime_tool_count": 58,
+  "planner_visible_tool_count_max": 3,
+  "planner_source_refresh_exposure": "DENIED",
+  "chatgpt_bridge": {
+    "changed": false,
+    "reason": "Corrective freshness controls remain a local operator boundary; no live bridge acceptance is claimed."
+  },
+  "preserved_local_interfaces": [
+    "LegalAgentService.register_source_watch",
+    "LegalAgentService.observe_source_snapshot",
+    "LegalAgentService.get_source_freshness",
+    "legal-agent source-freshness status|register|observe"
+  ],
+  "corrective_semantics": [
+    "read-time TTL reconciliation",
+    "retrieval-bound trusted time",
+    "strict immutable document identity",
+    "exact observed snapshot lineage",
+    "idempotent unique watch registration",
+    "atomic source observation transaction",
+    "strict protected-core projections",
+    "hash-pinned expiring adapter acceptance artifacts"
+  ],
+  "network_fetch_enabled_by_default": false,
+  "embedded_scheduler_enabled": false,
+  "automatic_legal_effect_promotion": false,
+  "automatic_conclusion_rewrite": false
+}

@@ -1,0 +1,15 @@
+{
+  "BINDING_STATUS": "BOUND",
+  "manifest_path": "C:\\Users\\milad\\Desktop\\q\\حقوقی\\runtime\\current-source-manifest.json",
+  "project_instructions_bound": true,
+  "project_instructions_expected_sha256": "41415241ba690b359a2b28b8839f27cdb0f7258501ec382539b8ae833048b08d",
+  "project_instructions_actual_sha256": "41415241ba690b359a2b28b8839f27cdb0f7258501ec382539b8ae833048b08d",
+  "source_count_expected": 20,
+  "source_count_verified": 20,
+  "mismatches": [],
+  "missing": [],
+  "manifest_sha256": "cbe4a3d47b6087b406c643ad496fd4e4d1e13de96dc95a65ce9f945acd850e40",
+  "workflow_evidence_map_sha256": "39a527357649fb29fc608f04018996ef0db05e1cd327ca633dd7da3793dd0b56",
+  "bound_runtime_version": "0.3.0-rc2",
+  "binding_rule": "Legal-source content authority comes from the current rc2 sources. Runtime contracts are never changed merely because sources are newer."
+}

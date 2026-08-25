@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/draft-state.schema.json",
+  "title": "Iran Legal draft-state record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "draft_state_id": {
+      "type": "string",
+      "pattern": "^DRAFT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "draft_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "upstream_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Candidate",
+        "Fresh",
+        "Stale",
+        "Blocked"
+      ]
+    },
+    "human_review_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^HREVIEW-[A-Z0-9-]+$"
+    },
+    "live_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Complete",
+        "Failed"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "draft_state_id",
+    "case_id",
+    "matter_id",
+    "draft_hash",
+    "upstream_fingerprint",
+    "status",
+    "human_review_id",
+    "live_status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Candidate->Fresh|Blocked",
+    "upstream change -> Stale",
+    "Stale requires revalidation before Fresh"
+  ],
+  "x-cross-reference-rules": [
+    "human review and all upstream records share case"
+  ],
+  "x-failure-codes": [
+    "DRAFT-STALE",
+    "PRE-DRAFT-INTEGRITY-FAIL",
+    "LIVE-ACCEPTANCE-PENDING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "draft_state_id": "DRAFT-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "draft_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "upstream_fingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+      "status": "Candidate",
+      "human_review_id": null,
+      "live_status": "Pending"
+    }
+  ]
+}

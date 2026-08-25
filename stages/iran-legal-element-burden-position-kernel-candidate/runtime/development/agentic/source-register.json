@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "GOV-AGENTIC-REV2",
+      "title_identity": "FINAL AUTHORITATIVE WORK PROMPT — REVISION 2",
+      "role_authority": "authoritative user instruction",
+      "locator": "upload/FINAL-WORK-PROMPT-IRAN-LEGAL-AGENT-BOUNDED-ACTUAL-MODEL-PLANNER-EXECUTOR-v0.2.0-rc1-REV2 (1).md",
+      "version_date": "Revision 2",
+      "jurisdiction_scope": "authorized runtime successor mission",
+      "status": "verified",
+      "coverage": "complete",
+      "sha256": "e7e8363cd3c038c4c663b183db533e6721dcea3ec6f8898f77ae97c5c7d2f920",
+      "supported_requirement_prefixes": ["REQ-AG-"],
+      "conflicts_limitations": "Does not itself prove platform or legal-source facts."
+    },
+    {
+      "source_id": "BASELINE-RC1-P1FIX1",
+      "title_identity": "IRAN LEGAL AGENT RC1 P1-FIX1 Master",
+      "role_authority": "exact predecessor and rollback source",
+      "locator": "iran-legal-agent-runtime-v0.1.0-rc1-p1fix1-delivery/iran-legal-agent-v0.1.0-rc1-p1fix1-MASTER-COMPLETE-DELIVERY.zip",
+      "version_date": "v0.1.0-rc1-p1fix1",
+      "jurisdiction_scope": "runtime baseline",
+      "status": "verified",
+      "coverage": "complete",
+      "sha256": "201238e7115235ea61dc41d378f2f99976776ae0d441a7c8288c95b5832a2e34",
+      "supported_requirement_prefixes": ["REQ-AG-002", "REQ-AG-003", "REQ-AG-033"],
+      "conflicts_limitations": "Protected input; never mutated."
+    },
+    {
+      "source_id": "CORE-RC2",
+      "title_identity": "IRAN LEGAL SYSTEM DIRECTOR v2.0.0-rc2",
+      "role_authority": "protected legal-core contract",
+      "locator": "vendor/legal-core/v2.0.0-rc2/CORE-INTEGRITY.json",
+      "version_date": "v2.0.0-rc2",
+      "jurisdiction_scope": "Iranian legal domain core",
+      "status": "verified",
+      "coverage": "complete",
+      "sha256": "2db96ab460d14944b1f05e4c07e4290a1fe62bc36d8d559a1ef07254b1ad2053",
+      "supported_requirement_prefixes": ["REQ-AG-003", "REQ-AG-008", "REQ-AG-010", "REQ-AG-018", "REQ-AG-025"],
+      "conflicts_limitations": "Frozen; runtime may read but not modify it."
+    },
+    {
+      "source_id": "OPENAI-FUNCTION-CALLING-2026-08-14",
+      "title_identity": "Function calling | OpenAI API",
+      "role_authority": "official platform documentation",
+      "locator": "https://developers.openai.com/api/docs/guides/function-calling",
+      "version_date": "verified 2026-08-14",
+      "jurisdiction_scope": "OpenAI platform/runtime implementation",
+      "status": "verified",
+      "coverage": "partial",
+      "retrieval_evidence": "official documentation opened through Web search; strict function schema and host tool-loop claims used",
+      "supported_requirement_prefixes": ["REQ-AG-004", "REQ-AG-006", "REQ-AG-013"],
+      "conflicts_limitations": "No live provider execution; exact future SDK behavior must be reverified before a production change."
+    },
+    {
+      "source_id": "OPENAI-STRUCTURED-OUTPUTS-2026-08-14",
+      "title_identity": "Structured outputs | OpenAI API",
+      "role_authority": "official platform documentation",
+      "locator": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "version_date": "verified 2026-08-14",
+      "jurisdiction_scope": "OpenAI platform/runtime implementation",
+      "status": "verified",
+      "coverage": "partial",
+      "retrieval_evidence": "official documentation opened through Web search; strict JSON schema limitations used",
+      "supported_requirement_prefixes": ["REQ-AG-006", "REQ-AG-013"],
+      "conflicts_limitations": "No model call accepted as evidence."
+    },
+    {
+      "source_id": "OPENAI-AGENTS-GUIDE-2026-08-14",
+      "title_identity": "Agents guide | OpenAI API",
+      "role_authority": "official platform documentation",
+      "locator": "https://developers.openai.com/api/docs/guides/agents",
+      "version_date": "verified 2026-08-14",
+      "jurisdiction_scope": "OpenAI platform/runtime implementation",
+      "status": "verified",
+      "coverage": "partial",
+      "retrieval_evidence": "official documentation opened through Web search; SDK runner versus host-owned loop comparison used",
+      "supported_requirement_prefixes": ["REQ-AG-004", "REQ-AG-020", "REQ-AG-021"],
+      "conflicts_limitations": "SDK not selected for this bounded release."
+    },
+    {
+      "source_id": "OPENAI-TOOLS-2026-08-14",
+      "title_identity": "Tools guide | OpenAI API",
+      "role_authority": "official platform documentation",
+      "locator": "https://developers.openai.com/api/docs/guides/tools",
+      "version_date": "verified 2026-08-14",
+      "jurisdiction_scope": "OpenAI platform/runtime implementation",
+      "status": "verified",
+      "coverage": "partial",
+      "retrieval_evidence": "official documentation opened through Web search; function versus hosted tool distinction used",
+      "supported_requirement_prefixes": ["REQ-AG-004", "REQ-AG-007", "REQ-AG-019"],
+      "conflicts_limitations": "Hosted tools and external network tools remain disabled."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "ActorContext": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "authorization_class": {
+          "$ref": "#/$defs/AuthorizationClass"
+        }
+      },
+      "required": [
+        "actor_id",
+        "authorization_class"
+      ],
+      "title": "ActorContext",
+      "type": "object"
+    },
+    "AuthorizationClass": {
+      "enum": [
+        "PUBLIC_READ",
+        "CASE_READER",
+        "CASE_EDITOR",
+        "LEGAL_OPERATOR",
+        "HUMAN_REVIEWER",
+        "SYSTEM"
+      ],
+      "title": "AuthorizationClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "tool_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Tool Id",
+      "type": "string"
+    },
+    "case_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "request_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "actor": {
+      "$ref": "#/$defs/ActorContext"
+    },
+    "arguments": {
+      "additionalProperties": true,
+      "title": "Arguments",
+      "type": "object"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Id"
+    }
+  },
+  "required": [
+    "tool_id",
+    "case_id",
+    "request_id",
+    "actor",
+    "arguments"
+  ],
+  "title": "ToolInvocation",
+  "type": "object"
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "agent_baseline": {
+    "actual_path": "/workspace/scratch/630d14737163/iran-legal-agent-runtime-v0.1.0-rc1-p1fix1-delivery/iran-legal-agent-v0.1.0-rc1-p1fix1-MASTER-COMPLETE-DELIVERY.zip",
+    "byte_size": 924357,
+    "computed_sha256": "201238e7115235ea61dc41d378f2f99976776ae0d441a7c8288c95b5832a2e34",
+    "expected_sha256": "201238e7115235ea61dc41d378f2f99976776ae0d441a7c8288c95b5832a2e34",
+    "archive_member_count": 17,
+    "unsafe_paths": 0,
+    "symlinks": 0,
+    "duplicate_normalized_paths": 0,
+    "manifest_status": "PASS",
+    "internal_checksum_status": "PASS",
+    "baseline_release_gate": "PASS",
+    "source_archive_sha256": "66e31dca852f1f0627595bb69d2e68cf9c03e1ba3e5a64c6ca357aac3af2273f",
+    "source_tree_before_mutation_sha256": "fd6e860e1966a1bd1635b805e05a06812f603e77c9f082ad1e1c8093a94a2cfb"
+  },
+  "legal_core": {
+    "core_id": "IRAN-LEGAL-SYSTEM-DIRECTOR",
+    "core_version": "2.0.0-rc2",
+    "core_content_hash": "2db96ab460d14944b1f05e4c07e4290a1fe62bc36d8d559a1ef07254b1ad2053",
+    "core_custody": "embedded vendor/core integrity manifest verified",
+    "core_integrity": "PASS",
+    "expanded_members_verified": 65
+  },
+  "extraction": {
+    "method": "agent-authoring/safe_zip_intake.py",
+    "master_staging_root": "/workspace/scratch/630d14737163/v0.2-input-custody-master",
+    "runtime_staging_root": "/workspace/scratch/630d14737163/iran-legal-agent-runtime-v0.2.0-rc1-staging",
+    "executed_baseline_scripts": false
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/authority-edge.schema.json",
+  "title": "Iran Legal authority-edge record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "authority_edge_id": {
+      "type": "string",
+      "pattern": "^AUTHEDGE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "from_authority_id": {
+      "type": "string",
+      "pattern": "^AUTH-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "to_authority_id": {
+      "type": "string",
+      "pattern": "^AUTH-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "relation": {
+      "type": "string",
+      "enum": [
+        "AMENDS",
+        "REPEALS",
+        "IMPLEMENTS",
+        "INTERPRETS",
+        "SUPERSEDES",
+        "EXCEPTS",
+        "CITES",
+        "RELATED"
+      ]
+    },
+    "evidence_snapshot_id": {
+      "type": "string",
+      "pattern": "^SNAPSHOT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Candidate",
+        "Verified",
+        "Rejected",
+        "Pending"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "authority_edge_id",
+    "from_authority_id",
+    "to_authority_id",
+    "relation",
+    "evidence_snapshot_id",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Candidate->Verified|Rejected|Pending",
+    "relation cannot be inferred from URL/title alone"
+  ],
+  "x-cross-reference-rules": [
+    "both authorities and evidence snapshot exist"
+  ],
+  "x-failure-codes": [
+    "CITATOR-RELATION-UNSUPPORTED",
+    "AUTHORITY-NODE-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "authority_edge_id": "AUTHEDGE-DEMO-001",
+      "from_authority_id": "AUTH-DEMO-001",
+      "to_authority_id": "AUTH-DEMO-002",
+      "relation": "CITES",
+      "evidence_snapshot_id": "SNAPSHOT-DEMO-001",
+      "status": "Candidate"
+    }
+  ]
+}

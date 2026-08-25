@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "document_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "filename": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "content_base64": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16000000
+    },
+    "provenance": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "document_id",
+    "filename",
+    "content_base64",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "required_trace_fields": [
+    "run_id",
+    "trace_id",
+    "case_id",
+    "matter_id",
+    "workflow_ids",
+    "question_ids",
+    "route_decisions",
+    "gate_set_id",
+    "gate_events",
+    "edge_set_id",
+    "edge_events",
+    "source_snapshot_ids",
+    "citator_result_ids",
+    "research_round_ids",
+    "expert_audit_ids",
+    "calculation_ids",
+    "blockers",
+    "invalidation_events",
+    "handoff_events",
+    "recovery_events",
+    "final_status"
+  ],
+  "event_fields": [
+    "event_id",
+    "timestamp",
+    "component_id",
+    "owner_id",
+    "input_hash",
+    "output_hash",
+    "status",
+    "error_code",
+    "retry_count",
+    "duration_ms",
+    "sensitive_data_class"
+  ],
+  "privacy": "Log identifiers, hashes and minimal facts; do not duplicate sensitive document content.",
+  "termination": "Every trace ends Complete, Partial, Blocked, HandedOff or Failed with explicit stop reason."
+}

@@ -1,0 +1,896 @@
+{
+  "stage": "IRAN-LEGAL-BASELINE-RECONCILIATION-001",
+  "registry_source": "runtime/vendor/legal-core/v2.0.0-rc2/iran-legal-system-director/manifests/workflow-registry.json",
+  "registry_sha256": "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b",
+  "registry_workflow_count": 48,
+  "registry_declared_count": 48,
+  "workflows_rewritten": 0,
+  "workflows_generated": 0,
+  "official_source_adapters_runtime_verified": 0,
+  "classification_counts": {
+    "PARTIALLY_SUPPORTED": 17,
+    "SUPPORTED": 31
+  },
+  "workflows": [
+    {
+      "WORKFLOW-ID": "WF-RESEARCH-CURRENT-LAW",
+      "TITLE": "Research current law",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-RESEARCH-LEGAL-PROPOSITION",
+      "TITLE": "Research a legal proposition",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-ANALYZE-JUDGMENT",
+      "TITLE": "Analyze judgment",
+      "SUPPORTED-DOMAINS": [
+        "all adjudicated domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-APPEAL-JUDGMENT",
+      "TITLE": "Appeal or review judgment",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "criminal",
+        "administrative",
+        "special jurisdictions"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-CRIM-001",
+        "ILS-SPECIAL-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-REVIEW-PLEADING",
+      "TITLE": "Review pleading",
+      "SUPPORTED-DOMAINS": [
+        "all pleading domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-PETITION",
+      "TITLE": "Draft petition",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "family",
+        "commercial",
+        "labor/administrative where form applies"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-FAMILY-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-DEFENSE",
+      "TITLE": "Draft defense",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "criminal",
+        "administrative",
+        "disciplinary"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-CRIM-001",
+        "ILS-PROF-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-CRIMINAL-COMPLAINT",
+      "TITLE": "Draft criminal complaint",
+      "SUPPORTED-DOMAINS": [
+        "criminal",
+        "cyber",
+        "economic",
+        "professional",
+        "traffic"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CRIM-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001",
+        "ILS-PROF-001",
+        "ILS-TECH-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-RESPONSE",
+      "TITLE": "Draft procedural or substantive response",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-EVIDENCE-MATRIX",
+      "TITLE": "Build evidence matrix",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DOCUMENT-COMPLETENESS",
+      "TITLE": "Audit document completeness",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-DOCUMENT-VERSION-COMPARE",
+      "TITLE": "Compare document versions",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DEADLINE",
+      "TITLE": "Calculate and validate deadline",
+      "SUPPORTED-DOMAINS": [
+        "all procedural domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-JURISDICTION",
+      "TITLE": "Determine jurisdiction and venue",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-EXPERT-REPORT-AUDIT",
+      "TITLE": "Audit expert report",
+      "SUPPORTED-DOMAINS": [
+        "medical",
+        "traffic",
+        "construction",
+        "financial",
+        "digital",
+        "all expert-dependent domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-COMM-001",
+        "ILS-CPO-001",
+        "ILS-MED-001",
+        "ILS-TECH-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CHALLENGE-EXPERT",
+      "TITLE": "Challenge expert opinion",
+      "SUPPORTED-DOMAINS": [
+        "all expert-dependent domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-MEDICAL-FORENSIC-REVIEW",
+      "TITLE": "Medical-forensic review",
+      "SUPPORTED-DOMAINS": [
+        "medical",
+        "diyat",
+        "occupational injury",
+        "traffic",
+        "criminal persons"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DIYAT-ARSH",
+      "TITLE": "Diyat and arsh analysis",
+      "SUPPORTED-DOMAINS": [
+        "criminal persons",
+        "medical",
+        "traffic",
+        "occupational injury"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-TRAFFIC-RECONSTRUCTION",
+      "TITLE": "Traffic reconstruction review",
+      "SUPPORTED-DOMAINS": [
+        "traffic",
+        "criminal persons",
+        "civil damages",
+        "insurance"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CPO-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CYBER-FATA-INCIDENT",
+      "TITLE": "Cybercrime / Police FATA incident",
+      "SUPPORTED-DOMAINS": [
+        "cybercrime",
+        "privacy",
+        "fraud",
+        "banking/payments",
+        "digital evidence"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-COMM-001",
+        "ILS-EVID-001",
+        "ILS-OFFENCE-001",
+        "ILS-TECH-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DIGITAL-EVIDENCE",
+      "TITLE": "Digital evidence acquisition and analysis plan",
+      "SUPPORTED-DOMAINS": [
+        "all digital-evidence matters"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-CREATE",
+      "TITLE": "Create contract",
+      "SUPPORTED-DOMAINS": [
+        "civil contracts",
+        "commercial contracts",
+        "employment/public contracts only with their owners"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CPO-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-PRE-SIGN-REVIEW",
+      "TITLE": "Pre-sign contract review",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-RISK-AUDIT",
+      "TITLE": "Contract risk audit",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-CORRECTION",
+      "TITLE": "Correct contract",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-ADDENDUM",
+      "TITLE": "Contract addendum",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-TERMINATION",
+      "TITLE": "Contract termination analysis and notice",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-SETTLEMENT",
+      "TITLE": "Settlement design and review",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "commercial",
+        "family where lawful",
+        "labor",
+        "criminal/private-right aspects",
+        "administrative where lawful"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CRIM-001",
+        "ILS-FAMILY-001",
+        "ILS-OFFENCE-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-DAMAGES-CALCULATION",
+      "TITLE": "Damages calculation",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "contract",
+        "labor",
+        "medical/diyat",
+        "traffic",
+        "commercial"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CPO-001",
+        "ILS-MED-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-ENFORCEMENT-PREFLIGHT",
+      "TITLE": "Enforcement preflight",
+      "SUPPORTED-DOMAINS": [
+        "all enforcement domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-ASSET-DEBTOR-ENFORCEMENT",
+      "TITLE": "Asset and debtor enforcement plan",
+      "SUPPORTED-DOMAINS": [
+        "civil enforcement",
+        "registration enforcement",
+        "insolvency"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-COMM-001",
+        "ILS-ENF-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-URGENT-RELIEF",
+      "TITLE": "Urgent relief",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "family",
+        "criminal",
+        "cyber",
+        "commercial",
+        "administrative",
+        "enforcement"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CRIM-001",
+        "ILS-ENF-001",
+        "ILS-FAMILY-001",
+        "ILS-TECH-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-PROFESSIONAL-HANDOFF",
+      "TITLE": "Professional handoff",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-POLICE-STATEMENT-FIRST-CONTACT-001",
+      "TITLE": "Police statement / first-contact preparation and review",
+      "SUPPORTED-DOMAINS": [
+        "criminal",
+        "cyber/FATA",
+        "traffic",
+        "military/police",
+        "juvenile",
+        "medical emergency"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CRIM-001",
+        "ILS-MED-001",
+        "ILS-SPECIAL-001",
+        "ILS-TECH-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-HEARING-ORAL-ARGUMENT-PREP",
+      "TITLE": "Hearing and oral-argument preparation",
+      "SUPPORTED-DOMAINS": [
+        "all contentious domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-WITNESS-STATEMENT-REVIEW-PREP",
+      "TITLE": "Witness statement review and lawful preparation",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "criminal",
+        "administrative",
+        "labor",
+        "military",
+        "special proceedings"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-CRIM-001",
+        "ILS-PROC-001",
+        "ILS-SPECIAL-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-FORMAL-NOTICE-DEMAND",
+      "TITLE": "Formal notice, demand, and اظهارنامه preflight",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "commercial",
+        "family",
+        "labor",
+        "administrative",
+        "enforcement"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-ENF-001",
+        "ILS-FAMILY-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-EVIDENCE-PRESERVATION-LEGAL-HOLD",
+      "TITLE": "Evidence preservation and legal hold",
+      "SUPPORTED-DOMAINS": [
+        "all domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CASE-CHRONOLOGY-STRATEGY",
+      "TITLE": "Case chronology, strategy, and remedy selection",
+      "SUPPORTED-DOMAINS": [
+        "all domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-LEGAL-MEMORANDUM-OPINION",
+      "TITLE": "Legal memorandum and formal opinion",
+      "SUPPORTED-DOMAINS": [
+        "all domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-FILING-SERVICE-PORTAL-TRACKING",
+      "TITLE": "Filing, service, portal navigation, and tracking",
+      "SUPPORTED-DOMAINS": [
+        "judiciary",
+        "administrative",
+        "labor",
+        "tax",
+        "customs",
+        "registration",
+        "special forums"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-ENF-001",
+        "ILS-PROF-001",
+        "ILS-SPECIAL-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-LABOR-SOCIAL-SECURITY-OBJECTION",
+      "TITLE": "Labor-board and Social Security objection",
+      "SUPPORTED-DOMAINS": [
+        "labor",
+        "social security",
+        "occupational injury",
+        "public employment handoff"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-MED-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-TAX-CUSTOMS-OBJECTION",
+      "TITLE": "Tax and customs objection",
+      "SUPPORTED-DOMAINS": [
+        "tax",
+        "customs",
+        "trade",
+        "economic regulation"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-COMM-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-ADMIN-REGULATORY-OBJECTION",
+      "TITLE": "Administrative and regulatory objection/appeal",
+      "SUPPORTED-DOMAINS": [
+        "administrative",
+        "municipal",
+        "licensing",
+        "education",
+        "professional discipline",
+        "procurement",
+        "regulated sectors"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-PROF-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-NOTARIAL-REGISTRATION-CORPORATE-IP",
+      "TITLE": "Notarial, registration, corporate, and IP transaction preflight",
+      "SUPPORTED-DOMAINS": [
+        "property registration",
+        "notarial",
+        "companies",
+        "intellectual property",
+        "family/inheritance interfaces"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-COMM-001",
+        "ILS-CPO-001",
+        "ILS-ENF-001",
+        "ILS-FAMILY-001",
+        "ILS-TECH-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    },
+    {
+      "WORKFLOW-ID": "WF-CLIENT-INTAKE-CONFLICT-ENGAGEMENT",
+      "TITLE": "Client intake, conflict check, and engagement scope",
+      "SUPPORTED-DOMAINS": [
+        "legal practice operations"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-PROF-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-CASE-FILE-CALENDAR-CONFIDENTIALITY",
+      "TITLE": "Case file, docket, calendar, and confidentiality control",
+      "SUPPORTED-DOMAINS": [
+        "legal practice operations",
+        "all matter domains"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-PROF-001"
+      ],
+      "unmapped_domains": [],
+      "requires_official_source_class": false,
+      "CLASSIFICATION": "SUPPORTED",
+      "classification_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required"
+    },
+    {
+      "WORKFLOW-ID": "WF-INSOLVENCY-ARBITRATION-CROSS-BORDER-PREFLIGHT",
+      "TITLE": "Insolvency, arbitration, and cross-border preflight",
+      "SUPPORTED-DOMAINS": [
+        "insolvency",
+        "arbitration",
+        "private international law",
+        "cross-border commercial",
+        "foreign enforcement"
+      ],
+      "mapped_current_source_ids": [
+        "ILS-COMM-001",
+        "ILS-ENF-001"
+      ],
+      "unmapped_domains": [
+        "cross-border commercial",
+        "foreign enforcement",
+        "private international law"
+      ],
+      "requires_official_source_class": true,
+      "CLASSIFICATION": "PARTIALLY_SUPPORTED",
+      "classification_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)"
+    }
+  ]
+}

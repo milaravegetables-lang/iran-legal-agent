@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/rendition-manifest.schema.json",
+  "title": "Iran Legal rendition-manifest record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "rendition_manifest_id": {
+      "type": "string",
+      "pattern": "^RENDITION-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^DOC-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "declared_pages": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "observed_pages": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "page_hashes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "text_layer_status": {
+      "type": "string",
+      "enum": [
+        "Present",
+        "Absent",
+        "Partial",
+        "Conflicted"
+      ]
+    },
+    "image_render_status": {
+      "type": "string",
+      "enum": [
+        "Complete",
+        "Partial",
+        "Failed"
+      ]
+    },
+    "completeness": {
+      "type": "string",
+      "enum": [
+        "Complete",
+        "Incomplete",
+        "Unknown"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "rendition_manifest_id",
+    "document_id",
+    "declared_pages",
+    "observed_pages",
+    "page_hashes",
+    "text_layer_status",
+    "image_render_status",
+    "completeness"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Incomplete remains blocked until full rerender/recount",
+    "OCR cannot replace visual anchor"
+  ],
+  "x-cross-reference-rules": [
+    "page_hash count equals observed_pages; document_id exists"
+  ],
+  "x-failure-codes": [
+    "RENDITION-INCOMPLETE",
+    "PAGE-COUNT-MISMATCH",
+    "OCR-VISUAL-CONFLICT"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "rendition_manifest_id": "RENDITION-DEMO-001",
+      "document_id": "DOC-DEMO-001",
+      "declared_pages": 1,
+      "observed_pages": 1,
+      "page_hashes": [
+        "1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "text_layer_status": "Present",
+      "image_render_status": "Complete",
+      "completeness": "Complete"
+    }
+  ]
+}

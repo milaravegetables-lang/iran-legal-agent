@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "trigger_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "trigger_record_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "trigger_date",
+    "days",
+    "method",
+    "trigger_record_id"
+  ],
+  "additionalProperties": false
+}

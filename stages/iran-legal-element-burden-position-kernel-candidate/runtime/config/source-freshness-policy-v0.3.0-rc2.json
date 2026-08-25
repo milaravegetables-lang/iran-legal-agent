@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "policy_id": "IRAN-LEGAL-SOURCE-FRESHNESS-v0.3.0-rc2",
+  "runtime_network_fetch_enabled": false,
+  "embedded_scheduler_enabled": false,
+  "automatic_legal_effect_promotion": false,
+  "automatic_conclusion_rewrite": false,
+  "tiers": {
+    "P0": {
+      "max_snapshot_age_hours": 24,
+      "check_before_consequential_current_law_use": true,
+      "intended_sources": ["official publication", "current consolidated law", "binding or potentially binding judicial authority"]
+    },
+    "P1": {
+      "max_snapshot_age_hours": 72,
+      "check_before_consequential_current_law_use": true,
+      "intended_sources": ["specialist regulator and procedural source"]
+    },
+    "P2": {
+      "max_snapshot_age_hours": 168,
+      "check_before_consequential_current_law_use": true,
+      "intended_sources": ["secondary official context and non-dispositive research material"]
+    }
+  },
+  "limits": {
+    "max_bound_dependents": 512,
+    "max_future_clock_skew_seconds": 300,
+    "max_observed_snapshots_per_watch": 256
+  },
+  "operator_contract": {
+    "fetching": "Only a separately qualified, source-specific, expiring and hash-pinned adapter artifact may authorize non-synthetic retrieval. This policy enables none.",
+    "time": "Observation time is the retrieval-bound timestamp; caller time cannot replace it, future skew is bounded, and rollback is rejected.",
+    "identity": "Freshness binds the exact adapter, canonical locator, stable document, publication, issue, span, and observed snapshot lineage.",
+    "change_detection": "HTTP validators and page changes are signals only. Immutable bytes plus a complete rendition manifest are required before a change can enter review.",
+    "promotion": "No legal effect, amendment, repeal, currentness, or conclusion is automatically promoted from a changed snapshot.",
+    "staleness": "Expiry, change, incomplete rendering, or unqualified access atomically invalidates bound descendants before consequential reads."
+  }
+}

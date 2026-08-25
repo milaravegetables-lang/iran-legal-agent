@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/pre-draft-integrity.schema.json",
+  "title": "Iran Legal pre-draft-integrity record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "pre_draft_integrity_id": {
+      "type": "string",
+      "pattern": "^PDI-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^WF-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "gate_set_id": {
+      "type": "string",
+      "pattern": "^GATESET-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "edge_set_id": {
+      "type": "string",
+      "pattern": "^EDGESET-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "state_integrity": {
+      "type": "string",
+      "enum": [
+        "Verified",
+        "Unverified",
+        "Conflicted"
+      ]
+    },
+    "draft_eligible": {
+      "type": "boolean"
+    },
+    "filing_eligible": {
+      "type": "boolean"
+    },
+    "failed_gate_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pass",
+        "Fail",
+        "Pending"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "pre_draft_integrity_id",
+    "case_id",
+    "workflow_id",
+    "gate_set_id",
+    "edge_set_id",
+    "state_integrity",
+    "draft_eligible",
+    "filing_eligible",
+    "failed_gate_ids",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Pending|Fail->Pass only after all required gates/edges",
+    "filing_eligible additionally requires Human and Live"
+  ],
+  "x-cross-reference-rules": [
+    "gate/edge/workflow IDs resolve to same case; failed IDs are required gates"
+  ],
+  "x-failure-codes": [
+    "PDI-GATE-FAIL",
+    "PDI-EDGE-FAIL",
+    "STATE-INTEGRITY-UNVERIFIED"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "pre_draft_integrity_id": "PDI-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "workflow_id": "WF-RESEARCH-CURRENT-LAW",
+      "gate_set_id": "GATESET-DEMO-001",
+      "edge_set_id": "EDGESET-DEMO-001",
+      "state_integrity": "Unverified",
+      "draft_eligible": false,
+      "filing_eligible": false,
+      "failed_gate_ids": [
+        "GATE-LIVE"
+      ],
+      "status": "Pending"
+    }
+  ]
+}

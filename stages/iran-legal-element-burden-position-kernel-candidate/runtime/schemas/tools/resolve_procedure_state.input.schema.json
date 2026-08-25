@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "properties": {
+    "stage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "role_status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "known_events": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "unresolved_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "source_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "stage",
+    "role_status",
+    "known_events",
+    "unresolved_fields",
+    "source_record_ids"
+  ],
+  "additionalProperties": false
+}

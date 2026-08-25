@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/evidence.schema.json",
+  "title": "Iran Legal evidence record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^EVID-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "document_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^DOC-[A-Z0-9-]+$"
+    },
+    "evidence_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance_status": {
+      "type": "string",
+      "enum": [
+        "Verified",
+        "Unverified",
+        "Conflicted"
+      ]
+    },
+    "integrity_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Usable",
+        "Limited",
+        "Blocked"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "case_id",
+    "document_id",
+    "evidence_type",
+    "anchor",
+    "provenance_status",
+    "integrity_hash",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Limited->Usable only after provenance/integrity",
+    "Blocked evidence cannot support draft claim"
+  ],
+  "x-cross-reference-rules": [
+    "document_id null or same-case document"
+  ],
+  "x-failure-codes": [
+    "EVIDENCE-PROVENANCE-MISSING",
+    "EVIDENCE-CROSS-CASE"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "evidence_id": "EVID-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "document_id": "DOC-DEMO-001",
+      "evidence_type": "document",
+      "anchor": "page 1, span demo",
+      "provenance_status": "Unverified",
+      "integrity_hash": null,
+      "status": "Limited"
+    }
+  ]
+}
