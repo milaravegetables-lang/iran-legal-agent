@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/question.schema.json",
+  "title": "Iran Legal question record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^QUESTION-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "legal",
+        "procedural",
+        "evidentiary",
+        "expert",
+        "calculation",
+        "enforcement"
+      ]
+    },
+    "parent_question_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^QUESTION-[A-Z0-9-]+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Compiled",
+        "Routed",
+        "Pending",
+        "Resolved",
+        "Blocked"
+      ]
+    },
+    "owner_component_id": {
+      "type": "string",
+      "pattern": "^COMP-[A-Z0-9][A-Z0-9-]{1,62}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "question_id",
+    "case_id",
+    "matter_id",
+    "text",
+    "category",
+    "parent_question_id",
+    "status",
+    "owner_component_id"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Compiled->Routed->Resolved|Pending|Blocked",
+    "fan-out cannot exceed performance budget"
+  ],
+  "x-cross-reference-rules": [
+    "parent_question_id is null or same-case question"
+  ],
+  "x-failure-codes": [
+    "QUESTION-FANOUT-EXCEEDED",
+    "QUESTION-OWNER-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "question_id": "QUESTION-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "text": "مرجع صالح چیست؟",
+      "category": "procedural",
+      "parent_question_id": null,
+      "status": "Compiled",
+      "owner_component_id": "COMP-QUESTION-COMPILER"
+    }
+  ]
+}

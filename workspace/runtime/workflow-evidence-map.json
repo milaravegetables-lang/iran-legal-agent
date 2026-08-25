@@ -1,0 +1,95 @@
+{
+  "map_version": "1.0.0",
+  "stage": "IRAN-LEGAL-CURSOR-NATIVE-001",
+  "runtime_version": "2.0.0-rc2",
+  "expected_count": 48,
+  "evidenced_count": {
+    "defined": 1,
+    "partial": 2,
+    "referenced_only": 2,
+    "total_entries": 5
+  },
+  "registry_parity": false,
+  "missing_coverage_note": "Legacy architecture references a 48-record workflow registry and 14 RC2 operational workflows. Surviving rc2 Project Sources contain one fully defined WORKFLOW-ID, two partial operational route references without IDs, and two registry-level references without enumerated records. Do not invent missing workflow IDs.",
+  "workflows": [
+    {
+      "workflow_id": "WF-POLICE-STATEMENT-FIRST-CONTACT-001",
+      "status": "DEFINED",
+      "source_file": "project-sources/15-MILITARY-POLICE-SECURITY-CLERGY-SPECIAL-STATUS.md",
+      "source_section": "Police statement and first-contact workflow (lines 1-9); v2 supplement and ILS-SPECIAL-001 playbook",
+      "domain": "Special Status / Criminal first contact",
+      "trigger_intent": "Police station first contact; statement preparation; shaki/shahid/moznun roles; report correction; custody/compulsion urgency",
+      "required_inputs": [
+        "Immediate danger, custody/compulsion, authority identity",
+        "Role/capacity, juvenile status, interpreter/access, medical need",
+        "Location/time/deadline",
+        "Chronology with remembered fact / inference / unknown labels",
+        "Document/device/message inventory with versions and hashes where available"
+      ],
+      "output_gate_behavior": "Urgent safe action first; truthful chronology only; no deception coaching; Human/Live Pending until direct evidence; regression family REG-POL-001 through REG-POL-020",
+      "also_referenced_in": [
+        "iran-legal-project-instructions-v2.0.0-rc2.md (execution step 3 and safety boundaries)"
+      ]
+    },
+    {
+      "workflow_id": "EVIDENCE:REGISTERED-OBJECTION-WORKFLOWS",
+      "status": "PARTIAL",
+      "source_file": "project-sources/10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+      "source_section": "v2 supplement ILS2-DOMAIN-OBJECTION-001 (lines 1-4)",
+      "domain": "Labor / Administrative / Tax / Customs objections",
+      "trigger_intent": "Administrative, tax, customs, labor or social-security objection or challenge routing",
+      "required_inputs": [
+        "Exact decision and issuing body",
+        "Service trace, standing, current forum",
+        "Prerequisites, deadline, calculation/rate source"
+      ],
+      "output_gate_behavior": "Stale tariff or missing service evidence → Pending; protective Human review when triggered; no definitive current rate/deadline without verified source",
+      "missing_evidence": "No enumerated WORKFLOW-ID list; 'registered objection workflows' referenced without registry file"
+    },
+    {
+      "workflow_id": "EVIDENCE:OFFICE-OPERATIONAL-COMPLETION-CONTRACTS",
+      "status": "PARTIAL",
+      "source_file": "project-sources/05-LEGAL-DRAFTING-OUTPUT-CITATION-AUDIT.md",
+      "source_section": "v2 pre-draft supplement ILS2-DRAFT-001 (lines 6-7)",
+      "domain": "Drafting / office operations",
+      "trigger_intent": "Hearings, witness records, notices, evidence holds, chronologies, legal memoranda",
+      "required_inputs": [
+        "Dedicated operational completion contract inputs per document type (not enumerated in surviving sources)"
+      ],
+      "output_gate_behavior": "Apply completion contract; never coach testimony; never label memorandum final without current authority and authorized Human review",
+      "missing_evidence": "14 RC2 operational workflows referenced in Instructions/Router but individual WORKFLOW-IDs and completion contracts not listed in surviving sources"
+    },
+    {
+      "workflow_id": "EVIDENCE:48-RECORD-WORKFLOW-REGISTRY",
+      "status": "REFERENCED_ONLY",
+      "source_file": "project-sources/02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+      "source_section": "v2 question/workflow supplement ILS2-WORKFLOW-001 (line 4)",
+      "domain": "Routing / global workflow dispatch",
+      "trigger_intent": "Any routed legal task after atomic question compilation",
+      "required_inputs": [
+        "Atomic questions",
+        "Parent/owner/materiality",
+        "Required gate/edge sets"
+      ],
+      "output_gate_behavior": "Route only to 48-record registry; no ad-hoc workflow or silent fan-out; bounded budgets",
+      "missing_evidence": "iran-legal-task-workflow-registry.json and enumerated 48 WORKFLOW-IDs not present in workspace"
+    },
+    {
+      "workflow_id": "EVIDENCE:RC2-OPERATIONAL-WORKFLOWS-14",
+      "status": "REFERENCED_ONLY",
+      "source_file": "iran-legal-project-instructions-v2.0.0-rc2.md",
+      "source_section": "ترتیب اجرا step 3; mirrored in project-sources/02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+      "domain": "Office/case operations (RC2)",
+      "trigger_intent": "Docket/calendar, filing-prep, and other office operations with distinct inputs, risks, and completion contracts",
+      "required_inputs": [
+        "Distinct inputs, risks, and completion contracts per operational workflow (not enumerated)"
+      ],
+      "output_gate_behavior": "Use only when triggered; independent completion contract per workflow",
+      "missing_evidence": "14 RC2 operational workflows referenced by count only; no WORKFLOW-IDs or definitions in surviving sources"
+    }
+  ],
+  "non_workflow_references": {
+    "note": "REG-ILS-* and REG-POL-* identifiers in sources are regression/incident IDs, not workflow registry entries.",
+    "domain_operational_sections": "Sources 06-17 contain 'سیستم عملیاتی' analytical playbooks with scenario regressions; they do not declare WORKFLOW-IDs."
+  }
+}

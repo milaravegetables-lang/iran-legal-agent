@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "review_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "artifact_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "artifact_version": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "review_type",
+    "scope",
+    "artifact_id",
+    "artifact_version",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

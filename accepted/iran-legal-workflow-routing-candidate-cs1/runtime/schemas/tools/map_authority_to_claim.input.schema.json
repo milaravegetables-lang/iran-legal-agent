@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "authority_class": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "supporting_span": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "relationship": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "claim_id",
+    "authority_class",
+    "supporting_span",
+    "relationship"
+  ],
+  "additionalProperties": false
+}

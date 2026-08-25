@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "record_ids"
+  ],
+  "additionalProperties": false
+}

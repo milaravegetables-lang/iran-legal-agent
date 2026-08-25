@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/authority.schema.json",
+  "title": "Iran Legal authority record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "authority_id": {
+      "type": "string",
+      "pattern": "^AUTH-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "source_snapshot_id": {
+      "type": "string",
+      "pattern": "^SNAPSHOT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "authority_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issuing_body": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "temporal_status": {
+      "type": "string",
+      "enum": [
+        "Current",
+        "Historical",
+        "Unverified",
+        "Conflicted"
+      ]
+    },
+    "rank": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exact_span": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Usable",
+        "Limited",
+        "Blocked"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "authority_id",
+    "source_snapshot_id",
+    "authority_type",
+    "issuing_body",
+    "identifier",
+    "temporal_status",
+    "rank",
+    "exact_span",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Limited->Usable only after identity/rank/temporal checks",
+    "Conflicted temporal status blocks dispositive use"
+  ],
+  "x-cross-reference-rules": [
+    "source_snapshot_id exists and contains exact_span"
+  ],
+  "x-failure-codes": [
+    "AUTHORITY-SPAN-MISSING",
+    "AUTHORITY-TEMPORAL-UNVERIFIED"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "authority_id": "AUTH-DEMO-001",
+      "source_snapshot_id": "SNAPSHOT-DEMO-001",
+      "authority_type": "statute",
+      "issuing_body": "demo",
+      "identifier": "demo",
+      "temporal_status": "Unverified",
+      "rank": "unknown",
+      "exact_span": "demo",
+      "status": "Limited"
+    }
+  ]
+}

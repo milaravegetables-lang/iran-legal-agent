@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "properties": {
+    "draft_plan_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "definitive_legal_claims": {
+      "type": "boolean"
+    },
+    "citator_result_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "calculation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "draft_plan_id",
+    "text",
+    "definitive_legal_claims",
+    "citator_result_ids",
+    "calculation_ids"
+  ],
+  "additionalProperties": false
+}

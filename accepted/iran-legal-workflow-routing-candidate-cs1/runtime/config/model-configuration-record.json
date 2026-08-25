@@ -1,0 +1,11 @@
+{
+  "MODEL_ID": null,
+  "SNAPSHOT_OR_ALIAS": null,
+  "REASON": "No model is hardcoded; operator must select a currently compatible model through environment configuration.",
+  "TOOLS_REQUIRED": [],
+  "STRUCTURED_OUTPUT_SUPPORT": "REQUIRED_AND_PENDING_ACTUAL_PROVIDER_ACCEPTANCE",
+  "COST_RATE_ASSUMPTIONS": "NOT_ASSUMED",
+  "DATE_VERIFIED": "2026-08-14",
+  "DEFAULT_PROVIDER": "none",
+  "ACTUAL_MODEL_ACCEPTANCE": "Pending"
+}

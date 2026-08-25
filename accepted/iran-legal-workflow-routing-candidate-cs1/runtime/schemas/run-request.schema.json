@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "ActorContext": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "authorization_class": {
+          "$ref": "#/$defs/AuthorizationClass"
+        }
+      },
+      "required": [
+        "actor_id",
+        "authorization_class"
+      ],
+      "title": "ActorContext",
+      "type": "object"
+    },
+    "AuthorizationClass": {
+      "enum": [
+        "PUBLIC_READ",
+        "CASE_READER",
+        "CASE_EDITOR",
+        "LEGAL_OPERATOR",
+        "HUMAN_REVIEWER",
+        "SYSTEM"
+      ],
+      "title": "AuthorizationClass",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "task": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Task",
+      "type": "string"
+    },
+    "actor": {
+      "$ref": "#/$defs/ActorContext"
+    },
+    "request_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "requested_workflow_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Requested Workflow Ids",
+      "type": "array"
+    },
+    "as_of_date": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "As Of Date"
+    }
+  },
+  "required": [
+    "task",
+    "actor",
+    "request_id"
+  ],
+  "title": "RunRequest",
+  "type": "object"
+}

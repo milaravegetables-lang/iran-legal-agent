@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "expert_item_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "fields": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "expert_item_id",
+    "fields"
+  ],
+  "additionalProperties": false
+}

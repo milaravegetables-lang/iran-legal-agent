@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "api": {
+    "binding": "loopback by default",
+    "operations": [
+      "POST /cases",
+      "GET /cases/{case_id}",
+      "POST /cases/{case_id}/documents",
+      "POST /cases/{case_id}/runs",
+      "GET /runs/{run_id}",
+      "GET /cases/{case_id}/state",
+      "GET /cases/{case_id}/timeline",
+      "GET /cases/{case_id}/questions",
+      "GET /cases/{case_id}/drafts"
+    ],
+    "production_acceptance": "Pending"
+  },
+  "chatgpt_bridge": {
+    "mechanism": "MCP JSON-RPC 2.0; stdio and JSON-response Streamable HTTP",
+    "protocol_version": "2025-11-25",
+    "tools": [
+      "legal_agent_create_case",
+      "legal_agent_get_case",
+      "legal_agent_add_document",
+      "legal_agent_analyze",
+      "legal_agent_get_status",
+      "legal_agent_get_draft",
+      "legal_agent_list_blockers"
+    ],
+    "local_static_behavioral_acceptance": "To be evaluated",
+    "chatgpt_live_integration": "Pending"
+  }
+}

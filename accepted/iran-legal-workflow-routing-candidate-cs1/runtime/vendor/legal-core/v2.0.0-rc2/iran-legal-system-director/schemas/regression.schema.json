@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/regression.schema.json",
+  "title": "Iran Legal regression record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "regression_id": {
+      "type": "string",
+      "pattern": "^REG-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "incident_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^INC-[A-Z0-9-]+$"
+    },
+    "suite": {
+      "type": "string",
+      "minLength": 1
+    },
+    "oracle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actual": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pass",
+        "Fail",
+        "Pending",
+        "NotRun"
+      ]
+    },
+    "evidence_path": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "regression_id",
+    "incident_id",
+    "suite",
+    "oracle",
+    "input_hash",
+    "expected",
+    "actual",
+    "status",
+    "evidence_path"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "NotRun->Pass|Fail|Pending",
+    "Fail creates or links incident"
+  ],
+  "x-cross-reference-rules": [
+    "incident_id null or resolves; evidence_path remains package-relative"
+  ],
+  "x-failure-codes": [
+    "REGRESSION-ORACLE-MISSING",
+    "REGRESSION-EVIDENCE-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "regression_id": "REG-DEMO-001",
+      "incident_id": null,
+      "suite": "v2-static",
+      "oracle": "fail-closed",
+      "input_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "expected": "Blocked",
+      "actual": null,
+      "status": "NotRun",
+      "evidence_path": "results/pending.json"
+    }
+  ]
+}

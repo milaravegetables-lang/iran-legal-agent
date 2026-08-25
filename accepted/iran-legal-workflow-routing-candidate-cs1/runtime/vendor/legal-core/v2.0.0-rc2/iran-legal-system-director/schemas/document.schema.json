@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/document.schema.json",
+  "title": "Iran Legal document record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^DOC-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "filename": {
+      "type": "string",
+      "minLength": 1
+    },
+    "declared_pages": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "observed_pages": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "completeness": {
+      "type": "string",
+      "enum": [
+        "Complete",
+        "Incomplete",
+        "Unknown",
+        "Blocked"
+      ]
+    },
+    "rendition_manifest_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^RENDITION-[A-Z0-9-]+$"
+    },
+    "source_snapshot_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^SNAPSHOT-[A-Z0-9-]+$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "document_id",
+    "case_id",
+    "filename",
+    "declared_pages",
+    "observed_pages",
+    "completeness",
+    "rendition_manifest_id",
+    "source_snapshot_id"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Unknown->Complete|Incomplete|Blocked",
+    "incomplete rendition blocks substantive use"
+  ],
+  "x-cross-reference-rules": [
+    "rendition and snapshot IDs resolve to this document/case"
+  ],
+  "x-failure-codes": [
+    "DOCUMENT-INCOMPLETE",
+    "RENDITION-MISMATCH"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "document_id": "DOC-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "filename": "demo.pdf",
+      "declared_pages": 1,
+      "observed_pages": 1,
+      "completeness": "Complete",
+      "rendition_manifest_id": "RENDITION-DEMO-001",
+      "source_snapshot_id": null
+    }
+  ]
+}

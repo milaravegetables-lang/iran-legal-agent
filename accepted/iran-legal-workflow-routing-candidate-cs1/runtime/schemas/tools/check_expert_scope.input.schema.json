@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "expert_item_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "conclusions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "expert_item_id",
+    "conclusions"
+  ],
+  "additionalProperties": false
+}

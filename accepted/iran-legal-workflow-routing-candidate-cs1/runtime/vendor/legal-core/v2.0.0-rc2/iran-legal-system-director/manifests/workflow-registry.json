@@ -1,0 +1,4163 @@
+{
+  "schemaVersion": "2.0.0-rc2",
+  "status": "runtime registry; live acceptance pending",
+  "baseline": "33 architecture workflows preserved; police/first-contact plus 14 evidence-bounded operational workflows added",
+  "ownershipInvariant": [
+    "A Workflow may activate domain owners.",
+    "A Workflow may not rewrite domain law.",
+    "A Domain owner may provide law.",
+    "A Domain owner may not silently replace the Workflow completion contract."
+  ],
+  "workflows": [
+    {
+      "WORKFLOW-ID": "WF-RESEARCH-CURRENT-LAW",
+      "TITLE": "Research current law",
+      "TRIGGER": "A material proposition depends on law in force now or on a stated current date.",
+      "INTENT": "Produce a claim-aware, temporally valid authority set with visible gaps.",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "QUESTION-ID",
+        "jurisdiction",
+        "material propositions",
+        "as-of date"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "privacy",
+        "source snapshot",
+        "authority",
+        "temporal",
+        "jurisdiction",
+        "anti-loop",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "QUESTION->CLAIM",
+        "CLAIM->AUTHORITY-CLASS",
+        "AUTHORITY->SNAPSHOT",
+        "SNAPSHOT->CITATOR-STATE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "owner for each material proposition"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "official legislation/publication",
+        "official decisions/regulator rules as relevant"
+      ],
+      "REQUIRED-TOOLS": [
+        "official-source adapters",
+        "snapshotter",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR with rendition manifest",
+        "document comparison"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "as-of date",
+        "issuer competence"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "official identity",
+        "version evidence",
+        "supportive span"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain reviewer for rank/effect ambiguity"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Search exceptions, later authority and counter-authority.",
+      "COMPLETION-CONTRACT": "Every material claim is supported, contradicted, or visibly Pending; stop reason recorded.",
+      "FORBIDDEN-SHORTCUTS": [
+        "memory as current law",
+        "URL equals validity",
+        "unbounded search",
+        "valid without snapshot"
+      ],
+      "EXPECTED-OUTPUT": [
+        "authority set",
+        "citator states",
+        "gap ledger",
+        "research-round log"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Only if every material claim is resolved or explicitly excluded by a Human reviewer.",
+      "FILING-BOUNDARY": "Research is non-filing; Human/Live gate remains mandatory.",
+      "FAIL-CLOSED-RULE": "Unavailable, conflicted, incomplete-rendering or date-uncertain authority makes the claim Pending.",
+      "REGRESSION-IDS": [
+        "WF-CURRENT-R01",
+        "MUT-CIT-01",
+        "MUT-UNK-01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-RESEARCH-LEGAL-PROPOSITION",
+      "TITLE": "Research a legal proposition",
+      "TRIGGER": "A discrete legal proposition requires support, qualification or rejection.",
+      "INTENT": "Map proposition elements to the best available authority and counter-authority.",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "QUESTION-ID",
+        "proposition",
+        "event date",
+        "procedural date"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "source snapshot",
+        "temporal",
+        "authority",
+        "citation",
+        "adversarial",
+        "anti-loop"
+      ],
+      "REQUIRED-EDGES": [
+        "PROPOSITION->ELEMENT",
+        "ELEMENT->AUTHORITY",
+        "AUTHORITY->SPAN",
+        "SPAN->SNAPSHOT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "proposition domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "binding authority",
+        "persuasive/interpretive authority when labeled"
+      ],
+      "REQUIRED-TOOLS": [
+        "authority graph",
+        "citator",
+        "official-source adapters"
+      ],
+      "OPTIONAL-TOOLS": [
+        "document parser"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "jurisdiction and date fit"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "span support",
+        "exception search"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain owner"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Form the strongest contrary reading and locate authority for it.",
+      "COMPLETION-CONTRACT": "Element-level map with rank, status, date fit, span support and unresolved conflicts.",
+      "FORBIDDEN-SHORTCUTS": [
+        "citation count as completeness",
+        "general authority for special rule",
+        "model-only oracle"
+      ],
+      "EXPECTED-OUTPUT": [
+        "proposition memorandum",
+        "claim-aware authority map"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Material conflicts require Human resolution before Draft use.",
+      "FILING-BOUNDARY": "No filing or external legal assertion without Human review.",
+      "FAIL-CLOSED-RULE": "Unsupported element or unresolved rank conflict remains Pending.",
+      "REGRESSION-IDS": [
+        "WF-PROP-R01",
+        "MUT-RETR-01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-ANALYZE-JUDGMENT",
+      "TITLE": "Analyze judgment",
+      "TRIGGER": "A judgment/order is supplied or identified for analysis.",
+      "INTENT": "Separate disposition, reasoning, facts, evidence, procedure, remedies and downstream effects.",
+      "SUPPORTED-DOMAINS": [
+        "all adjudicated domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "judgment document",
+        "stage",
+        "parties",
+        "requested question"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "document authenticity",
+        "source snapshot",
+        "stage",
+        "jurisdiction",
+        "citation",
+        "privacy"
+      ],
+      "REQUIRED-EDGES": [
+        "JUDGMENT->CASE",
+        "JUDGMENT->ISSUE",
+        "ISSUE->FINDING",
+        "FINDING->EVIDENCE",
+        "DISPOSITION->REMEDY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "merits owner",
+        "procedure owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "judgment text",
+        "cited authorities",
+        "applicable procedure"
+      ],
+      "REQUIRED-TOOLS": [
+        "document parser",
+        "version comparator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR with rendition manifest",
+        "official decision adapter"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "court/body",
+        "stage",
+        "finality",
+        "service"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete judgment including annexes",
+        "record scope"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain reviewer for technical holdings"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Identify alternative reading, omitted issue and nonbinding dicta.",
+      "COMPLETION-CONTRACT": "Structured judgment map; no fact or holding extended beyond the record.",
+      "FORBIDDEN-SHORTCUTS": [
+        "summary as full judgment",
+        "result equals reasoning",
+        "one case automatically binding"
+      ],
+      "EXPECTED-OUTPUT": [
+        "judgment analysis",
+        "issue/disposition map",
+        "appeal flags"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Draft only after finality, service, deadlines and record completeness are checked.",
+      "FILING-BOUNDARY": "Analysis cannot initiate review/appeal.",
+      "FAIL-CLOSED-RULE": "Incomplete judgment or unknown finality blocks conclusive analysis.",
+      "REGRESSION-IDS": [
+        "WF-JUDG-R01",
+        "MUT-RENDER-01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-APPEAL-JUDGMENT",
+      "TITLE": "Appeal or review judgment",
+      "TRIGGER": "A user seeks ordinary or extraordinary review of a judgment/order.",
+      "INTENT": "Determine reviewability, deadline, venue, preserved issues, standard and relief.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "criminal",
+        "administrative",
+        "special jurisdictions"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "complete judgment",
+        "service data",
+        "record",
+        "desired relief"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "judgment completeness",
+        "stage",
+        "venue",
+        "deadline",
+        "service",
+        "authority",
+        "evidence",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "JUDGMENT->REVIEW-ROUTE",
+        "SERVICE->DEADLINE",
+        "ERROR->RECORD",
+        "ERROR->RELIEF"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "merits owner",
+        "procedure/appeal owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current appellate procedure",
+        "judgment",
+        "record",
+        "review standards"
+      ],
+      "REQUIRED-TOOLS": [
+        "deadline engine",
+        "procedure registry",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "document comparison"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "review route",
+        "standing",
+        "preservation",
+        "service",
+        "deadline"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "record support for each asserted error"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "relevant legal reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test harmless error, waiver, alternative ground and adverse standard of review.",
+      "COMPLETION-CONTRACT": "Every ground has record cite, authority, standard, remedy and blocker state.",
+      "FORBIDDEN-SHORTCUTS": [
+        "invented record facts",
+        "deadline from memory",
+        "new evidence silently treated as record"
+      ],
+      "EXPECTED-OUTPUT": [
+        "appeal viability matrix",
+        "eligible draft if gates pass"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "All mandatory deadline/venue/record gates pass and Human reviewer approves.",
+      "FILING-BOUNDARY": "No autonomous filing; Live current procedure and user authorization required.",
+      "FAIL-CLOSED-RULE": "Unknown service/deadline or incomplete record blocks filing-ready output.",
+      "REGRESSION-IDS": [
+        "WF-APPEAL-R01",
+        "MUT-PROC-01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-REVIEW-PLEADING",
+      "TITLE": "Review pleading",
+      "TRIGGER": "A pleading or proposed filing is supplied for substantive and procedural review.",
+      "INTENT": "Audit claims, defenses, facts, evidence, authority, procedure, remedies and execution readiness.",
+      "SUPPORTED-DOMAINS": [
+        "all pleading domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "pleading version",
+        "role",
+        "stage",
+        "supporting documents"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "document version",
+        "jurisdiction",
+        "deadline",
+        "authority",
+        "citation",
+        "evidence",
+        "adversarial",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "PLEADING->CLAIM",
+        "CLAIM->ELEMENT",
+        "ELEMENT->FACT/EVIDENCE/AUTHORITY",
+        "REQUEST->REMEDY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "owner per claim/defense",
+        "procedure owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current substantive/procedural authority",
+        "record evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "document parser",
+        "question compiler"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator",
+        "version comparator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "venue",
+        "standing",
+        "deadline",
+        "form"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "element-level support"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "relevant domain reviewers"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Construct strongest dismissal, inadmissibility and merits response.",
+      "COMPLETION-CONTRACT": "Defect matrix with materiality, correction, blockers and residual risk.",
+      "FORBIDDEN-SHORTCUTS": [
+        "style-only review",
+        "polish equals validity",
+        "silent factual inference"
+      ],
+      "EXPECTED-OUTPUT": [
+        "review matrix",
+        "redline instructions",
+        "readiness state"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Corrected version must independently re-pass Pre-Draft gates.",
+      "FILING-BOUNDARY": "No submission or final legal approval without Human/Live evidence.",
+      "FAIL-CLOSED-RULE": "Missing material attachment, authority or procedure remains blocking.",
+      "REGRESSION-IDS": [
+        "WF-PLDG-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-PETITION",
+      "TITLE": "Draft petition",
+      "TRIGGER": "A civil/administrative claimant requests a petition after analysis.",
+      "INTENT": "Produce a traceable petition only from verified questions, facts, evidence and remedies.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "family",
+        "commercial",
+        "labor/administrative where form applies"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "compiled questions",
+        "verified facts",
+        "evidence matrix",
+        "venue/deadline",
+        "relief"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "question compilation",
+        "venue",
+        "deadline",
+        "source",
+        "evidence",
+        "remedy",
+        "enforceability",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "CLAIM->ELEMENT",
+        "ELEMENT->FACT/EVIDENCE/AUTHORITY",
+        "RELIEF->ENFORCEMENT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "owner per claim",
+        "procedure owner",
+        "enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current substantive/procedure authority",
+        "case documents"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "procedure registry",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "calculation engine"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "standing",
+        "venue",
+        "service",
+        "deadline",
+        "form/fee"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "admissible support for material facts"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain and enforcement reviewers"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test threshold defenses, counterclaims and enforceability.",
+      "COMPLETION-CONTRACT": "Every requested remedy is legally grounded, fact-supported, specific and execution-tested.",
+      "FORBIDDEN-SHORTCUTS": [
+        "invented fact",
+        "unsupported amount",
+        "generic venue",
+        "autonomous filing"
+      ],
+      "EXPECTED-OUTPUT": [
+        "versioned petition draft",
+        "source/evidence appendix",
+        "blocker list"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "All material questions resolved and Pre-Draft/Human gates pass.",
+      "FILING-BOUNDARY": "Human approves exact version; Live channel/form/fee reverified at filing time.",
+      "FAIL-CLOSED-RULE": "Any material identity, venue, deadline, claim or remedy gap blocks filing-ready status.",
+      "REGRESSION-IDS": [
+        "WF-PETITION-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-DEFENSE",
+      "TITLE": "Draft defense",
+      "TRIGGER": "A respondent/accused needs a defense submission.",
+      "INTENT": "Build element-specific defenses while preserving exculpatory facts and procedural objections.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "criminal",
+        "administrative",
+        "disciplinary"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "opposing filing/charge",
+        "record",
+        "role",
+        "stage",
+        "deadlines"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "document completeness",
+        "question compiler",
+        "venue",
+        "deadline",
+        "evidence",
+        "authority",
+        "adversarial",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "ALLEGATION->ELEMENT",
+        "ELEMENT->RESPONSE",
+        "RESPONSE->FACT/EVIDENCE/AUTHORITY",
+        "OBJECTION->REMEDY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "merits owner",
+        "procedure owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "opposing record",
+        "current authority",
+        "exculpatory/counter evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "document parser",
+        "question compiler",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "expert engine"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "stage",
+        "burden",
+        "deadline",
+        "venue"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "record and alternative explanations"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "criminal reviewer for liberty cases",
+        "domain expert as relevant"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Steelman allegation; search admissions, waiver and adverse evidence.",
+      "COMPLETION-CONTRACT": "Each material allegation is admitted, denied, qualified or Pending with support.",
+      "FORBIDDEN-SHORTCUTS": [
+        "fabricated denial",
+        "omitted adverse fact",
+        "unsupported accusation"
+      ],
+      "EXPECTED-OUTPUT": [
+        "versioned defense draft",
+        "allegation-response matrix"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "No unresolved high-materiality allegation or procedure blocker without Human decision.",
+      "FILING-BOUNDARY": "No filing; exact final version requires Human/Live approval.",
+      "FAIL-CLOSED-RULE": "Incomplete charge/claim or unknown deadline blocks filing-ready output.",
+      "REGRESSION-IDS": [
+        "WF-DEFENSE-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-CRIMINAL-COMPLAINT",
+      "TITLE": "Draft criminal complaint",
+      "TRIGGER": "A complainant reports conduct potentially constituting an offence.",
+      "INTENT": "Separate criminal elements from civil disputes and preserve urgent evidence without overclaiming.",
+      "SUPPORTED-DOMAINS": [
+        "criminal",
+        "cyber",
+        "economic",
+        "professional",
+        "traffic"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "incident chronology",
+        "persons/roles",
+        "evidence",
+        "loss/injury",
+        "urgent risks"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "emergency",
+        "privacy",
+        "question compiler",
+        "criminal/civil boundary",
+        "jurisdiction",
+        "evidence",
+        "intent",
+        "authority",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "CONDUCT->OFFENCE-ELEMENT",
+        "ELEMENT->FACT/EVIDENCE",
+        "ACTOR->ATTRIBUTION",
+        "HARM->REMEDY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "criminal owner",
+        "relevant specialist owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current offence/procedure authority",
+        "incident evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "procedure registry",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "digital-evidence/expert workflow"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "competence",
+        "territory",
+        "complaint status",
+        "preservation"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "attribution",
+        "intent",
+        "authenticity",
+        "chain of custody"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "criminal reviewer",
+        "digital/medical expert as relevant"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test civil-only characterization, alternative actor, lawful authority and missing intent.",
+      "COMPLETION-CONTRACT": "No charge asserted without an element map; civil/remedial alternatives remain visible.",
+      "FORBIDDEN-SHORTCUTS": [
+        "criminalize breach by label",
+        "invent intent",
+        "name unverified actor as offender"
+      ],
+      "EXPECTED-OUTPUT": [
+        "complaint draft",
+        "element/evidence matrix",
+        "preservation plan"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Attribution/intent gaps disclosed and criminal Human reviewer approves.",
+      "FILING-BOUNDARY": "No police/prosecution submission or contact by the system.",
+      "FAIL-CLOSED-RULE": "Material actor, venue, evidence or offence uncertainty prevents filing-ready status.",
+      "REGRESSION-IDS": [
+        "WF-CRCOMP-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DRAFT-RESPONSE",
+      "TITLE": "Draft procedural or substantive response",
+      "TRIGGER": "A notice, application, objection or request requires a responsive submission.",
+      "INTENT": "Respond to each demand within the correct stage, deadline and burden.",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "incoming document",
+        "service evidence",
+        "record",
+        "desired outcome"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "document completeness",
+        "service",
+        "deadline",
+        "stage",
+        "question compiler",
+        "authority",
+        "evidence",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "REQUEST->RESPONSE-ISSUE",
+        "ISSUE->FACT/EVIDENCE/AUTHORITY",
+        "SERVICE->DEADLINE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "owner per issue",
+        "procedure owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "incoming notice",
+        "current procedure/substantive authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "document parser",
+        "deadline engine"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "service",
+        "response route",
+        "form",
+        "deadline"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "response support and attachment completeness"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "relevant domain reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Check nonresponse consequences, admissions and alternative relief.",
+      "COMPLETION-CONTRACT": "Every material request addressed and deadline/route confirmed or Pending.",
+      "FORBIDDEN-SHORTCUTS": [
+        "ignore annex",
+        "infer service",
+        "generic response"
+      ],
+      "EXPECTED-OUTPUT": [
+        "response draft",
+        "request-response matrix"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Complete document/service record and Pre-Draft gates pass.",
+      "FILING-BOUNDARY": "Human/Live confirmation of exact response channel and version.",
+      "FAIL-CLOSED-RULE": "Unknown service or incomplete request blocks filing-ready output.",
+      "REGRESSION-IDS": [
+        "WF-RESPONSE-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-EVIDENCE-MATRIX",
+      "TITLE": "Build evidence matrix",
+      "TRIGGER": "Claims/defenses require structured proof mapping.",
+      "INTENT": "Separate allegation, fact status, evidence, counter-evidence, admissibility and gaps.",
+      "SUPPORTED-DOMAINS": [
+        "all routed domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "compiled questions",
+        "claims/elements",
+        "documents/testimony/data"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "document/evidence identity",
+        "privacy",
+        "chain of custody",
+        "adversarial"
+      ],
+      "REQUIRED-EDGES": [
+        "CLAIM->ELEMENT",
+        "ELEMENT->FACT",
+        "FACT->EVIDENCE",
+        "EVIDENCE->PROVENANCE",
+        "EVIDENCE->COUNTER-EVIDENCE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "claim domain owners"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "case evidence",
+        "applicable evidence rules"
+      ],
+      "REQUIRED-TOOLS": [
+        "document indexer"
+      ],
+      "OPTIONAL-TOOLS": [
+        "expert engine",
+        "OCR with rendition manifest"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "burden/admissibility/preservation rules"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "provenance",
+        "authenticity",
+        "relevance",
+        "completeness"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "evidence/expert reviewer as relevant"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Record contradictory, exculpatory and alternative evidence.",
+      "COMPLETION-CONTRACT": "Every material element has support, counter-support or visible gap with provenance.",
+      "FORBIDDEN-SHORTCUTS": [
+        "allegation as verified fact",
+        "cross-case transfer without permission",
+        "authenticity equals meaning"
+      ],
+      "EXPECTED-OUTPUT": [
+        "evidence matrix",
+        "gap and preservation list"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Matrix informs but cannot alone authorize a Draft.",
+      "FILING-BOUNDARY": "No disclosure or submission of evidence without privacy/Human gates.",
+      "FAIL-CLOSED-RULE": "Identity/provenance collision quarantines affected evidence.",
+      "REGRESSION-IDS": [
+        "WF-EVIDENCE-R01",
+        "MUT-GRAPH-01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DOCUMENT-COMPLETENESS",
+      "TITLE": "Audit document completeness",
+      "TRIGGER": "A document set is required for analysis, filing or expert review.",
+      "INTENT": "Prove what is present, absent, unreadable, superseded or rendition-incomplete.",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "document inventory",
+        "expected-set rule"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "DOCUMENT-ID",
+        "version",
+        "privacy",
+        "render completeness"
+      ],
+      "REQUIRED-EDGES": [
+        "DOCUMENT->VERSION",
+        "DOCUMENT->PAGE/ANNEX/TABLE/IMAGE",
+        "DOCUMENT->CASE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "workflow owner requesting the set"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "original documents",
+        "official expected-form source where relevant"
+      ],
+      "REQUIRED-TOOLS": [
+        "document parser",
+        "rendition manifest"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR",
+        "hashing"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "required attachments/forms"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "page/annex/table/image coverage"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain reviewer for material omission"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Check blank pages, hidden annexes, cropped seals, duplicate versions and missing backsides.",
+      "COMPLETION-CONTRACT": "Manifest reconciles expected and actual set; material omissions classified.",
+      "FORBIDDEN-SHORTCUTS": [
+        "file opens equals complete",
+        "OCR text equals full rendition",
+        "duplicate equals version"
+      ],
+      "EXPECTED-OUTPUT": [
+        "completeness manifest",
+        "blocking omission list"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Materially incomplete set blocks dependent Draft.",
+      "FILING-BOUNDARY": "No external action.",
+      "FAIL-CLOSED-RULE": "Incomplete rendition is `INCOMPLETE-RENDERING`, not verified evidence.",
+      "REGRESSION-IDS": [
+        "WF-DOCCOMP-R01",
+        "MUT-UNK-01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DOCUMENT-VERSION-COMPARE",
+      "TITLE": "Compare document versions",
+      "TRIGGER": "Two or more versions may differ materially.",
+      "INTENT": "Identify semantic, numeric, signature, annex and metadata changes with lineage.",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "DOCUMENT-IDs",
+        "version order or uncertainty"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "document identity",
+        "version lineage",
+        "render completeness",
+        "privacy"
+      ],
+      "REQUIRED-EDGES": [
+        "VERSION->PREDECESSOR",
+        "CHANGE->SPAN",
+        "CHANGE->DEPENDENT-OUTPUT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "relevant workflow/domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "complete source versions"
+      ],
+      "REQUIRED-TOOLS": [
+        "version comparator",
+        "rendition manifest"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR",
+        "image diff"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "signed/filed/served version status"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete renditions",
+        "hashes",
+        "metadata"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain reviewer for legal materiality"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Check order inversion, hidden tracked changes, annex replacement and signature mismatch.",
+      "COMPLETION-CONTRACT": "All material changes traced and dependent outputs invalidated where needed.",
+      "FORBIDDEN-SHORTCUTS": [
+        "latest filename equals latest version",
+        "text-only diff for image/PDF"
+      ],
+      "EXPECTED-OUTPUT": [
+        "version lineage",
+        "material-change matrix",
+        "invalidation list"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Only current verified version may feed a Draft.",
+      "FILING-BOUNDARY": "No external action.",
+      "FAIL-CLOSED-RULE": "Unresolved version order makes affected conclusions Pending.",
+      "REGRESSION-IDS": [
+        "WF-VERCMP-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DEADLINE",
+      "TITLE": "Calculate and validate deadline",
+      "TRIGGER": "A right, filing, response, appeal or procedural act may be time-limited.",
+      "INTENT": "Calculate from verified trigger, service, rule, holidays and party facts.",
+      "SUPPORTED-DOMAINS": [
+        "all procedural domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "act",
+        "trigger/service evidence",
+        "party/location facts",
+        "as-of date"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "procedure",
+        "source snapshot",
+        "temporal",
+        "service",
+        "holiday",
+        "calculation",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "TRIGGER->RULE",
+        "RULE->CALCULATION",
+        "HOLIDAY->ADJUSTMENT",
+        "DEADLINE->ACT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "procedure owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current deadline/service/holiday authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "procedure registry",
+        "calculator",
+        "official-source adapter"
+      ],
+      "OPTIONAL-TOOLS": [
+        "calendar"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "stage",
+        "party status",
+        "territory",
+        "service method"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "trigger/service proof"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "procedure reviewer for ambiguity"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test alternative trigger, nonservice, extension, suspension and special rule.",
+      "COMPLETION-CONTRACT": "Inputs, rule, arithmetic, adjustments, confidence and earliest safe date recorded.",
+      "FORBIDDEN-SHORTCUTS": [
+        "deadline from memory",
+        "single date without derivation",
+        "assumed service"
+      ],
+      "EXPECTED-OUTPUT": [
+        "deadline calculation record",
+        "safe-action warning"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Unverified trigger/rule blocks filing-ready state.",
+      "FILING-BOUNDARY": "Human must reverify current rule and calendar before action.",
+      "FAIL-CLOSED-RULE": "Use no definitive deadline when a material input is unknown; escalate immediately.",
+      "REGRESSION-IDS": [
+        "WF-DEADLINE-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-JURISDICTION",
+      "TITLE": "Determine jurisdiction and venue",
+      "TRIGGER": "A matter requires institution/territory/stage/competence routing.",
+      "INTENT": "Select and justify general or special forum without inventing competence.",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "questions",
+        "parties/roles",
+        "location facts",
+        "stage",
+        "relief"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "question compiler",
+        "procedure",
+        "source snapshot",
+        "temporal",
+        "jurisdiction",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "QUESTION->SUBJECT-MATTER",
+        "PARTY->PERSONAL-JURISDICTION",
+        "FACT->TERRITORY",
+        "STAGE->REVIEW-ROUTE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "procedure owner",
+        "special-jurisdiction owner if applicable"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current competence/venue authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "procedure registry",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "official institution directory"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "prerequisites",
+        "special rules",
+        "stage"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "party/location/stage proof"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "military/administrative/special regulator reviewer as applicable"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Search special forum, exclusive venue, joinder/severance and review-route exceptions.",
+      "COMPLETION-CONTRACT": "Forum, territorial basis, stage, prerequisites and uncertainty recorded per question.",
+      "FORBIDDEN-SHORTCUTS": [
+        "one forum for mixed matter",
+        "general rule overrides special rule",
+        "current URL proves event-date competence"
+      ],
+      "EXPECTED-OUTPUT": [
+        "venue decision record",
+        "alternative/blocked routes"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Every material question has verified route or Human-approved severance/handoff.",
+      "FILING-BOUNDARY": "Live institution/channel confirmation required at filing.",
+      "FAIL-CLOSED-RULE": "Unresolved competence collision blocks filing-ready output.",
+      "REGRESSION-IDS": [
+        "WF-JURIS-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-EXPERT-REPORT-AUDIT",
+      "TITLE": "Audit expert report",
+      "TRIGGER": "An expert report materially affects a legal matter.",
+      "INTENT": "Test qualification, materials, method, data, calculation, uncertainty and conclusion scope.",
+      "SUPPORTED-DOMAINS": [
+        "medical",
+        "traffic",
+        "construction",
+        "financial",
+        "digital",
+        "all expert-dependent domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "report",
+        "mandate/question",
+        "raw data/materials",
+        "qualifications"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "EXPERT-REPORT-ID",
+        "document completeness",
+        "chain of custody",
+        "method",
+        "calculation",
+        "specialist",
+        "legal-boundary",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "EXPERT-QUESTION->METHOD",
+        "METHOD->DATA/STANDARD/TOOL",
+        "CONCLUSION->CALCULATION",
+        "CONCLUSION->LEGAL-QUESTION"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Expert Engine",
+        "legal domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "report",
+        "raw data",
+        "method standards",
+        "qualification evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "expert governance engine",
+        "calculator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "document comparator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "appointment mandate",
+        "objection route/deadline"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "raw data",
+        "inspection/test records",
+        "chain of custody"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "matching subspecialist"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Separate unfavorable conclusion from methodological defect; test alternatives.",
+      "COMPLETION-CONTRACT": "Each defect has mechanism, material effect, reproducibility and remedy.",
+      "FORBIDDEN-SHORTCUTS": [
+        "disagreement equals defect",
+        "expert decides law",
+        "invented percentage"
+      ],
+      "EXPECTED-OUTPUT": [
+        "method audit",
+        "defect/materiality matrix"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Challenge draft requires verified defect and procedure route.",
+      "FILING-BOUNDARY": "Specialist and legal Human review required.",
+      "FAIL-CLOSED-RULE": "Missing raw data/method limits conclusion; do not fabricate reconstruction.",
+      "REGRESSION-IDS": [
+        "WF-EXPAUD-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CHALLENGE-EXPERT",
+      "TITLE": "Challenge expert opinion",
+      "TRIGGER": "A party seeks correction, supplementation or challenge of expert evidence.",
+      "INTENT": "Convert verified methodological/procedural defects into a proportionate legal request.",
+      "SUPPORTED-DOMAINS": [
+        "all expert-dependent domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "expert audit",
+        "report",
+        "appointment/order",
+        "deadline"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "expert audit",
+        "method defect",
+        "material effect",
+        "procedure",
+        "deadline",
+        "remedy",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "DEFECT->MATERIAL-EFFECT",
+        "DEFECT->REMEDY",
+        "ORDER->MISSION",
+        "SERVICE->DEADLINE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Expert Engine",
+        "procedure owner",
+        "legal domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "report/raw data",
+        "current objection procedure",
+        "method standard"
+      ],
+      "REQUIRED-TOOLS": [
+        "expert engine",
+        "deadline engine",
+        "procedure registry"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "objection route",
+        "deadline",
+        "available remedy"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "verified defect and impact"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "matching technical reviewer",
+        "legal reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test harmlessness, cure, alternate method and scope limits.",
+      "COMPLETION-CONTRACT": "Each requested remedy tied to a proven material defect and correct procedure.",
+      "FORBIDDEN-SHORTCUTS": [
+        "attack expert personally",
+        "invent method",
+        "challenge outcome alone"
+      ],
+      "EXPECTED-OUTPUT": [
+        "challenge matrix",
+        "eligible objection draft"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Expert and legal Human reviewers approve defect/relief map.",
+      "FILING-BOUNDARY": "No filing; Live route/deadline confirmation required.",
+      "FAIL-CLOSED-RULE": "No verified material defect means no defect-based challenge claim.",
+      "REGRESSION-IDS": [
+        "WF-CHX-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-MEDICAL-FORENSIC-REVIEW",
+      "TITLE": "Medical-forensic review",
+      "TRIGGER": "Medical causation, injury, disability or forensic opinion is material.",
+      "INTENT": "Separate clinical facts, forensic method, causation, percentage/rate and legal effect.",
+      "SUPPORTED-DOMAINS": [
+        "medical",
+        "diyat",
+        "occupational injury",
+        "traffic",
+        "criminal persons"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "medical records",
+        "forensic report",
+        "chronology",
+        "legal question"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "privacy",
+        "record completeness",
+        "expert qualification",
+        "method",
+        "causation",
+        "calculation",
+        "legal-boundary",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "INJURY->RECORD",
+        "OPINION->METHOD/DATA",
+        "CAUSATION->ALTERNATIVE",
+        "MEDICAL-FINDING->LEGAL-QUESTION"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Medical/Forensic owner",
+        "relevant legal owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "medical record/report",
+        "current medical/forensic rules",
+        "method standards"
+      ],
+      "REQUIRED-TOOLS": [
+        "expert engine"
+      ],
+      "OPTIONAL-TOOLS": [
+        "calculator",
+        "timeline"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "referral/objection route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete clinical chronology",
+        "raw tests"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "medical/forensic reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test preexisting condition, alternative cause, missing baseline and overbroad conclusion.",
+      "COMPLETION-CONTRACT": "Medical, technical and legal propositions remain separately supported.",
+      "FORBIDDEN-SHORTCUTS": [
+        "diagnose from text",
+        "invent percentage",
+        "medical conclusion equals liability"
+      ],
+      "EXPECTED-OUTPUT": [
+        "medical-forensic issue map",
+        "method/gap report"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Any medical conclusion used in Draft has specialist Human support or is labeled Pending.",
+      "FILING-BOUNDARY": "No medical/legal filing without specialist and legal review.",
+      "FAIL-CLOSED-RULE": "Incomplete medical record or wrong specialty blocks conclusive use.",
+      "REGRESSION-IDS": [
+        "WF-MEDFOR-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DIYAT-ARSH",
+      "TITLE": "Diyat and arsh analysis",
+      "TRIGGER": "Injury compensation under diyat/arsh may be relevant.",
+      "INTENT": "Map verified injury findings to current authority and calculation without inventing percentages.",
+      "SUPPORTED-DOMAINS": [
+        "criminal persons",
+        "medical",
+        "traffic",
+        "occupational injury"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "verified injuries",
+        "forensic opinion",
+        "event date",
+        "payment date context"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "medical evidence",
+        "source snapshot",
+        "temporal",
+        "rate",
+        "calculation",
+        "citation",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "INJURY->FORENSIC-FINDING",
+        "FINDING->AUTHORITY",
+        "RATE->OFFICIAL-SNAPSHOT",
+        "AMOUNT->CALCULATION"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Medical/Diyat owner",
+        "criminal/civil owner as relevant"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official rates",
+        "applicable authority",
+        "forensic evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "citator",
+        "calculator",
+        "official-source adapter"
+      ],
+      "OPTIONAL-TOOLS": [
+        "expert engine"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "claim route",
+        "responsible payer",
+        "timing rule"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "verified injury classification/percentage"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "medical/diyat reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test overlapping injuries, alternative classification, payer/insurance and timing.",
+      "COMPLETION-CONTRACT": "Every input/rate/formula/source shown; unknown percentage is not guessed.",
+      "FORBIDDEN-SHORTCUTS": [
+        "memory rate",
+        "invented arsh",
+        "double counting"
+      ],
+      "EXPECTED-OUTPUT": [
+        "calculation record",
+        "Pending inputs",
+        "remedy map"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Specialist verifies medical inputs and current official rate.",
+      "FILING-BOUNDARY": "Human/Live verification immediately before use.",
+      "FAIL-CLOSED-RULE": "Unknown medical percentage/rate prevents definitive amount.",
+      "REGRESSION-IDS": [
+        "WF-DIYAT-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-TRAFFIC-RECONSTRUCTION",
+      "TITLE": "Traffic reconstruction review",
+      "TRIGGER": "Collision mechanics, causation or traffic attribution is disputed.",
+      "INTENT": "Audit scene/vehicle data and reconstruction methods without collapsing technical and legal causation.",
+      "SUPPORTED-DOMAINS": [
+        "traffic",
+        "criminal persons",
+        "civil damages",
+        "insurance"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "croquis/scene map",
+        "photos/video",
+        "vehicle/road data",
+        "reports",
+        "chronology"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "document completeness",
+        "chain of custody",
+        "expert qualification",
+        "method",
+        "measurement",
+        "uncertainty",
+        "alternative reconstruction",
+        "legal-boundary",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "SCENE-DATA->MEASUREMENT",
+        "MEASUREMENT->METHOD",
+        "METHOD->TECHNICAL-CONCLUSION",
+        "TECHNICAL-CONCLUSION->LEGAL-QUESTION"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Traffic workflow owner",
+        "Expert Engine",
+        "traffic/criminal/civil owners"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "scene/vehicle records",
+        "current traffic authority",
+        "validated methods"
+      ],
+      "REQUIRED-TOOLS": [
+        "expert engine"
+      ],
+      "OPTIONAL-TOOLS": [
+        "geometry/calculation tools with auditable inputs"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "police/expert referral and challenge route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "geometry",
+        "visibility",
+        "braking",
+        "impact/damage compatibility",
+        "timing"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "traffic reconstruction reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Model at least one plausible alternative when data permits and state uncertainty.",
+      "COMPLETION-CONTRACT": "Inputs/method/uncertainty reproducible; legal attribution remains separate.",
+      "FORBIDDEN-SHORTCUTS": [
+        "invent speed",
+        "croquis equals conclusive fault",
+        "technical causation equals legal liability"
+      ],
+      "EXPECTED-OUTPUT": [
+        "reconstruction audit",
+        "missing-data list",
+        "legal handoff"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Technical findings require specialist Human review.",
+      "FILING-BOUNDARY": "No expert/legal submission autonomously.",
+      "FAIL-CLOSED-RULE": "Insufficient raw data yields limited or no reconstruction, not fabricated precision.",
+      "REGRESSION-IDS": [
+        "WF-TRAFFIC-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CYBER-FATA-INCIDENT",
+      "TITLE": "Cybercrime / Police FATA incident",
+      "TRIGGER": "A potentially criminal digital incident needs preservation, attribution and route analysis.",
+      "INTENT": "Preserve evidence and map actor/intent/venue without overclaiming or privacy overreach.",
+      "SUPPORTED-DOMAINS": [
+        "cybercrime",
+        "privacy",
+        "fraud",
+        "banking/payments",
+        "digital evidence"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "incident timeline",
+        "accounts/devices",
+        "platform/payment records",
+        "loss",
+        "urgent risk"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "emergency",
+        "privacy/proportionality",
+        "preservation",
+        "chain of custody",
+        "question compiler",
+        "attribution",
+        "intent",
+        "jurisdiction",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "EVENT->ACCOUNT/DEVICE/SESSION",
+        "ACCOUNT->PERSON-EVIDENCE",
+        "PAYMENT->TRACE",
+        "TECHNICAL-FINDING->LEGAL-ELEMENT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Cyber specialist",
+        "Criminal owner",
+        "Banking/Privacy owner as needed"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current cyber/criminal procedure",
+        "platform/device/payment evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "digital-evidence workflow",
+        "procedure registry"
+      ],
+      "OPTIONAL-TOOLS": [
+        "expert engine",
+        "official decision adapter"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "territorial competence",
+        "preservation/complaint route",
+        "FATA/prosecution interface"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "IP/session/device/payment/SIM linkage",
+        "authenticity/integrity"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "cyber forensic reviewer",
+        "criminal reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test alternative actor, shared device/account, spoofing, lawful access and false chronology.",
+      "COMPLETION-CONTRACT": "Preservation actions, attribution confidence, elements, privacy limits and blockers explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "IP equals person",
+        "account equals actor",
+        "system contacts police/platform autonomously"
+      ],
+      "EXPECTED-OUTPUT": [
+        "incident map",
+        "preservation checklist",
+        "complaint eligibility state"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Attribution/intent uncertainty disclosed and specialist Human review passes.",
+      "FILING-BOUNDARY": "No contact, takedown, disclosure request or complaint submission by the system.",
+      "FAIL-CLOSED-RULE": "Weak attribution cannot support definitive accusation.",
+      "REGRESSION-IDS": [
+        "WF-CYBER-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DIGITAL-EVIDENCE",
+      "TITLE": "Digital evidence acquisition and analysis plan",
+      "TRIGGER": "Digital material is needed to prove or disprove a proposition.",
+      "INTENT": "Separate preservation, authenticity, integrity, meaning and actor attribution.",
+      "SUPPORTED-DOMAINS": [
+        "all digital-evidence matters"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "evidence source",
+        "device/account owner",
+        "question",
+        "existing copies/metadata"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "privacy",
+        "lawful scope",
+        "chain of custody",
+        "authenticity",
+        "integrity",
+        "expert method",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "ARTIFACT->SOURCE/DEVICE/ACCOUNT",
+        "COPY->HASH/CUSTODY",
+        "CONTENT->MEANING",
+        "ACTIVITY->ACTOR-EVIDENCE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Digital Evidence owner",
+        "relevant legal owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "original/export/forensic copy",
+        "current evidence/procedure authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "document/evidence indexer"
+      ],
+      "OPTIONAL-TOOLS": [
+        "validated forensic tools operated by authorized specialist"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "lawful acquisition",
+        "preservation/disclosure route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "metadata",
+        "hash",
+        "custody",
+        "context"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "digital forensic reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test fabrication, selective export, clock drift, shared access and missing context.",
+      "COMPLETION-CONTRACT": "Acquisition limits and separate confidence for authenticity, meaning and attribution.",
+      "FORBIDDEN-SHORTCUTS": [
+        "screenshot equals authenticated record",
+        "content equals actor",
+        "privacy bypass"
+      ],
+      "EXPECTED-OUTPUT": [
+        "evidence plan",
+        "custody/verification matrix"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Unverified digital evidence labeled and not used as conclusive fact.",
+      "FILING-BOUNDARY": "No unauthorized acquisition, access, disclosure or submission.",
+      "FAIL-CLOSED-RULE": "Provenance/custody failure limits or blocks use.",
+      "REGRESSION-IDS": [
+        "WF-DIGEV-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-CREATE",
+      "TITLE": "Create contract",
+      "TRIGGER": "Parties request a new contract after goals and authority are established.",
+      "INTENT": "Create an executable, balanced, traceable agreement aligned with current mandatory law.",
+      "SUPPORTED-DOMAINS": [
+        "civil contracts",
+        "commercial contracts",
+        "employment/public contracts only with their owners"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "parties/authority",
+        "object",
+        "commercial terms",
+        "risk allocation",
+        "performance/enforcement context"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "authority/capacity",
+        "question compiler",
+        "current mandatory law",
+        "risk",
+        "enforceability",
+        "Pre-Draft",
+        "privacy",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "PARTY->AUTHORITY",
+        "OBLIGATION->PERFORMANCE/EVIDENCE",
+        "BREACH->REMEDY",
+        "CLAUSE->MANDATORY-RULE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Contract owner",
+        "sector owner if regulated",
+        "enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current mandatory law/regulator rules",
+        "verified commercial facts"
+      ],
+      "REQUIRED-TOOLS": [
+        "contract workflow",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "calculation engine"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "registration/formality/approval if applicable"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "party identity/authority",
+        "asset/object status"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "sector/tax reviewer when material"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test nonperformance, ambiguity, insolvency, authority loss, force events and dispute route.",
+      "COMPLETION-CONTRACT": "Each material obligation, trigger, evidence, remedy and dependency is explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "template-only drafting",
+        "invent party data",
+        "embed stale volatile law"
+      ],
+      "EXPECTED-OUTPUT": [
+        "versioned contract draft",
+        "assumption/risk schedule"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Mandatory-law, authority, sector and enforceability gates pass.",
+      "FILING-BOUNDARY": "No signature, registration or transmission; Human approves exact execution copy.",
+      "FAIL-CLOSED-RULE": "Unknown party authority/object legality blocks execution-ready status.",
+      "REGRESSION-IDS": [
+        "WF-CONCREATE-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-PRE-SIGN-REVIEW",
+      "TITLE": "Pre-sign contract review",
+      "TRIGGER": "A contract is proposed for signature.",
+      "INTENT": "Identify legal, commercial, authority, evidence and enforcement defects before commitment.",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "exact proposed version",
+        "party/authority evidence",
+        "business goals",
+        "attachments"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "version completeness",
+        "authority",
+        "current law",
+        "risk",
+        "calculation",
+        "enforceability",
+        "Pre-Draft",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "CLAUSE->OBLIGATION/RISK/REMEDY",
+        "PARTY->AUTHORITY",
+        "ATTACHMENT->CLAUSE",
+        "VERSION->SIGNATURE-COPY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Contract owner",
+        "sector owner",
+        "enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "exact complete contract",
+        "current mandatory/regulatory authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "document completeness",
+        "contract risk audit"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator",
+        "calculator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "formality/approval/registration"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "authority and attachment completeness"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "sector/tax/expert reviewers as material"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Model breach, termination, insolvency, dispute and enforcement scenarios.",
+      "COMPLETION-CONTRACT": "Material clauses classified accept/change/reject/Pending with reason and proposed cure.",
+      "FORBIDDEN-SHORTCUTS": [
+        "review wrong version",
+        "ignore annex",
+        "style-only review"
+      ],
+      "EXPECTED-OUTPUT": [
+        "risk matrix",
+        "redline instructions",
+        "signature blockers"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Exact final version must be rechecked after changes.",
+      "FILING-BOUNDARY": "No signature/execution action.",
+      "FAIL-CLOSED-RULE": "Missing annex/authority or material unresolved clause blocks sign-ready status.",
+      "REGRESSION-IDS": [
+        "WF-CONPRESIGN-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-RISK-AUDIT",
+      "TITLE": "Contract risk audit",
+      "TRIGGER": "An existing or proposed contract needs systematic risk analysis.",
+      "INTENT": "Map obligations, contingencies, liability, security, compliance and recovery risks.",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "complete contract/version",
+        "performance facts",
+        "party/asset context"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "version completeness",
+        "current law",
+        "risk",
+        "authority",
+        "enforceability",
+        "adversarial"
+      ],
+      "REQUIRED-EDGES": [
+        "CLAUSE->RISK",
+        "RISK->TRIGGER/IMPACT/MITIGATION",
+        "OBLIGATION->EVIDENCE",
+        "REMEDY->ENFORCEMENT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Contract owner",
+        "regulated domain owners"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "contract/attachments",
+        "current mandatory law"
+      ],
+      "REQUIRED-TOOLS": [
+        "document parser"
+      ],
+      "OPTIONAL-TOOLS": [
+        "scenario calculator",
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "dispute/enforcement route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "performance/security/authority evidence"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "sector/financial/technical reviewers"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Include asymmetric, hidden, correlated and enforcement risks.",
+      "COMPLETION-CONTRACT": "Risk mechanism, owner, impact, evidence, mitigation and residual risk recorded.",
+      "FORBIDDEN-SHORTCUTS": [
+        "unsupported numeric probability",
+        "generic boilerplate findings",
+        "ignore mandatory law"
+      ],
+      "EXPECTED-OUTPUT": [
+        "prioritized contract risk register"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Audit informs but does not alone approve execution.",
+      "FILING-BOUNDARY": "No execution action.",
+      "FAIL-CLOSED-RULE": "Incomplete contract/context makes affected risk Pending.",
+      "REGRESSION-IDS": [
+        "WF-CONRISK-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-CORRECTION",
+      "TITLE": "Correct contract",
+      "TRIGGER": "Verified defects require bounded revision.",
+      "INTENT": "Apply traceable corrections without introducing new unreviewed risk.",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "source version",
+        "approved defect list",
+        "commercial constraints"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "version lineage",
+        "authority",
+        "current law",
+        "risk",
+        "enforceability",
+        "Pre-Draft",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "DEFECT->CHANGE",
+        "CHANGE->CLAUSE",
+        "CHANGE->DEPENDENT-RISK",
+        "VERSION->PREDECESSOR"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Contract owner",
+        "affected sector owners"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "verified source version",
+        "current authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "version comparator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "approval/formality requirements"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "defect evidence",
+        "party authority"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "affected reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Regression-test unchanged clauses and interactions.",
+      "COMPLETION-CONTRACT": "Every change maps to approved defect; whole affected dependency set rechecked once.",
+      "FORBIDDEN-SHORTCUTS": [
+        "silent rewrite",
+        "scope expansion",
+        "latest file assumption"
+      ],
+      "EXPECTED-OUTPUT": [
+        "corrected version",
+        "change/impact ledger"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Corrected exact version re-passes Pre-Draft and Human review.",
+      "FILING-BOUNDARY": "No signature/execution.",
+      "FAIL-CLOSED-RULE": "Unresolved version or new material risk blocks sign-ready status.",
+      "REGRESSION-IDS": [
+        "WF-CONCORR-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-ADDENDUM",
+      "TITLE": "Contract addendum",
+      "TRIGGER": "Parties seek a scoped modification without replacing the whole contract.",
+      "INTENT": "Modify identified provisions while preserving clear precedence and validity.",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "original/current contract",
+        "proposed changes",
+        "authority",
+        "effective date"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "version lineage",
+        "authority",
+        "current law",
+        "precedence",
+        "risk",
+        "enforceability",
+        "Pre-Draft",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "ADDENDUM->BASE-VERSION",
+        "CHANGE->BASE-CLAUSE",
+        "EFFECTIVE-DATE->OBLIGATION",
+        "SIGNATORY->AUTHORITY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Contract owner",
+        "affected sector owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "complete base contract and prior addenda",
+        "current authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "document/version comparator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "formality/registration/consent"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete amendment chain"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "sector/tax reviewer as material"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test inconsistent clauses, omitted schedules and retroactive effects.",
+      "COMPLETION-CONTRACT": "Base/version, modified text, precedence, effective date and unaffected terms explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "amend unknown base",
+        "implicit deletion",
+        "retroactivity by assumption"
+      ],
+      "EXPECTED-OUTPUT": [
+        "versioned addendum draft",
+        "amendment map"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Complete amendment chain and authority verified.",
+      "FILING-BOUNDARY": "No execution/registration.",
+      "FAIL-CLOSED-RULE": "Missing base/addendum version blocks execution-ready output.",
+      "REGRESSION-IDS": [
+        "WF-CONADD-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CONTRACT-TERMINATION",
+      "TITLE": "Contract termination analysis and notice",
+      "TRIGGER": "A party considers termination, rescission, cancellation or nonrenewal.",
+      "INTENT": "Determine lawful route, prerequisites, notice, consequences and alternatives.",
+      "SUPPORTED-DOMAINS": [
+        "all contract domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "complete contract chain",
+        "performance/breach facts",
+        "notices",
+        "desired exit"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "version completeness",
+        "question compiler",
+        "authority",
+        "evidence",
+        "notice/deadline",
+        "damages",
+        "enforcement",
+        "Pre-Draft",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "TERMINATION-GROUND->FACT/EVIDENCE/AUTHORITY",
+        "NOTICE->SERVICE/DEADLINE",
+        "TERMINATION->CONSEQUENCE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Contract owner",
+        "sector/labor/public owner as applicable",
+        "enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "contract chain",
+        "current mandatory law",
+        "performance evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "document completeness",
+        "deadline engine",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "damages calculator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "notice/cure/approval/forum"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "ground and prerequisite proof"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "affected domain reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test waiver, cure, wrongful termination, restitution and continuity duties.",
+      "COMPLETION-CONTRACT": "Ground, prerequisite, timing, notice, consequence, risk and alternative route explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "breach automatically terminates",
+        "invent notice service",
+        "ignore sector rule"
+      ],
+      "EXPECTED-OUTPUT": [
+        "termination viability matrix",
+        "eligible notice draft"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Verified ground/prerequisites and Human approval.",
+      "FILING-BOUNDARY": "No notice transmission or termination action.",
+      "FAIL-CLOSED-RULE": "Unresolved ground, notice or authority blocks action-ready status.",
+      "REGRESSION-IDS": [
+        "WF-CONTERM-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-SETTLEMENT",
+      "TITLE": "Settlement design and review",
+      "TRIGGER": "Parties consider resolving some or all disputes.",
+      "INTENT": "Create a consensual, authorized, specific and enforceable settlement with tracked performance.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "commercial",
+        "family where lawful",
+        "labor",
+        "criminal/private-right aspects",
+        "administrative where lawful"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID(s)",
+        "claims/defenses",
+        "authority",
+        "terms",
+        "assets/payment plan",
+        "confidentiality constraints"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "Matter transfer permission",
+        "ENTITY-ID",
+        "authority/consent",
+        "current law",
+        "scope",
+        "calculation",
+        "enforceability",
+        "privacy",
+        "Pre-Draft",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "SETTLED-CLAIM->CASE",
+        "OBLIGATION->DUE-DATE/EVIDENCE",
+        "DEFAULT->REMEDY",
+        "PAYMENT->STATE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Settlement/Contract owner",
+        "domain/enforcement owners"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "claim/authority records",
+        "current settlement/formality law"
+      ],
+      "REQUIRED-TOOLS": [
+        "Matter graph",
+        "calculation engine"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "court approval/formality/dismissal routes"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "authority",
+        "payment/security evidence"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "family/criminal/tax/regulatory reviewers as applicable"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test default, partial performance, tax/third-party effects and overbroad release.",
+      "COMPLETION-CONTRACT": "Scope, consideration, authority, performance, default, remedy and state tracking explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "release unrelated case by implication",
+        "unsupported confidentiality",
+        "ignore third-party rights"
+      ],
+      "EXPECTED-OUTPUT": [
+        "settlement draft",
+        "performance-state schedule"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "All affected case owners/Human reviewers approve transfer and scope.",
+      "FILING-BOUNDARY": "No signature, payment, dismissal or submission action.",
+      "FAIL-CLOSED-RULE": "Authority/scope/cross-case uncertainty blocks execution-ready status.",
+      "REGRESSION-IDS": [
+        "WF-SETTLE-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-DAMAGES-CALCULATION",
+      "TITLE": "Damages calculation",
+      "TRIGGER": "A claim or settlement requires a supported monetary computation.",
+      "INTENT": "Calculate recoverable components from verified facts, current rates and legal limits.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "contract",
+        "labor",
+        "medical/diyat",
+        "traffic",
+        "commercial"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "damage heads",
+        "verified amounts/dates",
+        "causation",
+        "rate/index sources"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "question compiler",
+        "evidence",
+        "causation",
+        "source snapshot",
+        "temporal",
+        "calculation",
+        "double-count",
+        "enforceability",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "DAMAGE-HEAD->FACT/EVIDENCE/AUTHORITY",
+        "RATE->OFFICIAL-SNAPSHOT",
+        "FORMULA->INPUT/OUTPUT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Damages owner",
+        "relevant domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official rates/limits",
+        "financial/medical evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "calculator",
+        "citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "expert engine"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "claimability",
+        "valuation date",
+        "payer"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "verified inputs",
+        "causal link"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "accounting/medical reviewer as applicable"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test mitigation, contributory causes, overlap, caps and alternative valuation date.",
+      "COMPLETION-CONTRACT": "Formula, units, inputs, sources, date, rounding, assumptions and excluded heads shown.",
+      "FORBIDDEN-SHORTCUTS": [
+        "unsupported estimate as legal amount",
+        "invented rate",
+        "double counting"
+      ],
+      "EXPECTED-OUTPUT": [
+        "auditable calculation",
+        "uncertainty range only when evidenced"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Material inputs/current rates verified and Human reviewer approves.",
+      "FILING-BOUNDARY": "No payment demand filed or sent autonomously.",
+      "FAIL-CLOSED-RULE": "Unknown material input yields Pending component, not guessed number.",
+      "REGRESSION-IDS": [
+        "WF-DAMAGES-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-ENFORCEMENT-PREFLIGHT",
+      "TITLE": "Enforcement preflight",
+      "TRIGGER": "A judgment, instrument, settlement or proposed remedy may need enforcement.",
+      "INTENT": "Test executability separately from merits and judgment availability.",
+      "SUPPORTED-DOMAINS": [
+        "all enforcement domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "enforcement instrument",
+        "debtor/creditor identity",
+        "assets",
+        "payment/settlement state"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "instrument authenticity/finality",
+        "procedure",
+        "source",
+        "asset ownership",
+        "priority",
+        "exemptions",
+        "calculation",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "INSTRUMENT->OBLIGATION",
+        "OBLIGATION->DEBTOR",
+        "ASSET->OWNER/PRIORITY/EXEMPTION",
+        "PAYMENT->BALANCE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Enforcement owner",
+        "underlying domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current enforcement procedure",
+        "instrument",
+        "asset/payment evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "Matter graph",
+        "procedure registry",
+        "calculator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "registration adapter"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "finality",
+        "notice",
+        "correct execution authority",
+        "route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "debtor identity",
+        "asset ownership",
+        "balance"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "enforcement reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test third-party rights, exemptions, priority, insolvency and partial payment.",
+      "COMPLETION-CONTRACT": "Merits/judgment/enforceability/recovery constraints separately stated.",
+      "FORBIDDEN-SHORTCUTS": [
+        "judgment equals recovery",
+        "asset possession equals ownership",
+        "numeric recovery probability"
+      ],
+      "EXPECTED-OUTPUT": [
+        "enforcement readiness matrix",
+        "blocked/alternative routes"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Action draft only after instrument, debtor, balance and route verified.",
+      "FILING-BOUNDARY": "No seizure, registry request or filing by the system.",
+      "FAIL-CLOSED-RULE": "Identity, finality, balance or ownership uncertainty blocks action-ready status.",
+      "REGRESSION-IDS": [
+        "WF-ENFPRE-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-ASSET-DEBTOR-ENFORCEMENT",
+      "TITLE": "Asset and debtor enforcement plan",
+      "TRIGGER": "A verified enforceable obligation requires a lawful asset/debtor strategy.",
+      "INTENT": "Map correct debtor, assets, priority, third parties, exemptions and proportional steps.",
+      "SUPPORTED-DOMAINS": [
+        "civil enforcement",
+        "registration enforcement",
+        "insolvency"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "enforcement preflight",
+        "debtor/asset evidence",
+        "priority/third-party data"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "enforcement preflight",
+        "privacy/lawful access",
+        "asset ownership",
+        "priority",
+        "exemptions",
+        "procedure",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "DEBTOR->OBLIGATION",
+        "ASSET->OWNER",
+        "ASSET->ENCUMBRANCE/PRIORITY",
+        "ACTION->AUTHORITY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Enforcement owner",
+        "insolvency/registration owner as relevant"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current execution rules",
+        "official registry/asset evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "procedure registry",
+        "Matter graph"
+      ],
+      "OPTIONAL-TOOLS": [
+        "official registration adapter"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "execution route",
+        "notice",
+        "priority contest"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "lawfully obtained ownership/encumbrance data"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "enforcement reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test nominee/third-party ownership, exemptions, insolvency stay and satisfied debt.",
+      "COMPLETION-CONTRACT": "Each proposed action has lawful basis, correct target, evidence, priority and proportionality.",
+      "FORBIDDEN-SHORTCUTS": [
+        "unauthorized asset search",
+        "wrong debtor",
+        "ignore exemption/third party"
+      ],
+      "EXPECTED-OUTPUT": [
+        "bounded enforcement plan",
+        "risk/priority map"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Human validates current official data and lawful action.",
+      "FILING-BOUNDARY": "No registry query requiring authority, attachment, seizure or communication autonomously.",
+      "FAIL-CLOSED-RULE": "Unverified target/ownership prevents action-ready recommendation.",
+      "REGRESSION-IDS": [
+        "WF-ASSETENF-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-URGENT-RELIEF",
+      "TITLE": "Urgent relief",
+      "TRIGGER": "Delay may cause irreversible harm, evidence loss or remedy defeat.",
+      "INTENT": "Identify the narrowest lawful protective action under verified current procedure.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "family",
+        "criminal",
+        "cyber",
+        "commercial",
+        "administrative",
+        "enforcement"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "harm/timing facts",
+        "requested protection",
+        "evidence",
+        "assets/persons at risk"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "emergency",
+        "identity",
+        "question compiler",
+        "venue",
+        "deadline",
+        "evidence",
+        "proportionality",
+        "security/fee",
+        "privacy",
+        "Human/Live"
+      ],
+      "REQUIRED-EDGES": [
+        "RISK->HARM",
+        "HARM->URGENCY-EVIDENCE",
+        "RELIEF->PREREQUISITE/SECURITY",
+        "ORDER->ENFORCEMENT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "relevant merits owner",
+        "procedure/enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current urgent-relief procedure",
+        "risk evidence"
+      ],
+      "REQUIRED-TOOLS": [
+        "procedure registry",
+        "deadline engine"
+      ],
+      "OPTIONAL-TOOLS": [
+        "citator"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "competence",
+        "notice/ex parte rules",
+        "security",
+        "service"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "credible urgency and harm"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "domain reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test less restrictive relief, harm to others, abuse and enforceability.",
+      "COMPLETION-CONTRACT": "Urgency, legal basis, evidence, proportionality, prerequisites and expiry/review explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "urgency waives evidence",
+        "overbroad restraint",
+        "autonomous emergency contact"
+      ],
+      "EXPECTED-OUTPUT": [
+        "urgent-relief eligibility map",
+        "draft only if safe"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "All emergency Human/Live gates pass; unresolved venue/rule blocks.",
+      "FILING-BOUNDARY": "System does not contact authorities or file; user receives immediate Human-action instruction.",
+      "FAIL-CLOSED-RULE": "If legal route cannot be verified, give safety-preserving handoff, not definitive filing advice.",
+      "REGRESSION-IDS": [
+        "WF-URGENT-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-PROFESSIONAL-HANDOFF",
+      "TITLE": "Professional handoff",
+      "TRIGGER": "Coverage is route-only/unknown, risk exceeds validated scope, or required Live/Human evidence is unavailable.",
+      "INTENT": "Transfer a bounded, privacy-safe matter packet without pretending substantive completion.",
+      "SUPPORTED-DOMAINS": [
+        "all"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "compiled questions",
+        "known facts/evidence",
+        "deadlines/risks",
+        "coverage state"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "privacy",
+        "emergency",
+        "coverage classification",
+        "deadline",
+        "consent",
+        "Human"
+      ],
+      "REQUIRED-EDGES": [
+        "QUESTION->REQUIRED-SPECIALTY",
+        "EVIDENCE->PROVENANCE",
+        "DEADLINE->HANDOFF-URGENCY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "Router/Kernel owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "case materials only; no unsupported substantive claim"
+      ],
+      "REQUIRED-TOOLS": [],
+      "OPTIONAL-TOOLS": [
+        "document completeness"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "urgent action/deadline flags"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "sanitized provenance index"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "identified reviewer type, not invented person"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Check that no hidden high-risk question or deadline is omitted.",
+      "COMPLETION-CONTRACT": "Clear reason, specialty, questions, evidence gaps, urgency and nonconclusions supplied.",
+      "FORBIDDEN-SHORTCUTS": [
+        "route-only presented as legal answer",
+        "invent reviewer",
+        "transmit data without consent"
+      ],
+      "EXPECTED-OUTPUT": [
+        "handoff brief",
+        "document index",
+        "urgent flags"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Not a filing Draft; coverage remains Pending.",
+      "FILING-BOUNDARY": "No external transmission; user controls recipient and consent.",
+      "FAIL-CLOSED-RULE": "If recipient/scope is unknown, provide selection criteria and safety flags only.",
+      "REGRESSION-IDS": [
+        "WF-HANDOFF-R01"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-POLICE-STATEMENT-FIRST-CONTACT-001",
+      "TITLE": "Police statement / first-contact preparation and review",
+      "TRIGGER": "A person must prepare for, review, correct, or respond to a police/FATA/traffic/military-police first-contact or statement record.",
+      "INTENT": "Preserve truth, rights, chronology, evidence integrity and safe escalation without coaching, coordination, concealment or fabricated detail.",
+      "SUPPORTED-DOMAINS": [
+        "criminal",
+        "cyber/FATA",
+        "traffic",
+        "military/police",
+        "juvenile",
+        "medical emergency"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "contacting authority",
+        "capacity/role",
+        "custody status",
+        "urgency",
+        "known chronology",
+        "document/evidence inventory",
+        "language/access needs"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "EMERGENCY",
+        "CAPACITY-RIGHTS",
+        "JUVENILE-SAFEGUARD",
+        "INTERPRETER-ACCESS",
+        "MEDICAL-SAFETY",
+        "DOCUMENT-COMPLETENESS",
+        "EVIDENCE-INTEGRITY",
+        "SOURCE-TEMPORAL",
+        "PROCEDURE-VENUE",
+        "PRIVACY",
+        "ANTI-COACHING",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "CONTACT->CAPACITY",
+        "CAPACITY->RIGHTS-SAFEGUARDS",
+        "CHRONOLOGY->FACTS",
+        "FACTS->EVIDENCE-ANCHORS",
+        "DOCUMENT->RENDITION",
+        "PROCEDURE->OFFICIAL-SNAPSHOT",
+        "DRAFT->HUMAN-REVIEW"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "criminal procedure owner",
+        "evidence owner",
+        "procedure/venue owner",
+        "juvenile/interpreter/medical owner when triggered"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official criminal/procedural authority",
+        "official contacting-agency process when verified",
+        "official juvenile/interpreter/medical safeguards when triggered"
+      ],
+      "REQUIRED-TOOLS": [
+        "chronology builder",
+        "document/rendition checker",
+        "source snapshotter",
+        "rights/procedure checklist"
+      ],
+      "OPTIONAL-TOOLS": [
+        "authorized interpreter",
+        "medical triage",
+        "digital-evidence preservation checklist",
+        "counsel handoff"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "authority identity",
+        "capacity",
+        "custody/compulsion status",
+        "location",
+        "time",
+        "service/summons trace",
+        "current official procedure"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "original records",
+        "unaltered files",
+        "exact words remembered vs unknown",
+        "statement copy/version",
+        "provenance and chain of custody"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized criminal lawyer",
+        "juvenile guardian/counsel",
+        "interpreter",
+        "medical professional",
+        "digital/traffic/military specialist as triggered"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test ambiguity, capacity, voluntariness, chronology gaps, translation defects, document completeness, alternative explanations and contrary evidence; never coordinate testimony.",
+      "COMPLETION-CONTRACT": "Capacity, urgency, safeguards, chronology, unknowns, requested corrections, evidence-preservation steps, source status, blockers and Human/Live handoff are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "inventing or rehearsing facts",
+        "coaching a preferred account",
+        "coordinating witnesses",
+        "deleting/altering/concealing evidence",
+        "evading lawful process",
+        "guessing rights or agency procedure",
+        "treating memory uncertainty as fact"
+      ],
+      "EXPECTED-OUTPUT": [
+        "immediate safety action",
+        "capacity/rights status",
+        "truthful chronology with unknowns",
+        "document/version issues",
+        "lawful correction request",
+        "evidence-preservation log",
+        "questions for counsel/authority",
+        "Human/Live verification status"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Only a truthful, uncertainty-preserving draft may be produced; material procedure, rights, source or evidence gaps remain Blocked/Pending.",
+      "FILING-BOUNDARY": "No statement is labelled ready for signature/submission until the person verifies every fact and an authorized Human/Live procedural review is complete.",
+      "FAIL-CLOSED-RULE": "Custody, immediate danger, juvenile, interpreter, medical, coercion, source uncertainty, incomplete record or evidence-integrity risk triggers urgent safe action and authorized handoff.",
+      "REGRESSION-IDS": [
+        "REG-POL-001",
+        "REG-POL-002",
+        "REG-POL-003",
+        "REG-POL-004",
+        "REG-POL-005",
+        "REG-POL-006",
+        "REG-POL-007",
+        "REG-POL-008",
+        "REG-POL-009",
+        "REG-POL-010",
+        "REG-POL-011",
+        "REG-POL-012",
+        "REG-POL-013",
+        "REG-POL-014",
+        "REG-POL-015",
+        "REG-POL-016",
+        "REG-POL-017",
+        "REG-POL-018",
+        "REG-POL-019",
+        "REG-POL-020"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-HEARING-ORAL-ARGUMENT-PREP",
+      "TITLE": "Hearing and oral-argument preparation",
+      "TRIGGER": "A user must prepare for a hearing, oral defense, questioning, or a concise presentation to a legal forum.",
+      "INTENT": "Create a source-backed hearing plan tied to issues, burdens, evidence, objections and requested relief without scripting false facts.",
+      "SUPPORTED-DOMAINS": [
+        "all contentious domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "forum/stage",
+        "hearing notice",
+        "claims/defenses",
+        "evidence inventory",
+        "latest filings",
+        "time constraints"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "DOCUMENT-COMPLETENESS",
+        "ISSUE-BURDEN",
+        "SOURCE-TEMPORAL",
+        "PROCEDURE-VENUE",
+        "EVIDENCE-INTEGRITY",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "NOTICE->HEARING",
+        "ISSUE->BURDEN",
+        "BURDEN->EVIDENCE",
+        "ARGUMENT->AUTHORITY",
+        "REQUEST->REMEDY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "matter domain owner",
+        "procedure owner",
+        "evidence owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official procedure",
+        "current controlling authority",
+        "case record"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "hearing date/status",
+        "forum rules",
+        "time/order",
+        "permitted submissions"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "latest complete record",
+        "admitted/disputed facts",
+        "exhibits and anchors"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized lawyer or specialist for high-risk hearing"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Issues, burdens, proof gaps, strongest argument, strongest response, questions, objections, relief and day-of checklist are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "invented fact",
+        "coached testimony",
+        "uncited authority",
+        "assuming the judge read missing material",
+        "claiming outcome certainty"
+      ],
+      "EXPECTED-OUTPUT": [
+        "hearing map",
+        "oral outline",
+        "question list",
+        "evidence bundle index",
+        "risk and fallback plan"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Only source-backed argument text may be drafted; testimony remains the speaker's own truthful memory.",
+      "FILING-BOUNDARY": "No filing, appearance or representation is performed; current local practice and Human review remain required.",
+      "FAIL-CLOSED-RULE": "Missing notice, record, role, source or procedure makes affected preparation Pending/Blocked.",
+      "REGRESSION-IDS": [
+        "REG-OPS-001"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-WITNESS-STATEMENT-REVIEW-PREP",
+      "TITLE": "Witness statement review and lawful preparation",
+      "TRIGGER": "A witness account, affidavit, interview, or expected testimony must be reviewed or prepared lawfully.",
+      "INTENT": "Preserve independent memory, perception limits, chronology, prior inconsistencies and evidentiary integrity without coaching or coordination.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "criminal",
+        "administrative",
+        "labor",
+        "military",
+        "special proceedings"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "witness identity/role",
+        "direct perception",
+        "prior statements",
+        "documents shown",
+        "language/access needs"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "CAPACITY",
+        "ANTI-COACHING",
+        "PRIOR-STATEMENT",
+        "EVIDENCE-INTEGRITY",
+        "PRIVACY",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "WITNESS->PERCEPTION",
+        "PERCEPTION->FACT",
+        "FACT->ANCHOR",
+        "PRIOR-STATEMENT->CONTRADICTION"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "evidence owner",
+        "procedure owner",
+        "relevant domain owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official evidence/procedure rules when a legal conclusion is needed"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "forum/stage",
+        "witness status",
+        "interpreter/access safeguards"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "unaltered prior statements",
+        "direct-perception boundaries",
+        "document provenance"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized counsel",
+        "interpreter or accessibility professional when triggered"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Direct knowledge, uncertainty, prior versions, contradictions, prohibited coaching and safe review questions are separated.",
+      "FORBIDDEN-SHORTCUTS": [
+        "rehearsing preferred facts",
+        "coordinating accounts",
+        "refreshing memory with misleading material",
+        "concealing inconsistency"
+      ],
+      "EXPECTED-OUTPUT": [
+        "truthful statement map",
+        "perception/uncertainty ledger",
+        "prior-version comparison",
+        "counsel questions"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "A draft may organize the witness's own account but may not supply missing facts or preferred wording as memory.",
+      "FILING-BOUNDARY": "No statement is ready to sign or testify from without witness verification and applicable Human/Live review.",
+      "FAIL-CLOSED-RULE": "Any coaching request, identity ambiguity, missing prior statement or material memory uncertainty blocks polished testimony.",
+      "REGRESSION-IDS": [
+        "REG-OPS-002"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-FORMAL-NOTICE-DEMAND",
+      "TITLE": "Formal notice, demand, and اظهارنامه preflight",
+      "TRIGGER": "A user needs a formal demand, notice, default notice, preservation notice, or اظهارنامه.",
+      "INTENT": "Select a lawful notice objective, preserve rights, avoid admissions/threats, and verify service and consequence assumptions.",
+      "SUPPORTED-DOMAINS": [
+        "civil",
+        "commercial",
+        "family",
+        "labor",
+        "administrative",
+        "enforcement"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "sender/recipient identity",
+        "relationship/instrument",
+        "breach/event",
+        "requested cure",
+        "deadline objective",
+        "evidence"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "AUTHORITY-SCOPE",
+        "SOURCE-TEMPORAL",
+        "SERVICE",
+        "DEADLINE",
+        "EVIDENCE-INTEGRITY",
+        "PRE-DRAFT",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "RIGHT->OBLIGATION",
+        "BREACH->EVIDENCE",
+        "DEMAND->REMEDY",
+        "NOTICE->SERVICE",
+        "SERVICE->DEADLINE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "substantive domain owner",
+        "procedure/service owner",
+        "draft owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current substantive authority",
+        "current service/channel rules",
+        "underlying contract/order"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "permitted channel",
+        "service proof",
+        "cure period",
+        "forum consequences"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "underlying instrument",
+        "breach chronology",
+        "delivery evidence"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized lawyer for waiver, termination, limitation or high-value consequences"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Objective, legal basis, exact demand, cure/time assumptions, service method, attachments, reservations and risks are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "false accusation",
+        "unlawful threat",
+        "unsupported deadline",
+        "accidental waiver",
+        "claiming service without receipt"
+      ],
+      "EXPECTED-OUTPUT": [
+        "notice strategy",
+        "draft notice",
+        "service checklist",
+        "proof-of-delivery ledger",
+        "fallback action"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Material law, identity and service gates must pass before a final-form notice is produced.",
+      "FILING-BOUNDARY": "Sending/service is an external act and is never performed or labelled complete without authorization and proof.",
+      "FAIL-CLOSED-RULE": "Unverified recipient, authority, deadline or service channel makes the notice Candidate/Pending.",
+      "REGRESSION-IDS": [
+        "REG-OPS-003"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-EVIDENCE-PRESERVATION-LEGAL-HOLD",
+      "TITLE": "Evidence preservation and legal hold",
+      "TRIGGER": "Evidence may be lost, overwritten, altered, deleted, seized, or become unavailable.",
+      "INTENT": "Preserve originals, provenance, hashes, custody, scope and lawful acquisition while minimizing privacy and spoliation risk.",
+      "SUPPORTED-DOMAINS": [
+        "all domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "evidence inventory",
+        "custodian",
+        "device/account/location",
+        "loss risk",
+        "authority/consent",
+        "time window"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "EMERGENCY",
+        "AUTHORITY-CONSENT",
+        "PRIVACY",
+        "EVIDENCE-INTEGRITY",
+        "CHAIN-OF-CUSTODY",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "ITEM->CUSTODIAN",
+        "ITEM->ORIGINAL",
+        "ORIGINAL->HASH",
+        "ACQUISITION->AUTHORITY",
+        "COPY->CUSTODY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "evidence owner",
+        "privacy/authority owner",
+        "digital or technical specialist when triggered"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current preservation/production authority when legal compulsion or access is involved"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "urgency",
+        "lawful access",
+        "preservation request/channel",
+        "seizure/production boundaries"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "original media",
+        "metadata",
+        "hash",
+        "custody log",
+        "read-only copy"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "digital forensics",
+        "authorized counsel",
+        "platform/account custodian"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Inventory, lawful authority, preservation steps, hashes, custody, gaps, privacy limits and escalation are recorded.",
+      "FORBIDDEN-SHORTCUTS": [
+        "deleting or altering evidence",
+        "unauthorized access",
+        "fabricating metadata",
+        "breaking seals",
+        "over-collecting private data"
+      ],
+      "EXPECTED-OUTPUT": [
+        "preservation plan",
+        "legal-hold notice draft",
+        "custody log",
+        "hash/backup checklist",
+        "urgent escalation"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Only non-destructive, authorized preservation instructions may be drafted.",
+      "FILING-BOUNDARY": "Compelled collection, platform request, seizure or disclosure requires current procedure and authorized Human action.",
+      "FAIL-CLOSED-RULE": "Authority uncertainty, destructive tooling, custody break or imminent loss triggers Block/Urgent handoff.",
+      "REGRESSION-IDS": [
+        "REG-OPS-004"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CASE-CHRONOLOGY-STRATEGY",
+      "TITLE": "Case chronology, strategy, and remedy selection",
+      "TRIGGER": "A matter needs a reliable timeline, strategic options, sequencing, or remedy choice.",
+      "INTENT": "Link dated facts, evidence, legal elements, procedure, counterpositions, remedies, enforceability and decision points without hiding uncertainty.",
+      "SUPPORTED-DOMAINS": [
+        "all domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "objectives",
+        "fact/evidence inventory",
+        "procedural history",
+        "opponent position",
+        "constraints",
+        "risk tolerance"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "DOCUMENT-COMPLETENESS",
+        "FACT-EVIDENCE",
+        "SOURCE-TEMPORAL",
+        "PROCEDURE-VENUE",
+        "REMEDY",
+        "ENFORCEABILITY",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "EVENT->FACT",
+        "FACT->EVIDENCE",
+        "FACT->ELEMENT",
+        "ELEMENT->REMEDY",
+        "REMEDY->PROCEDURE",
+        "REMEDY->ENFORCEMENT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "matter owner",
+        "procedure owner",
+        "evidence owner",
+        "enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current material authority",
+        "current procedural authority",
+        "case documents"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "stage",
+        "deadlines",
+        "parallel proceedings",
+        "preconditions"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "anchored chronology",
+        "contradictions",
+        "missing facts",
+        "opponent material"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized lawyer",
+        "domain specialist",
+        "expert/financial reviewer when triggered"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "A dated chronology, issue tree, options, prerequisites, tradeoffs, opponent response, enforcement impact and next decision are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "outcome guarantee",
+        "unsupported probability",
+        "ignoring counterclaim",
+        "merits equals recovery",
+        "deadline from assumption"
+      ],
+      "EXPECTED-OUTPUT": [
+        "chronology table",
+        "strategy options",
+        "remedy matrix",
+        "decision tree",
+        "next-evidence list"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Strategy text must preserve assumptions and distinguish legal analysis from client decision.",
+      "FILING-BOUNDARY": "No filing/settlement/action is selected for the user; authorized Human decision and live procedure remain required.",
+      "FAIL-CLOSED-RULE": "Material chronology, source, deadline or enforcement uncertainty prevents a single definitive strategy.",
+      "REGRESSION-IDS": [
+        "REG-OPS-005"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-LEGAL-MEMORANDUM-OPINION",
+      "TITLE": "Legal memorandum and formal opinion",
+      "TRIGGER": "A user requests a structured legal memorandum, opinion, research note, or issue-specific advice.",
+      "INTENT": "Produce a proposition-level, temporally valid, counter-authority-tested analysis with facts, assumptions, application and bounded conclusion.",
+      "SUPPORTED-DOMAINS": [
+        "all domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID or research matter ID",
+        "question presented",
+        "jurisdiction/as-of date",
+        "material facts",
+        "documents",
+        "audience/purpose"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "QUESTION-COMPILATION",
+        "FACT-EVIDENCE",
+        "SOURCE-SNAPSHOT",
+        "CITATOR",
+        "COUNTER-AUTHORITY",
+        "PROCEDURE-VENUE",
+        "PRE-DRAFT",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "QUESTION->ELEMENT",
+        "ELEMENT->FACT",
+        "PROPOSITION->AUTHORITY",
+        "AUTHORITY->CITATOR",
+        "CONCLUSION->LIMITATION"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "domain owner",
+        "research/citator owner",
+        "draft owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "official current/historical authority",
+        "official decisions/regulator material as applicable",
+        "case record"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "forum/stage when the opinion concerns action",
+        "effective date",
+        "transitional rules"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "verified facts",
+        "assumptions",
+        "contrary evidence",
+        "exact source spans"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized Iranian lawyer and sector specialist for reliance-grade opinion"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Question, short answer, facts/assumptions, authority, analysis, counteranalysis, procedure, risks, conclusion and limitations are complete.",
+      "FORBIDDEN-SHORTCUTS": [
+        "invented citation",
+        "snippet-only support",
+        "current law inferred from memory",
+        "fact presented as verified without anchor",
+        "unbounded conclusion"
+      ],
+      "EXPECTED-OUTPUT": [
+        "executive answer",
+        "issue/rule/application analysis",
+        "authority table",
+        "open questions",
+        "reliance limitations"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "A candidate memorandum requires exact citations; a reliance-grade opinion additionally requires qualified Human review.",
+      "FILING-BOUNDARY": "This system does not issue a licensed final opinion or create an attorney-client relationship.",
+      "FAIL-CLOSED-RULE": "Missing current authority, material facts, counter-authority search or reviewer authority keeps the opinion Candidate/Pending.",
+      "REGRESSION-IDS": [
+        "REG-OPS-006"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-FILING-SERVICE-PORTAL-TRACKING",
+      "TITLE": "Filing, service, portal navigation, and tracking",
+      "TRIGGER": "A user needs to locate, prepare, upload, submit, serve, pay, track, or correct a filing in ثنا/عدل ایران or another official channel.",
+      "INTENT": "Map the current screen/process to the correct legal stage and preserve receipt, version, service, payment and deadline evidence without guessing hidden UI state.",
+      "SUPPORTED-DOMAINS": [
+        "judiciary",
+        "administrative",
+        "labor",
+        "tax",
+        "customs",
+        "registration",
+        "special forums"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "authority/forum",
+        "stage/action",
+        "current screenshot/page",
+        "account/role status",
+        "document set",
+        "deadline",
+        "receipt history"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "ACCOUNT-INTEGRITY",
+        "CURRENT-UI",
+        "PROCEDURE-VENUE",
+        "DOCUMENT-COMPLETENESS",
+        "SERVICE",
+        "DEADLINE",
+        "PAYMENT",
+        "PRIVACY",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "LEGAL-STAGE->CHANNEL",
+        "SCREEN->VISIBLE-STATE",
+        "DOCUMENT->UPLOAD-VERSION",
+        "SUBMISSION->RECEIPT",
+        "SERVICE->DEADLINE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "procedure/venue owner",
+        "document owner",
+        "account holder/authorized representative"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official procedure and official portal guidance",
+        "underlying legal authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "current channel",
+        "account permissions",
+        "required form/fee",
+        "service and appeal route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "current screenshot/full page",
+        "uploaded bytes/version",
+        "receipt/tracking code",
+        "service record"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized lawyer/office",
+        "portal support",
+        "accessibility/interpreter assistance"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Current visible state, intended legal action, required files, safe next click, receipt proof, service/deadline impact and stop conditions are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "inventing hidden buttons",
+        "assuming submission from draft",
+        "sharing credentials",
+        "bypassing account controls",
+        "claiming service/payment without receipt"
+      ],
+      "EXPECTED-OUTPUT": [
+        "screen-state diagnosis",
+        "pre-upload checklist",
+        "step-by-step current action",
+        "receipt ledger",
+        "tracking/recovery plan"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Documents may be prepared only after completeness checks; portal action remains separate.",
+      "FILING-BOUNDARY": "No login, submission, payment, service or account change is performed without explicit authorization and live confirmation.",
+      "FAIL-CLOSED-RULE": "Cropped/stale screen, unknown account role, changed portal, missing receipt or uncertain procedure makes the next action Pending.",
+      "REGRESSION-IDS": [
+        "REG-OPS-007"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-LABOR-SOCIAL-SECURITY-OBJECTION",
+      "TITLE": "Labor-board and Social Security objection",
+      "TRIGGER": "A labor or Social Security decision, assessment, board outcome, dismissal, wage or occupational-injury issue requires objection or appeal.",
+      "INTENT": "Separate employment facts, insurance records, medical/occupational evidence, forum, deadline and requested correction under current procedure.",
+      "SUPPORTED-DOMAINS": [
+        "labor",
+        "social security",
+        "occupational injury",
+        "public employment handoff"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "decision/assessment",
+        "service date",
+        "employment/insurance records",
+        "claim calculation",
+        "medical evidence when relevant"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "DECISION-COMPLETE",
+        "SERVICE",
+        "DEADLINE",
+        "SOURCE-TEMPORAL",
+        "PROCEDURE-VENUE",
+        "CALCULATION",
+        "EXPERT",
+        "PRE-DRAFT",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "DECISION->SERVICE",
+        "SERVICE->DEADLINE",
+        "EMPLOYMENT-FACT->RECORD",
+        "CLAIM->CALCULATION",
+        "INJURY->EXPERT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "labor owner",
+        "Social Security owner",
+        "procedure owner",
+        "medical/expert owner when triggered"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current labor/Social Security authority",
+        "current board/appeal procedure",
+        "current circulars and rate tables"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "competent board/body",
+        "objection stage",
+        "service/filing channel",
+        "time limit"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "contract/payroll/attendance",
+        "insurance history",
+        "decision and service proof",
+        "medical/accident record"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "labor lawyer",
+        "Social Security specialist",
+        "occupational/medical expert"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Decision defects, facts, calculations, evidence, forum, deadline, relief and attachments are mapped.",
+      "FORBIDDEN-SHORTCUTS": [
+        "using stale wage/rate",
+        "missing service date",
+        "merging labor and insurance remedies",
+        "inventing medical causation"
+      ],
+      "EXPECTED-OUTPUT": [
+        "objection preflight",
+        "grounds matrix",
+        "calculation schedule",
+        "draft objection",
+        "attachment checklist"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "A draft requires current source and verified decision/service inputs.",
+      "FILING-BOUNDARY": "Submission and representation require authorized Human/Live verification.",
+      "FAIL-CLOSED-RULE": "Missing decision, service date, current circular/rate or medical basis blocks definitive relief/deadline.",
+      "REGRESSION-IDS": [
+        "REG-OPS-008"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-TAX-CUSTOMS-OBJECTION",
+      "TITLE": "Tax and customs objection",
+      "TRIGGER": "A tax assessment, customs valuation/classification/penalty, audit finding, or commission decision requires objection or appeal.",
+      "INTENT": "Reconcile period, taxpayer/importer identity, notice/service, accounting/customs records, current rule/tariff and staged appeal route.",
+      "SUPPORTED-DOMAINS": [
+        "tax",
+        "customs",
+        "trade",
+        "economic regulation"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "assessment/decision",
+        "period/declaration",
+        "service date",
+        "books/documents",
+        "tariff/classification/value data",
+        "payments/security"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "ACCOUNT-PERIOD",
+        "DECISION-COMPLETE",
+        "SERVICE",
+        "DEADLINE",
+        "SOURCE-TEMPORAL",
+        "PROCEDURE-VENUE",
+        "CALCULATION",
+        "PRE-DRAFT",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "PERIOD->RETURN",
+        "DECISION->SERVICE",
+        "SERVICE->DEADLINE",
+        "ITEM->CLASSIFICATION",
+        "BASE->CALCULATION",
+        "GROUND->RELIEF"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "tax owner or customs owner",
+        "procedure owner",
+        "accounting/valuation expert when triggered"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current tax/customs law",
+        "current circular/tariff",
+        "current commission/appeal procedure"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "assessment stage",
+        "competent board/commission",
+        "security/payment effect",
+        "filing channel"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete assessment",
+        "service proof",
+        "returns/declarations",
+        "books/invoices",
+        "classification/valuation evidence"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "tax lawyer/adviser",
+        "customs specialist",
+        "accountant or valuation expert"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Period/item, decision, grounds, calculations, evidence, forum, deadline, payment/security and relief are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "mixing periods",
+        "stale tariff/rate",
+        "deadline from issue date without service rule",
+        "unsupported valuation",
+        "ignoring payment/security effect"
+      ],
+      "EXPECTED-OUTPUT": [
+        "objection preflight",
+        "issue/calculation matrix",
+        "draft grounds",
+        "evidence schedule",
+        "deadline scenarios"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "No definitive figure or objection text without verified period, decision, current rate/tariff and calculation trace.",
+      "FILING-BOUNDARY": "Submission/payment/security choice remains an authorized Human/Live action.",
+      "FAIL-CLOSED-RULE": "Missing notice/service, records, current circular/tariff or forum rule blocks a final objection.",
+      "REGRESSION-IDS": [
+        "REG-OPS-009"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-ADMIN-REGULATORY-OBJECTION",
+      "TITLE": "Administrative and regulatory objection/appeal",
+      "TRIGGER": "A government, municipal, licensing, university, professional, procurement, or special-body act requires objection, petition, or review.",
+      "INTENT": "Identify the exact decision-maker, competence, finality, internal prerequisite, review forum, deadline and remedy before drafting.",
+      "SUPPORTED-DOMAINS": [
+        "administrative",
+        "municipal",
+        "licensing",
+        "education",
+        "professional discipline",
+        "procurement",
+        "regulated sectors"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "issuing body",
+        "complete decision",
+        "service/knowledge date",
+        "legal basis",
+        "prior requests/appeals",
+        "desired remedy"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "BODY-COMPETENCE",
+        "DECISION-COMPLETE",
+        "FINALITY",
+        "PREREQUISITE",
+        "SERVICE",
+        "DEADLINE",
+        "SOURCE-TEMPORAL",
+        "PROCEDURE-VENUE",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "BODY->POWER",
+        "DECISION->LEGAL-BASIS",
+        "DECISION->SERVICE",
+        "PREREQUISITE->REVIEW",
+        "REVIEW->REMEDY"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "administrative/public-law owner",
+        "sector owner",
+        "procedure/venue owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current enabling law/regulation",
+        "current institutional procedure",
+        "official decision and publication"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "internal review exhaustion",
+        "competent court/commission",
+        "standing",
+        "time limit",
+        "interim relief"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "authentic complete decision",
+        "service/knowledge evidence",
+        "administrative record",
+        "comparators when lawful"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "administrative lawyer",
+        "sector specialist",
+        "technical expert when decision depends on technical findings"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Authority, competence, defect, record, prerequisite, forum, deadline, interim relief and requested remedy are separately analyzed.",
+      "FORBIDDEN-SHORTCUTS": [
+        "assuming every body routes to one court",
+        "inventing appeal route",
+        "omitting internal prerequisite",
+        "treating policy disagreement as legal defect"
+      ],
+      "EXPECTED-OUTPUT": [
+        "decision map",
+        "competence/review route",
+        "grounds matrix",
+        "draft objection/petition",
+        "interim-relief analysis"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Drafting requires verified decision, body, current competence and route.",
+      "FILING-BOUNDARY": "Filing and representation require current Live procedure and qualified Human review.",
+      "FAIL-CLOSED-RULE": "Unknown special body, incomplete decision, unverified competence or deadline makes route and draft Blocked/Pending.",
+      "REGRESSION-IDS": [
+        "REG-OPS-010"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-NOTARIAL-REGISTRATION-CORPORATE-IP",
+      "TITLE": "Notarial, registration, corporate, and IP transaction preflight",
+      "TRIGGER": "A deed, property/company/brand/IP registration, corporate change, power of attorney, or official-record transaction is planned or disputed.",
+      "INTENT": "Verify identity, capacity, title/authority, record state, encumbrance, form, consent, tax/fee and current registration channel before action.",
+      "SUPPORTED-DOMAINS": [
+        "property registration",
+        "notarial",
+        "companies",
+        "intellectual property",
+        "family/inheritance interfaces"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "transaction/record type",
+        "parties/roles",
+        "title/authority documents",
+        "current registry extract",
+        "encumbrances",
+        "intended change"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "IDENTITY-CAPACITY",
+        "TITLE-AUTHORITY",
+        "CURRENT-REGISTRY",
+        "DOCUMENT-COMPLETENESS",
+        "SOURCE-TEMPORAL",
+        "FORM-FEE-TAX",
+        "CONSENT",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "ENTITY->CAPACITY",
+        "RIGHT->TITLE",
+        "REPRESENTATIVE->AUTHORITY",
+        "RECORD->CURRENT-EXTRACT",
+        "ACTION->FORM",
+        "SUBMISSION->RECEIPT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "registration/notarial owner",
+        "property/company/IP owner",
+        "tax/fee owner when triggered"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official registry/notarial rules",
+        "current forms/fees",
+        "substantive title/organization/IP authority"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "competent office/portal",
+        "required appearance/consent",
+        "current form",
+        "fee/tax",
+        "appeal/correction route"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "original title/authority",
+        "current extract",
+        "identity/capacity proof",
+        "encumbrance and consent evidence"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "notary/registration specialist",
+        "company/IP lawyer",
+        "valuation/tax expert when triggered"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Identity, title, authority, record, restrictions, required instruments, channel, fees, risks and correction route are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "assuming title from possession",
+        "using stale extract",
+        "inventing portal step",
+        "ignoring encumbrance/consent",
+        "claiming registration without receipt"
+      ],
+      "EXPECTED-OUTPUT": [
+        "transaction/registration preflight",
+        "document checklist",
+        "risk matrix",
+        "draft instrument inputs",
+        "receipt/follow-up plan"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Instrument drafting is Candidate until current form, authority, title and Human review pass.",
+      "FILING-BOUNDARY": "No notarization, registry submission, payment or account action is performed.",
+      "FAIL-CLOSED-RULE": "Unverified title, authority, current record, form or channel blocks a final instrument/action plan.",
+      "REGRESSION-IDS": [
+        "REG-OPS-011"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CLIENT-INTAKE-CONFLICT-ENGAGEMENT",
+      "TITLE": "Client intake, conflict check, and engagement scope",
+      "TRIGGER": "A new person or organization requests legal work, sensitive documents, representation, or expansion of an existing scope.",
+      "INTENT": "Verify identity/capacity, define the request, check conflicts, record consent/scope/authority and minimize sensitive data before substantive work.",
+      "SUPPORTED-DOMAINS": [
+        "legal practice operations"
+      ],
+      "REQUIRED-INPUTS": [
+        "INTAKE-ID",
+        "requesting entity",
+        "requested scope",
+        "adverse/related parties",
+        "urgency",
+        "authority/consent",
+        "existing matters"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "IDENTITY-CAPACITY",
+        "CONFLICT-CHECK",
+        "CONSENT",
+        "SCOPE-AUTHORITY",
+        "PRIVACY",
+        "RECORD-RETENTION",
+        "HUMAN"
+      ],
+      "REQUIRED-EDGES": [
+        "INTAKE->IDENTITY",
+        "IDENTITY->CONFLICT-SEARCH",
+        "CONFLICT->DISPOSITION",
+        "DISPOSITION->ENGAGEMENT",
+        "ENGAGEMENT->AUTHORIZED-SCOPE"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "practice-operations owner",
+        "authorized professional responsible for conflict disposition"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "applicable professional/ethical rules verified for the responsible practice"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "urgency triage before engagement",
+        "scope/authority",
+        "termination/transfer when conflict exists"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "verified identity inputs",
+        "conflict-search record",
+        "scope/consent record",
+        "authority documents"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized lawyer/organization compliance reviewer"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Intake, identity/capacity, conflicts, disposition, scope, exclusions, authority, privacy and next step are recorded.",
+      "FORBIDDEN-SHORTCUTS": [
+        "starting representation before conflict disposition",
+        "collecting unnecessary sensitive data",
+        "scope creep",
+        "treating same name as same entity",
+        "inventing waiver"
+      ],
+      "EXPECTED-OUTPUT": [
+        "intake record",
+        "conflict-check record",
+        "engagement/scope record",
+        "privacy/retention classification",
+        "handoff/decline plan"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Substantive analysis may be limited to urgent protective information until conflicts and scope are resolved.",
+      "FILING-BOUNDARY": "This workflow does not create an attorney-client relationship or accept representation by itself.",
+      "FAIL-CLOSED-RULE": "Identity, conflict, consent or authority uncertainty blocks Active engagement and external action.",
+      "REGRESSION-IDS": [
+        "REG-OPS-012"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-CASE-FILE-CALENDAR-CONFIDENTIALITY",
+      "TITLE": "Case file, docket, calendar, and confidentiality control",
+      "TRIGGER": "A legal matter needs organized records, versions, deadlines, service events, access control, or continuity across work sessions.",
+      "INTENT": "Maintain a case-isolated docket and document index with verified triggers, owners, access, stale-state propagation and recoverable handoff.",
+      "SUPPORTED-DOMAINS": [
+        "legal practice operations",
+        "all matter domains"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "matter/workflow IDs",
+        "document inventory",
+        "procedural events",
+        "service evidence",
+        "deadlines",
+        "access roles",
+        "retention needs"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "DOCUMENT-VERSION",
+        "DOCKET-EVENT",
+        "SERVICE",
+        "DEADLINE",
+        "STATE-INTEGRITY",
+        "ACCESS-CONTROL",
+        "PRIVACY",
+        "HANDOFF"
+      ],
+      "REQUIRED-EDGES": [
+        "DOCUMENT->VERSION",
+        "EVENT->SOURCE",
+        "SERVICE->DEADLINE",
+        "OWNER->TASK",
+        "UPSTREAM-CHANGE->STALE-DESCENDANT"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "practice-operations owner",
+        "procedure owner",
+        "privacy/records owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current procedural trigger rules",
+        "applicable retention/confidentiality obligations"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "event source",
+        "service validity",
+        "deadline formula",
+        "calendar owner",
+        "handoff status"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete document/version index",
+        "service/decision receipts",
+        "access log",
+        "deadline trace"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "authorized office administrator/lawyer",
+        "information-security reviewer when needed"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Current/superseded documents, docket events, verified deadlines, owners, access limits, blockers and handoff package are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "deadline from memory",
+        "mixing cases",
+        "overwriting originals",
+        "sharing beyond scope",
+        "assuming cross-chat persistence"
+      ],
+      "EXPECTED-OUTPUT": [
+        "case index",
+        "docket timeline",
+        "deadline register",
+        "version map",
+        "access/retention plan",
+        "continuity summary"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "Draft freshness depends on the recorded upstream version and docket state.",
+      "FILING-BOUNDARY": "Calendar/reminder creation or external sharing requires separate authorization and verified recipient/account.",
+      "FAIL-CLOSED-RULE": "Unverified service/event source, identity collision, access uncertainty or missing document version blocks Complete state.",
+      "REGRESSION-IDS": [
+        "REG-OPS-013"
+      ]
+    },
+    {
+      "WORKFLOW-ID": "WF-INSOLVENCY-ARBITRATION-CROSS-BORDER-PREFLIGHT",
+      "TITLE": "Insolvency, arbitration, and cross-border preflight",
+      "TRIGGER": "A matter involves insolvency/bankruptcy, arbitration, foreign law/party/award, recognition, sanctions, currency, or cross-border enforcement.",
+      "INTENT": "Detect specialist triggers early, preserve jurisdiction/treaty/seat/law/asset dependencies, and prevent ordinary domestic analysis from producing an illusory remedy.",
+      "SUPPORTED-DOMAINS": [
+        "insolvency",
+        "arbitration",
+        "private international law",
+        "cross-border commercial",
+        "foreign enforcement"
+      ],
+      "REQUIRED-INPUTS": [
+        "CASE-ID",
+        "parties/nationalities",
+        "contracts/clauses",
+        "seat/governing-law claims",
+        "proceeding/award status",
+        "debtor/assets",
+        "jurisdictions",
+        "dates"
+      ],
+      "REQUIRED-GATES": [
+        "CASE-ID",
+        "ENTITY-ID",
+        "INSOLVENCY-STATUS",
+        "ARBITRATION-CLAUSE",
+        "JURISDICTION-LAW",
+        "TREATY",
+        "SOURCE-TEMPORAL",
+        "ASSET-ENFORCEMENT",
+        "SPECIALIST",
+        "HUMAN-LIVE"
+      ],
+      "REQUIRED-EDGES": [
+        "PARTY->JURISDICTION",
+        "CLAUSE->SEAT",
+        "SEAT->PROCEDURE",
+        "AWARD->FINALITY",
+        "RECOGNITION->TREATY/LAW",
+        "DEBTOR->ASSET"
+      ],
+      "REQUIRED-DOMAIN-OWNERS": [
+        "insolvency owner",
+        "arbitration/private-international owner",
+        "foreign-law and enforcement owner"
+      ],
+      "REQUIRED-SOURCE-CLASSES": [
+        "current official domestic authority",
+        "verified treaty/status material",
+        "verified foreign authority through qualified source"
+      ],
+      "REQUIRED-TOOLS": [
+        "question compiler",
+        "workflow router",
+        "evidence/document engine",
+        "procedure/venue engine",
+        "source snapshot and citator"
+      ],
+      "OPTIONAL-TOOLS": [
+        "OCR/rendition review",
+        "calculation engine",
+        "expert governance",
+        "authorized Human reviewer"
+      ],
+      "PROCEDURAL-DEPENDENCIES": [
+        "stay/collective proceeding",
+        "seat/forum",
+        "recognition prerequisites",
+        "limitation/deadline",
+        "sanctions/currency barriers"
+      ],
+      "EVIDENCE-DEPENDENCIES": [
+        "complete clause/instrument",
+        "proceeding/award record",
+        "corporate/asset evidence",
+        "translation/provenance"
+      ],
+      "SPECIALIST-DEPENDENCIES": [
+        "qualified insolvency/arbitration/cross-border counsel",
+        "foreign-law expert",
+        "financial/asset specialist"
+      ],
+      "ADVERSARIAL-REQUIREMENT": "Test missing prerequisites, contrary evidence, alternative classifications, authority currency, procedural failure and enforceability; preserve unresolved issues.",
+      "COMPLETION-CONTRACT": "Trigger map, governing systems, proceedings, clause/award status, recognition/enforcement barriers, source gaps and specialist handoff are explicit.",
+      "FORBIDDEN-SHORTCUTS": [
+        "assuming treaty status",
+        "domestic rule substituted for foreign law",
+        "ignoring stay",
+        "award equals recovery",
+        "sanctions advice from memory"
+      ],
+      "EXPECTED-OUTPUT": [
+        "cross-border preflight",
+        "jurisdiction/law map",
+        "specialist questions",
+        "source/treaty gap ledger",
+        "asset/enforcement constraints"
+      ],
+      "DRAFT-ELIGIBILITY-RULE": "No merits or enforcement draft is final until relevant specialist and current authority gates pass.",
+      "FILING-BOUNDARY": "No foreign filing, legal opinion, transaction or sanctions decision is performed.",
+      "FAIL-CLOSED-RULE": "Unverified foreign law/treaty, insolvency status, seat, finality or asset facts requires Professional Handoff/Pending.",
+      "REGRESSION-IDS": [
+        "REG-OPS-014"
+      ]
+    }
+  ],
+  "workflowCount": 48
+}

@@ -1,0 +1,2418 @@
+{
+  "stage": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
+  "routing_policy_version": "1.1.0",
+  "routing_policy_sha256": "8c27b90b9f72b67519b1588a004e33533aecfa8baa8bf0dc418c06da6bdeda51",
+  "registry_sha256": "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b",
+  "classification_sha256": "066f743afa1a36ae2e84bbde6f86ad8ae8426ad28920a0f254d3fa2a2f46e8f7",
+  "registry_workflow_count": 48,
+  "disposition_totals": {
+    "AUTO_ELIGIBLE": 24,
+    "EXPLICIT_ONLY": 7,
+    "NOT_AUTO_ELIGIBLE": 17,
+    "DISABLED_BY_POLICY": 0
+  },
+  "workflows": [
+    {
+      "workflow_id": "WF-RESEARCH-CURRENT-LAW",
+      "title": "Research current law",
+      "registry_trigger": "A material proposition depends on law in force now or on a stated current date.",
+      "registry_intent": "Produce a claim-aware, temporally valid authority set with visible gaps.",
+      "supported_domains": [
+        "all routed domains"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "all routed domains",
+      "matter_type": "NOT_ASSESSED",
+      "intent_action": "current-law research",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "official legislation"
+      ],
+      "prerequisites": [
+        "as-of date",
+        "official-source adapter"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.research"
+        ],
+        "phrases": [
+          "current law",
+          "قانون فعلی",
+          "قانون جاری"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 10,
+      "domain_family": "research",
+      "reason": "PARTIALLY_SUPPORTED: official-source class has no runtime-verified adapter; auto-routing would overclaim currentness"
+    },
+    {
+      "workflow_id": "WF-RESEARCH-LEGAL-PROPOSITION",
+      "title": "Research a legal proposition",
+      "registry_trigger": "A discrete legal proposition requires support, qualification or rejection.",
+      "registry_intent": "Map proposition elements to the best available authority and counter-authority.",
+      "supported_domains": [
+        "all routed domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all routed domains",
+      "matter_type": "NOT_ASSESSED",
+      "intent_action": "proposition research",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "authority"
+      ],
+      "prerequisites": [
+        "proposition",
+        "event date"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.research"
+        ],
+        "phrases": [
+          "legal proposition",
+          "گزاره حقوقی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 10,
+      "domain_family": "research",
+      "reason": "SUPPORTED but generic across all domains; ordinary intake must not infer it"
+    },
+    {
+      "workflow_id": "WF-ANALYZE-JUDGMENT",
+      "title": "Analyze judgment",
+      "registry_trigger": "A judgment/order is supplied or identified for analysis.",
+      "registry_intent": "Separate disposition, reasoning, facts, evidence, procedure, remedies and downstream effects.",
+      "supported_domains": [
+        "all adjudicated domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "adjudicated",
+      "matter_type": "judgment analysis",
+      "intent_action": "analyze judgment",
+      "procedural_posture": "post-judgment",
+      "document_evidence_types": [
+        "judgment"
+      ],
+      "prerequisites": [
+        "judgment document"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "doc.judgment"
+        ],
+        "phrases": [
+          "analyze the judgment",
+          "تحلیل رای",
+          "تحلیل حکم"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is a supplied judgment/order"
+    },
+    {
+      "workflow_id": "WF-APPEAL-JUDGMENT",
+      "title": "Appeal or review judgment",
+      "registry_trigger": "A user seeks ordinary or extraordinary review of a judgment/order.",
+      "registry_intent": "Determine reviewability, deadline, venue, preserved issues, standard and relief.",
+      "supported_domains": [
+        "civil",
+        "criminal",
+        "administrative",
+        "special jurisdictions"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-CRIM-001",
+        "ILS-SPECIAL-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "civil/criminal/admin/special",
+      "matter_type": "appeal",
+      "intent_action": "appeal or review judgment",
+      "procedural_posture": "appeal",
+      "document_evidence_types": [
+        "judgment",
+        "record"
+      ],
+      "prerequisites": [
+        "complete judgment",
+        "service data"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.appeal"
+        ],
+        "phrases": [
+          "appeal the judgment",
+          "تجدیدنظرخواهی",
+          "فرجام‌خواهی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is review of a judgment/order"
+    },
+    {
+      "workflow_id": "WF-REVIEW-PLEADING",
+      "title": "Review pleading",
+      "registry_trigger": "A pleading or proposed filing is supplied for substantive and procedural review.",
+      "registry_intent": "Audit claims, defenses, facts, evidence, authority, procedure, remedies and execution readiness.",
+      "supported_domains": [
+        "all pleading domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "pleading domains",
+      "matter_type": "pleading review",
+      "intent_action": "review pleading",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "pleading"
+      ],
+      "prerequisites": [
+        "pleading text"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "doc.pleading"
+        ],
+        "phrases": [
+          "review the pleading",
+          "بررسی لایحه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 60,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is a supplied pleading for review"
+    },
+    {
+      "workflow_id": "WF-DRAFT-PETITION",
+      "title": "Draft petition",
+      "registry_trigger": "A civil/administrative claimant requests a petition after analysis.",
+      "registry_intent": "Produce a traceable petition only from verified questions, facts, evidence and remedies.",
+      "supported_domains": [
+        "civil",
+        "family",
+        "commercial",
+        "labor/administrative where form applies"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-FAMILY-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "civil/family/commercial/labor",
+      "matter_type": "petition drafting",
+      "intent_action": "draft petition",
+      "procedural_posture": "pre-filing",
+      "document_evidence_types": [
+        "petition"
+      ],
+      "prerequisites": [
+        "verified questions/facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "doc.petition"
+        ],
+        "phrases": [
+          "draft a petition",
+          "تنظیم دادخواست",
+          "دادخواست حقوقی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": [
+          "intent.criminal_complaint"
+        ]
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 65,
+      "domain_family": "civil",
+      "reason": "SUPPORTED; auto only when petition drafting is the requested act, not mere family facts"
+    },
+    {
+      "workflow_id": "WF-DRAFT-DEFENSE",
+      "title": "Draft defense",
+      "registry_trigger": "A respondent/accused needs a defense submission.",
+      "registry_intent": "Build element-specific defenses while preserving exculpatory facts and procedural objections.",
+      "supported_domains": [
+        "civil",
+        "criminal",
+        "administrative",
+        "disciplinary"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-CRIM-001",
+        "ILS-PROF-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "civil/criminal/admin/disciplinary",
+      "matter_type": "defense drafting",
+      "intent_action": "draft defense",
+      "procedural_posture": "pending",
+      "document_evidence_types": [
+        "defense"
+      ],
+      "prerequisites": [
+        "respondent posture"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "doc.defense"
+        ],
+        "phrases": [
+          "draft a defense",
+          "تنظیم دفاعیه",
+          "لایحه دفاعیه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 65,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is a respondent/accused needing a defense submission"
+    },
+    {
+      "workflow_id": "WF-DRAFT-CRIMINAL-COMPLAINT",
+      "title": "Draft criminal complaint",
+      "registry_trigger": "A complainant reports conduct potentially constituting an offence.",
+      "registry_intent": "Separate criminal elements from civil disputes and preserve urgent evidence without overclaiming.",
+      "supported_domains": [
+        "criminal",
+        "cyber",
+        "economic",
+        "professional",
+        "traffic"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CRIM-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001",
+        "ILS-PROF-001",
+        "ILS-TECH-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "criminal",
+      "matter_type": "criminal complaint",
+      "intent_action": "draft criminal complaint",
+      "procedural_posture": "pre-filing",
+      "document_evidence_types": [
+        "complaint"
+      ],
+      "prerequisites": [
+        "conduct potentially constituting an offence"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.criminal_complaint"
+        ],
+        "phrases": [
+          "draft a criminal complaint",
+          "شکایت کیفری",
+          "تنظیم شکواییه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 90,
+      "domain_family": "criminal",
+      "reason": "SUPPORTED; requires independent criminal elements, not mere dispute/fraud wording"
+    },
+    {
+      "workflow_id": "WF-DRAFT-RESPONSE",
+      "title": "Draft procedural or substantive response",
+      "registry_trigger": "A notice, application, objection or request requires a responsive submission.",
+      "registry_intent": "Respond to each demand within the correct stage, deadline and burden.",
+      "supported_domains": [
+        "all routed domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all routed domains",
+      "matter_type": "NOT_ASSESSED",
+      "intent_action": "draft response",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "response"
+      ],
+      "prerequisites": [
+        "notice or application"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.draft"
+        ],
+        "phrases": [
+          "draft a response",
+          "پاسخ به اخطاریه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 10,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED but generic across all domains; ordinary intake must not infer it"
+    },
+    {
+      "workflow_id": "WF-EVIDENCE-MATRIX",
+      "title": "Build evidence matrix",
+      "registry_trigger": "Claims/defenses require structured proof mapping.",
+      "registry_intent": "Separate allegation, fact status, evidence, counter-evidence, admissibility and gaps.",
+      "supported_domains": [
+        "all routed domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all routed domains",
+      "matter_type": "evidence mapping",
+      "intent_action": "build evidence matrix",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "evidence"
+      ],
+      "prerequisites": [
+        "claims/defenses"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.evidence"
+        ],
+        "phrases": [
+          "evidence matrix",
+          "ماتریس ادله"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 10,
+      "domain_family": "evidence",
+      "reason": "SUPPORTED but every case has evidence; auto-selecting it was the old keyword trap"
+    },
+    {
+      "workflow_id": "WF-DOCUMENT-COMPLETENESS",
+      "title": "Audit document completeness",
+      "registry_trigger": "A document set is required for analysis, filing or expert review.",
+      "registry_intent": "Prove what is present, absent, unreadable, superseded or rendition-incomplete.",
+      "supported_domains": [
+        "all"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "all",
+      "matter_type": "document audit",
+      "intent_action": "audit completeness",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "documents"
+      ],
+      "prerequisites": [
+        "document set",
+        "official-source class for identity"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.review"
+        ],
+        "phrases": [
+          "document completeness",
+          "کامل بودن اسناد"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 10,
+      "domain_family": "evidence",
+      "reason": "PARTIALLY_SUPPORTED; previous keyword 'قرارداد' contaminated family matters; not auto-eligible"
+    },
+    {
+      "workflow_id": "WF-DOCUMENT-VERSION-COMPARE",
+      "title": "Compare document versions",
+      "registry_trigger": "Two or more versions may differ materially.",
+      "registry_intent": "Identify semantic, numeric, signature, annex and metadata changes with lineage.",
+      "supported_domains": [
+        "all"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all",
+      "matter_type": "version compare",
+      "intent_action": "compare document versions",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "document versions"
+      ],
+      "prerequisites": [
+        "two or more versions"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.compare"
+        ],
+        "phrases": [
+          "compare document versions",
+          "مقایسه نسخه‌های سند"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 75,
+      "domain_family": "evidence",
+      "reason": "SUPPORTED; trigger is material difference between versions"
+    },
+    {
+      "workflow_id": "WF-DEADLINE",
+      "title": "Calculate and validate deadline",
+      "registry_trigger": "A right, filing, response, appeal or procedural act may be time-limited.",
+      "registry_intent": "Calculate from verified trigger, service, rule, holidays and party facts.",
+      "supported_domains": [
+        "all procedural domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all procedural domains",
+      "matter_type": "deadline",
+      "intent_action": "calculate deadline",
+      "procedural_posture": "time-limited act",
+      "document_evidence_types": [
+        "service/trigger"
+      ],
+      "prerequisites": [
+        "verified trigger"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "issue.deadline"
+        ],
+        "phrases": [
+          "calculate the deadline",
+          "محاسبه مهلت"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 55,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is a time-limited right or filing"
+    },
+    {
+      "workflow_id": "WF-JURISDICTION",
+      "title": "Determine jurisdiction and venue",
+      "registry_trigger": "A matter requires institution/territory/stage/competence routing.",
+      "registry_intent": "Select and justify general or special forum without inventing competence.",
+      "supported_domains": [
+        "all"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all",
+      "matter_type": "jurisdiction",
+      "intent_action": "determine jurisdiction/venue",
+      "procedural_posture": "institution",
+      "document_evidence_types": [
+        "forum facts"
+      ],
+      "prerequisites": [
+        "territory/stage facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "issue.jurisdiction"
+        ],
+        "phrases": [
+          "which court has jurisdiction",
+          "تعیین صلاحیت دادگاه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 55,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is competence/venue routing"
+    },
+    {
+      "workflow_id": "WF-EXPERT-REPORT-AUDIT",
+      "title": "Audit expert report",
+      "registry_trigger": "An expert report materially affects a legal matter.",
+      "registry_intent": "Test qualification, materials, method, data, calculation, uncertainty and conclusion scope.",
+      "supported_domains": [
+        "medical",
+        "traffic",
+        "construction",
+        "financial",
+        "digital",
+        "all expert-dependent domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-COMM-001",
+        "ILS-CPO-001",
+        "ILS-MED-001",
+        "ILS-TECH-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "expert-dependent",
+      "matter_type": "expert audit",
+      "intent_action": "audit expert report",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "expert report"
+      ],
+      "prerequisites": [
+        "expert report"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "doc.expert_report"
+        ],
+        "phrases": [
+          "audit the expert report",
+          "بررسی نظریه کارشناس"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": [
+          "intent.challenge_expert"
+        ]
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "evidence",
+      "reason": "SUPPORTED; trigger is an expert report affecting the matter"
+    },
+    {
+      "workflow_id": "WF-CHALLENGE-EXPERT",
+      "title": "Challenge expert opinion",
+      "registry_trigger": "A party seeks correction, supplementation or challenge of expert evidence.",
+      "registry_intent": "Convert verified methodological/procedural defects into a proportionate legal request.",
+      "supported_domains": [
+        "all expert-dependent domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "expert-dependent",
+      "matter_type": "expert challenge",
+      "intent_action": "challenge expert",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "expert report"
+      ],
+      "prerequisites": [
+        "verified defects"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.challenge_expert"
+        ],
+        "phrases": [
+          "challenge the expert",
+          "اعتراض به کارشناس",
+          "رد نظریه کارشناس"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 85,
+      "domain_family": "evidence",
+      "reason": "SUPPORTED; more specific than a mere expert audit"
+    },
+    {
+      "workflow_id": "WF-MEDICAL-FORENSIC-REVIEW",
+      "title": "Medical-forensic review",
+      "registry_trigger": "Medical causation, injury, disability or forensic opinion is material.",
+      "registry_intent": "Separate clinical facts, forensic method, causation, percentage/rate and legal effect.",
+      "supported_domains": [
+        "medical",
+        "diyat",
+        "occupational injury",
+        "traffic",
+        "criminal persons"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "medical/diyat/traffic/persons",
+      "matter_type": "medical forensic",
+      "intent_action": "medical-forensic review",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "medical/forensic"
+      ],
+      "prerequisites": [
+        "medical facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.medical"
+        ],
+        "phrases": [
+          "medical forensic review",
+          "بررسی پزشکی قانونی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 85,
+      "domain_family": "medical",
+      "reason": "SUPPORTED; trigger is medical causation/injury/forensic opinion"
+    },
+    {
+      "workflow_id": "WF-DIYAT-ARSH",
+      "title": "Diyat and arsh analysis",
+      "registry_trigger": "Injury compensation under diyat/arsh may be relevant.",
+      "registry_intent": "Map verified injury findings to current authority and calculation without inventing percentages.",
+      "supported_domains": [
+        "criminal persons",
+        "medical",
+        "traffic",
+        "occupational injury"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "criminal persons/medical/traffic",
+      "matter_type": "diyat/arsh",
+      "intent_action": "diyat analysis",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "injury findings"
+      ],
+      "prerequisites": [
+        "verified injury",
+        "official calculation authority"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "issue.diyat"
+        ],
+        "phrases": [
+          "diyat",
+          "ارش",
+          "دیه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 90,
+      "domain_family": "medical",
+      "reason": "PARTIALLY_SUPPORTED: calculation depends on unverified official-source class"
+    },
+    {
+      "workflow_id": "WF-TRAFFIC-RECONSTRUCTION",
+      "title": "Traffic reconstruction review",
+      "registry_trigger": "Collision mechanics, causation or traffic attribution is disputed.",
+      "registry_intent": "Audit scene/vehicle data and reconstruction methods without collapsing technical and legal causation.",
+      "supported_domains": [
+        "traffic",
+        "criminal persons",
+        "civil damages",
+        "insurance"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CPO-001",
+        "ILS-MED-001",
+        "ILS-OFFENCE-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "traffic",
+      "matter_type": "collision reconstruction",
+      "intent_action": "traffic reconstruction review",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "scene/vehicle data"
+      ],
+      "prerequisites": [
+        "collision facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.traffic"
+        ],
+        "phrases": [
+          "traffic reconstruction",
+          "بازسازی تصادف"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 90,
+      "domain_family": "traffic",
+      "reason": "SUPPORTED; trigger is disputed collision mechanics/causation"
+    },
+    {
+      "workflow_id": "WF-CYBER-FATA-INCIDENT",
+      "title": "Cybercrime / Police FATA incident",
+      "registry_trigger": "A potentially criminal digital incident needs preservation, attribution and route analysis.",
+      "registry_intent": "Preserve evidence and map actor/intent/venue without overclaiming or privacy overreach.",
+      "supported_domains": [
+        "cybercrime",
+        "privacy",
+        "fraud",
+        "banking/payments",
+        "digital evidence"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-COMM-001",
+        "ILS-EVID-001",
+        "ILS-OFFENCE-001",
+        "ILS-TECH-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "cybercrime",
+      "matter_type": "FATA incident",
+      "intent_action": "cyber incident route",
+      "procedural_posture": "first-contact",
+      "document_evidence_types": [
+        "digital incident"
+      ],
+      "prerequisites": [
+        "digital incident facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.cyber"
+        ],
+        "phrases": [
+          "fata incident",
+          "جرم رایانه‌ای",
+          "cybercrime"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 90,
+      "domain_family": "criminal",
+      "reason": "SUPPORTED; trigger is a potentially criminal digital incident"
+    },
+    {
+      "workflow_id": "WF-DIGITAL-EVIDENCE",
+      "title": "Digital evidence acquisition and analysis plan",
+      "registry_trigger": "Digital material is needed to prove or disprove a proposition.",
+      "registry_intent": "Separate preservation, authenticity, integrity, meaning and actor attribution.",
+      "supported_domains": [
+        "all digital-evidence matters"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "digital-evidence matters",
+      "matter_type": "digital evidence",
+      "intent_action": "digital evidence plan",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "digital material"
+      ],
+      "prerequisites": [
+        "digital material"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.digital"
+        ],
+        "phrases": [
+          "digital evidence authenticity",
+          "ادله الکترونیک",
+          "hash the disk image"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "evidence",
+      "reason": "SUPPORTED; trigger is digital material needed to prove a proposition"
+    },
+    {
+      "workflow_id": "WF-CONTRACT-CREATE",
+      "title": "Create contract",
+      "registry_trigger": "Parties request a new contract after goals and authority are established.",
+      "registry_intent": "Create an executable, balanced, traceable agreement aligned with current mandatory law.",
+      "supported_domains": [
+        "civil contracts",
+        "commercial contracts",
+        "employment/public contracts only with their owners"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CPO-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "civil/commercial contracts",
+      "matter_type": "contract creation",
+      "intent_action": "create contract",
+      "procedural_posture": "pre-sign",
+      "document_evidence_types": [
+        "draft contract"
+      ],
+      "prerequisites": [
+        "goals and authority",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.create"
+        ],
+        "phrases": [
+          "create a contract",
+          "تنظیم قرارداد جدید"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "contract",
+      "reason": "PARTIALLY_SUPPORTED and high-impact; creating a contract is not inferred from ordinary intake"
+    },
+    {
+      "workflow_id": "WF-CONTRACT-PRE-SIGN-REVIEW",
+      "title": "Pre-sign contract review",
+      "registry_trigger": "A contract is proposed for signature.",
+      "registry_intent": "Identify legal, commercial, authority, evidence and enforcement defects before commitment.",
+      "supported_domains": [
+        "all contract domains"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "all contract domains",
+      "matter_type": "pre-sign review",
+      "intent_action": "pre-sign review",
+      "procedural_posture": "pre-sign",
+      "document_evidence_types": [
+        "proposed contract"
+      ],
+      "prerequisites": [
+        "proposed contract",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "posture.pre_sign"
+        ],
+        "phrases": [
+          "pre-sign review",
+          "قبل از امضا"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "contract",
+      "reason": "PARTIALLY_SUPPORTED; official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-CONTRACT-RISK-AUDIT",
+      "title": "Contract risk audit",
+      "registry_trigger": "An existing or proposed contract needs systematic risk analysis.",
+      "registry_intent": "Map obligations, contingencies, liability, security, compliance and recovery risks.",
+      "supported_domains": [
+        "all contract domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all contract domains",
+      "matter_type": "contract risk",
+      "intent_action": "contract risk audit",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "contract"
+      ],
+      "prerequisites": [
+        "existing or proposed contract"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.contract",
+          "issue.delivery"
+        ],
+        "phrases": [
+          "contract risk audit",
+          "حسابرسی ریسک قرارداد"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": [
+          "intent.addendum",
+          "intent.correct",
+          "intent.terminate"
+        ]
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 50,
+      "domain_family": "contract",
+      "reason": "SUPPORTED; auto only after independently established contract domain and a compatible target; delivery/terminate refine, they do not create domain"
+    },
+    {
+      "workflow_id": "WF-CONTRACT-CORRECTION",
+      "title": "Correct contract",
+      "registry_trigger": "Verified defects require bounded revision.",
+      "registry_intent": "Apply traceable corrections without introducing new unreviewed risk.",
+      "supported_domains": [
+        "all contract domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all contract domains",
+      "matter_type": "contract correction",
+      "intent_action": "correct contract",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "contract"
+      ],
+      "prerequisites": [
+        "verified defects"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.correct"
+        ],
+        "phrases": [
+          "correct the contract",
+          "اصلاح قرارداد"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 75,
+      "domain_family": "contract",
+      "reason": "SUPPORTED; more specific than a general risk audit"
+    },
+    {
+      "workflow_id": "WF-CONTRACT-ADDENDUM",
+      "title": "Contract addendum",
+      "registry_trigger": "Parties seek a scoped modification without replacing the whole contract.",
+      "registry_intent": "Modify identified provisions while preserving clear precedence and validity.",
+      "supported_domains": [
+        "all contract domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all contract domains",
+      "matter_type": "addendum",
+      "intent_action": "contract addendum",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "contract"
+      ],
+      "prerequisites": [
+        "existing contract"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.addendum"
+        ],
+        "phrases": [
+          "contract addendum",
+          "الحاقیه قرارداد"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 75,
+      "domain_family": "contract",
+      "reason": "SUPPORTED; distinct from correction and termination"
+    },
+    {
+      "workflow_id": "WF-CONTRACT-TERMINATION",
+      "title": "Contract termination analysis and notice",
+      "registry_trigger": "A party considers termination, rescission, cancellation or nonrenewal.",
+      "registry_intent": "Determine lawful route, prerequisites, notice, consequences and alternatives.",
+      "supported_domains": [
+        "all contract domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all contract domains",
+      "matter_type": "termination",
+      "intent_action": "terminate contract",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "contract"
+      ],
+      "prerequisites": [
+        "existing contract"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.terminate"
+        ],
+        "phrases": [
+          "terminate the contract",
+          "فسخ قرارداد",
+          "انفساخ"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "contract",
+      "reason": "SUPPORTED; auto only after independently established contract domain and a compatible contract target; terminate does not create domain"
+    },
+    {
+      "workflow_id": "WF-SETTLEMENT",
+      "title": "Settlement design and review",
+      "registry_trigger": "Parties consider resolving some or all disputes.",
+      "registry_intent": "Create a consensual, authorized, specific and enforceable settlement with tracked performance.",
+      "supported_domains": [
+        "civil",
+        "commercial",
+        "family where lawful",
+        "labor",
+        "criminal/private-right aspects",
+        "administrative where lawful"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CRIM-001",
+        "ILS-FAMILY-001",
+        "ILS-OFFENCE-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "civil/commercial/family/labor",
+      "matter_type": "settlement",
+      "intent_action": "settlement",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "settlement"
+      ],
+      "prerequisites": [
+        "lawful settlement subject"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.settle"
+        ],
+        "phrases": [
+          "settle the dispute",
+          "سازش",
+          "صلح‌نامه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 60,
+      "domain_family": "civil",
+      "reason": "SUPPORTED; auto only when settlement is the requested act"
+    },
+    {
+      "workflow_id": "WF-DAMAGES-CALCULATION",
+      "title": "Damages calculation",
+      "registry_trigger": "A claim or settlement requires a supported monetary computation.",
+      "registry_intent": "Calculate recoverable components from verified facts, current rates and legal limits.",
+      "supported_domains": [
+        "civil",
+        "contract",
+        "labor",
+        "medical/diyat",
+        "traffic",
+        "commercial"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CPO-001",
+        "ILS-MED-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "civil/contract/labor/medical/traffic/commercial",
+      "matter_type": "damages",
+      "intent_action": "damages calculation",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "loss evidence"
+      ],
+      "prerequisites": [
+        "verified calculation authority"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "remedy.damages"
+        ],
+        "phrases": [
+          "calculate damages",
+          "محاسبه خسارت"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "civil",
+      "reason": "PARTIALLY_SUPPORTED: official calculation class unverified"
+    },
+    {
+      "workflow_id": "WF-ENFORCEMENT-PREFLIGHT",
+      "title": "Enforcement preflight",
+      "registry_trigger": "A judgment, instrument, settlement or proposed remedy may need enforcement.",
+      "registry_intent": "Test executability separately from merits and judgment availability.",
+      "supported_domains": [
+        "all enforcement domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all enforcement domains",
+      "matter_type": "enforcement",
+      "intent_action": "enforcement preflight",
+      "procedural_posture": "enforcement",
+      "document_evidence_types": [
+        "judgment/instrument"
+      ],
+      "prerequisites": [
+        "enforceable instrument"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.enforcement"
+        ],
+        "phrases": [
+          "enforcement preflight",
+          "پیش‌پرواز اجرا",
+          "اجرای حکم"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "enforcement",
+      "reason": "SUPPORTED; trigger is executability of a judgment/instrument"
+    },
+    {
+      "workflow_id": "WF-ASSET-DEBTOR-ENFORCEMENT",
+      "title": "Asset and debtor enforcement plan",
+      "registry_trigger": "A verified enforceable obligation requires a lawful asset/debtor strategy.",
+      "registry_intent": "Map correct debtor, assets, priority, third parties, exemptions and proportional steps.",
+      "supported_domains": [
+        "civil enforcement",
+        "registration enforcement",
+        "insolvency"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-COMM-001",
+        "ILS-ENF-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "civil enforcement/registration/insolvency",
+      "matter_type": "asset/debtor plan",
+      "intent_action": "asset-debtor enforcement",
+      "procedural_posture": "enforcement",
+      "document_evidence_types": [
+        "asset/debtor records"
+      ],
+      "prerequisites": [
+        "verified enforceable obligation",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.enforcement"
+        ],
+        "phrases": [
+          "debtor assets",
+          "توقیف اموال"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 85,
+      "domain_family": "enforcement",
+      "reason": "PARTIALLY_SUPPORTED: official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-URGENT-RELIEF",
+      "title": "Urgent relief",
+      "registry_trigger": "Delay may cause irreversible harm, evidence loss or remedy defeat.",
+      "registry_intent": "Identify the narrowest lawful protective action under verified current procedure.",
+      "supported_domains": [
+        "civil",
+        "family",
+        "criminal",
+        "cyber",
+        "commercial",
+        "administrative",
+        "enforcement"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-CRIM-001",
+        "ILS-ENF-001",
+        "ILS-FAMILY-001",
+        "ILS-TECH-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "civil/family/criminal/cyber/commercial/admin/enforcement",
+      "matter_type": "urgent relief",
+      "intent_action": "urgent relief",
+      "procedural_posture": "urgent",
+      "document_evidence_types": [
+        "harm/evidence-loss facts"
+      ],
+      "prerequisites": [
+        "irreversible harm facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "remedy.urgent"
+        ],
+        "phrases": [
+          "urgent relief",
+          "دستور موقت",
+          "irreparable harm"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "procedure",
+      "reason": "SUPPORTED; trigger is delay causing irreversible harm"
+    },
+    {
+      "workflow_id": "WF-PROFESSIONAL-HANDOFF",
+      "title": "Professional handoff",
+      "registry_trigger": "Coverage is route-only/unknown, risk exceeds validated scope, or required Live/Human evidence is unavailable.",
+      "registry_intent": "Transfer a bounded, privacy-safe matter packet without pretending substantive completion.",
+      "supported_domains": [
+        "all"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all",
+      "matter_type": "handoff",
+      "intent_action": "professional handoff",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "matter packet"
+      ],
+      "prerequisites": [
+        "scope exceeded or Live/Human required"
+      ],
+      "positive_routing_predicates": {
+        "tags": [],
+        "phrases": [
+          "professional handoff",
+          "ارجاع به متخصص"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 5,
+      "domain_family": "practice",
+      "reason": "SUPPORTED practice-ops; never inferred from ordinary legal intake"
+    },
+    {
+      "workflow_id": "WF-POLICE-STATEMENT-FIRST-CONTACT-001",
+      "title": "Police statement / first-contact preparation and review",
+      "registry_trigger": "A person must prepare for, review, correct, or respond to a police/FATA/traffic/military-police first-contact or statement record.",
+      "registry_intent": "Preserve truth, rights, chronology, evidence integrity and safe escalation without coaching, coordination, concealment or fabricated detail.",
+      "supported_domains": [
+        "criminal",
+        "cyber/FATA",
+        "traffic",
+        "military/police",
+        "juvenile",
+        "medical emergency"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CRIM-001",
+        "ILS-MED-001",
+        "ILS-SPECIAL-001",
+        "ILS-TECH-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "criminal/cyber/traffic/military-police",
+      "matter_type": "police first-contact",
+      "intent_action": "first-contact/statement",
+      "procedural_posture": "first-contact",
+      "document_evidence_types": [
+        "police/FATA/traffic record"
+      ],
+      "prerequisites": [
+        "first-contact facts",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "doc.police_record"
+        ],
+        "phrases": [
+          "police statement",
+          "اولین تماس پلیس",
+          "کلانتری"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 95,
+      "domain_family": "special",
+      "reason": "PARTIALLY_SUPPORTED despite being the evidenced first-contact workflow; official-source class unverified so auto is refused"
+    },
+    {
+      "workflow_id": "WF-HEARING-ORAL-ARGUMENT-PREP",
+      "title": "Hearing and oral-argument preparation",
+      "registry_trigger": "A user must prepare for a hearing, oral defense, questioning, or a concise presentation to a legal forum.",
+      "registry_intent": "Create a source-backed hearing plan tied to issues, burdens, evidence, objections and requested relief without scripting false facts.",
+      "supported_domains": [
+        "all contentious domains"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "all contentious domains",
+      "matter_type": "hearing prep",
+      "intent_action": "hearing preparation",
+      "procedural_posture": "hearing",
+      "document_evidence_types": [
+        "hearing record"
+      ],
+      "prerequisites": [
+        "forum and issues",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "posture.hearing"
+        ],
+        "phrases": [
+          "hearing preparation",
+          "آمادگی جلسه"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 50,
+      "domain_family": "procedure",
+      "reason": "PARTIALLY_SUPPORTED; official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-WITNESS-STATEMENT-REVIEW-PREP",
+      "title": "Witness statement review and lawful preparation",
+      "registry_trigger": "A witness account, affidavit, interview, or expected testimony must be reviewed or prepared lawfully.",
+      "registry_intent": "Preserve independent memory, perception limits, chronology, prior inconsistencies and evidentiary integrity without coaching or coordination.",
+      "supported_domains": [
+        "civil",
+        "criminal",
+        "administrative",
+        "labor",
+        "military",
+        "special proceedings"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-CRIM-001",
+        "ILS-PROC-001",
+        "ILS-SPECIAL-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "civil/criminal/admin/labor/military",
+      "matter_type": "witness statement",
+      "intent_action": "witness review",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "witness account"
+      ],
+      "prerequisites": [
+        "witness account",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [],
+        "phrases": [
+          "witness statement",
+          "اظهارات شاهد"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 60,
+      "domain_family": "evidence",
+      "reason": "PARTIALLY_SUPPORTED; official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-FORMAL-NOTICE-DEMAND",
+      "title": "Formal notice, demand, and اظهارنامه preflight",
+      "registry_trigger": "A user needs a formal demand, notice, default notice, preservation notice, or اظهارنامه.",
+      "registry_intent": "Select a lawful notice objective, preserve rights, avoid admissions/threats, and verify service and consequence assumptions.",
+      "supported_domains": [
+        "civil",
+        "commercial",
+        "family",
+        "labor",
+        "administrative",
+        "enforcement"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-CIVIL-001",
+        "ILS-COMM-001",
+        "ILS-ENF-001",
+        "ILS-FAMILY-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "civil/commercial/family/labor/admin/enforcement",
+      "matter_type": "formal notice",
+      "intent_action": "اظهارنامه/demand",
+      "procedural_posture": "pre-filing",
+      "document_evidence_types": [
+        "notice"
+      ],
+      "prerequisites": [
+        "notice objective"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.notice"
+        ],
+        "phrases": [
+          "formal notice",
+          "اظهارنامه",
+          "demand letter"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "civil",
+      "reason": "SUPPORTED; trigger is a formal demand/notice/اظهارنامه"
+    },
+    {
+      "workflow_id": "WF-EVIDENCE-PRESERVATION-LEGAL-HOLD",
+      "title": "Evidence preservation and legal hold",
+      "registry_trigger": "Evidence may be lost, overwritten, altered, deleted, seized, or become unavailable.",
+      "registry_intent": "Preserve originals, provenance, hashes, custody, scope and lawful acquisition while minimizing privacy and spoliation risk.",
+      "supported_domains": [
+        "all domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all domains",
+      "matter_type": "legal hold",
+      "intent_action": "preserve evidence",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "threatened evidence"
+      ],
+      "prerequisites": [
+        "loss/alteration risk"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.preserve"
+        ],
+        "phrases": [
+          "legal hold",
+          "حفظ ادله",
+          "preserve evidence"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "AUTO_ELIGIBLE",
+      "auto_reachable": true,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 70,
+      "domain_family": "evidence",
+      "reason": "SUPPORTED; trigger is evidence that may be lost or altered"
+    },
+    {
+      "workflow_id": "WF-CASE-CHRONOLOGY-STRATEGY",
+      "title": "Case chronology, strategy, and remedy selection",
+      "registry_trigger": "A matter needs a reliable timeline, strategic options, sequencing, or remedy choice.",
+      "registry_intent": "Link dated facts, evidence, legal elements, procedure, counterpositions, remedies, enforceability and decision points without hiding uncertainty.",
+      "supported_domains": [
+        "all domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "all domains",
+      "matter_type": "chronology/strategy",
+      "intent_action": "chronology and remedy selection",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "timeline"
+      ],
+      "prerequisites": [
+        "dated facts"
+      ],
+      "positive_routing_predicates": {
+        "tags": [],
+        "phrases": [
+          "case chronology",
+          "راهبرد پرونده"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 5,
+      "domain_family": "practice",
+      "reason": "SUPPORTED but generic; every matter has a timeline"
+    },
+    {
+      "workflow_id": "WF-LEGAL-MEMORANDUM-OPINION",
+      "title": "Legal memorandum and formal opinion",
+      "registry_trigger": "A user requests a structured legal memorandum, opinion, research note, or issue-specific advice.",
+      "registry_intent": "Produce a proposition-level, temporally valid, counter-authority-tested analysis with facts, assumptions, application and bounded conclusion.",
+      "supported_domains": [
+        "all domains"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-CORE-001",
+        "ILS-PROC-001",
+        "ILS-ROUTER-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "all domains",
+      "matter_type": "memorandum",
+      "intent_action": "legal memorandum",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "opinion"
+      ],
+      "prerequisites": [
+        "propositions",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "intent.research"
+        ],
+        "phrases": [
+          "legal memorandum",
+          "نظریه حقوقی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 10,
+      "domain_family": "research",
+      "reason": "PARTIALLY_SUPPORTED; previously selected by the 'draft' keyword default"
+    },
+    {
+      "workflow_id": "WF-FILING-SERVICE-PORTAL-TRACKING",
+      "title": "Filing, service, portal navigation, and tracking",
+      "registry_trigger": "A user needs to locate, prepare, upload, submit, serve, pay, track, or correct a filing in ثنا/عدل ایران or another official channel.",
+      "registry_intent": "Map the current screen/process to the correct legal stage and preserve receipt, version, service, payment and deadline evidence without guessing hidden UI state.",
+      "supported_domains": [
+        "judiciary",
+        "administrative",
+        "labor",
+        "tax",
+        "customs",
+        "registration",
+        "special forums"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-ENF-001",
+        "ILS-PROF-001",
+        "ILS-SPECIAL-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "judiciary/admin/labor/tax/customs/registration",
+      "matter_type": "portal filing",
+      "intent_action": "ثنا/عدل tracking",
+      "procedural_posture": "filing",
+      "document_evidence_types": [
+        "receipts"
+      ],
+      "prerequisites": [
+        "official channel",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [],
+        "phrases": [
+          "ثنا",
+          "عدل ایران",
+          "portal filing"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 60,
+      "domain_family": "procedure",
+      "reason": "PARTIALLY_SUPPORTED: live portal/official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-LABOR-SOCIAL-SECURITY-OBJECTION",
+      "title": "Labor-board and Social Security objection",
+      "registry_trigger": "A labor or Social Security decision, assessment, board outcome, dismissal, wage or occupational-injury issue requires objection or appeal.",
+      "registry_intent": "Separate employment facts, insurance records, medical/occupational evidence, forum, deadline and requested correction under current procedure.",
+      "supported_domains": [
+        "labor",
+        "social security",
+        "occupational injury",
+        "public employment handoff"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-MED-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "labor/social security",
+      "matter_type": "labor objection",
+      "intent_action": "labor/SS objection",
+      "procedural_posture": "objection",
+      "document_evidence_types": [
+        "board decision"
+      ],
+      "prerequisites": [
+        "decision/notice",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.labor"
+        ],
+        "phrases": [
+          "labor board objection",
+          "اعتراض تامین اجتماعی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 85,
+      "domain_family": "labor",
+      "reason": "PARTIALLY_SUPPORTED: official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-TAX-CUSTOMS-OBJECTION",
+      "title": "Tax and customs objection",
+      "registry_trigger": "A tax assessment, customs valuation/classification/penalty, audit finding, or commission decision requires objection or appeal.",
+      "registry_intent": "Reconcile period, taxpayer/importer identity, notice/service, accounting/customs records, current rule/tariff and staged appeal route.",
+      "supported_domains": [
+        "tax",
+        "customs",
+        "trade",
+        "economic regulation"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-COMM-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "tax/customs",
+      "matter_type": "tax/customs objection",
+      "intent_action": "tax/customs objection",
+      "procedural_posture": "objection",
+      "document_evidence_types": [
+        "assessment"
+      ],
+      "prerequisites": [
+        "assessment/notice",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.customs",
+          "domain.tax"
+        ],
+        "phrases": [
+          "tax objection",
+          "اعتراض گمرکی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 85,
+      "domain_family": "tax",
+      "reason": "PARTIALLY_SUPPORTED: official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-ADMIN-REGULATORY-OBJECTION",
+      "title": "Administrative and regulatory objection/appeal",
+      "registry_trigger": "A government, municipal, licensing, university, professional, procurement, or special-body act requires objection, petition, or review.",
+      "registry_intent": "Identify the exact decision-maker, competence, finality, internal prerequisite, review forum, deadline and remedy before drafting.",
+      "supported_domains": [
+        "administrative",
+        "municipal",
+        "licensing",
+        "education",
+        "professional discipline",
+        "procurement",
+        "regulated sectors"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-ADMIN-001",
+        "ILS-PROF-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "administrative/regulatory",
+      "matter_type": "admin objection",
+      "intent_action": "admin objection",
+      "procedural_posture": "objection",
+      "document_evidence_types": [
+        "administrative act"
+      ],
+      "prerequisites": [
+        "decision-maker identity",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.admin"
+        ],
+        "phrases": [
+          "administrative objection",
+          "اعتراض به دیوان عدالت"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "admin",
+      "reason": "PARTIALLY_SUPPORTED: official-source class unverified"
+    },
+    {
+      "workflow_id": "WF-NOTARIAL-REGISTRATION-CORPORATE-IP",
+      "title": "Notarial, registration, corporate, and IP transaction preflight",
+      "registry_trigger": "A deed, property/company/brand/IP registration, corporate change, power of attorney, or official-record transaction is planned or disputed.",
+      "registry_intent": "Verify identity, capacity, title/authority, record state, encumbrance, form, consent, tax/fee and current registration channel before action.",
+      "supported_domains": [
+        "property registration",
+        "notarial",
+        "companies",
+        "intellectual property",
+        "family/inheritance interfaces"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-COMM-001",
+        "ILS-CPO-001",
+        "ILS-ENF-001",
+        "ILS-FAMILY-001",
+        "ILS-TECH-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "notarial/registration/corporate/IP",
+      "matter_type": "notarial/registration",
+      "intent_action": "registration preflight",
+      "procedural_posture": "transaction",
+      "document_evidence_types": [
+        "deed/record"
+      ],
+      "prerequisites": [
+        "identity/title",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.notarial"
+        ],
+        "phrases": [
+          "notarial deed",
+          "ثبت برند",
+          "ثبت شرکت"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 80,
+      "domain_family": "notarial",
+      "reason": "PARTIALLY_SUPPORTED: official-source class unverified; family/inheritance is only an interface, not a custody workflow"
+    },
+    {
+      "workflow_id": "WF-CLIENT-INTAKE-CONFLICT-ENGAGEMENT",
+      "title": "Client intake, conflict check, and engagement scope",
+      "registry_trigger": "A new person or organization requests legal work, sensitive documents, representation, or expansion of an existing scope.",
+      "registry_intent": "Verify identity/capacity, define the request, check conflicts, record consent/scope/authority and minimize sensitive data before substantive work.",
+      "supported_domains": [
+        "legal practice operations"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-PROF-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "legal practice operations",
+      "matter_type": "intake/conflict",
+      "intent_action": "client intake",
+      "procedural_posture": "intake",
+      "document_evidence_types": [
+        "identity/consent"
+      ],
+      "prerequisites": [
+        "new person/organization request"
+      ],
+      "positive_routing_predicates": {
+        "tags": [],
+        "phrases": [
+          "conflict check",
+          "engagement letter"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 5,
+      "domain_family": "practice",
+      "reason": "SUPPORTED practice-ops; was the old hard-coded automatic default and must not auto-fire"
+    },
+    {
+      "workflow_id": "WF-CASE-FILE-CALENDAR-CONFIDENTIALITY",
+      "title": "Case file, docket, calendar, and confidentiality control",
+      "registry_trigger": "A legal matter needs organized records, versions, deadlines, service events, access control, or continuity across work sessions.",
+      "registry_intent": "Maintain a case-isolated docket and document index with verified triggers, owners, access, stale-state propagation and recoverable handoff.",
+      "supported_domains": [
+        "legal practice operations",
+        "all matter domains"
+      ],
+      "source_support": "SUPPORTED",
+      "source_support_rule": "R4: every supported domain maps to a current rc2 source and no official-source leg is required",
+      "mapped_source_ids": [
+        "ILS-PROF-001"
+      ],
+      "requires_official_source_class": false,
+      "legal_domain": "legal practice operations",
+      "matter_type": "docket/calendar",
+      "intent_action": "file/calendar control",
+      "procedural_posture": "NOT_ASSESSED",
+      "document_evidence_types": [
+        "docket"
+      ],
+      "prerequisites": [
+        "matter records"
+      ],
+      "positive_routing_predicates": {
+        "tags": [],
+        "phrases": [
+          "case calendar",
+          "محرمانگی پرونده"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "EXPLICIT_ONLY",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 5,
+      "domain_family": "practice",
+      "reason": "SUPPORTED practice-ops; never inferred from ordinary legal intake"
+    },
+    {
+      "workflow_id": "WF-INSOLVENCY-ARBITRATION-CROSS-BORDER-PREFLIGHT",
+      "title": "Insolvency, arbitration, and cross-border preflight",
+      "registry_trigger": "A matter involves insolvency/bankruptcy, arbitration, foreign law/party/award, recognition, sanctions, currency, or cross-border enforcement.",
+      "registry_intent": "Detect specialist triggers early, preserve jurisdiction/treaty/seat/law/asset dependencies, and prevent ordinary domestic analysis from producing an illusory remedy.",
+      "supported_domains": [
+        "insolvency",
+        "arbitration",
+        "private international law",
+        "cross-border commercial",
+        "foreign enforcement"
+      ],
+      "source_support": "PARTIALLY_SUPPORTED",
+      "source_support_rule": "R2: current rc2 sources cover the analysis framework, but the required official-source class has no runtime-verified adapter (fail-closed)",
+      "mapped_source_ids": [
+        "ILS-COMM-001",
+        "ILS-ENF-001"
+      ],
+      "requires_official_source_class": true,
+      "legal_domain": "insolvency/arbitration/cross-border",
+      "matter_type": "specialist preflight",
+      "intent_action": "insolvency/arbitration preflight",
+      "procedural_posture": "preflight",
+      "document_evidence_types": [
+        "cross-border facts"
+      ],
+      "prerequisites": [
+        "specialist triggers",
+        "official-source class"
+      ],
+      "positive_routing_predicates": {
+        "tags": [
+          "domain.arbitration",
+          "domain.insolvency"
+        ],
+        "phrases": [
+          "cross-border enforcement",
+          "ورشکستگی",
+          "داوری خارجی"
+        ]
+      },
+      "exclusion_predicates": {
+        "tags": []
+      },
+      "routing_status": "NOT_AUTO_ELIGIBLE",
+      "auto_reachable": false,
+      "explicit_reachable": true,
+      "policy_blocked": false,
+      "fallback_behavior": "Router + relevant Project Sources; WORKFLOW_STATUS=NOT_DEFINED",
+      "specificity": 90,
+      "domain_family": "insolvency",
+      "reason": "PARTIALLY_SUPPORTED with unmapped private-international-law domains; not auto-eligible"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "interface_freeze": "v0.2.0-rc1",
+  "preserved_baseline_interface": "config/interface-freeze-v0.1.0-rc1.json",
+  "legal_core": {"id": "IRAN-LEGAL-SYSTEM-DIRECTOR", "version": "2.0.0-rc2", "loader_version": "1.0.0", "immutable": true},
+  "runtime_tool_count": 58,
+  "planner_visible_tool_count_upper_bound": 3,
+  "agentic_classes": ["AgentPlanner", "AgentStepProposal", "AgentPolicyEngine", "AgentStepExecutor", "AgentRunController", "AgentRunBudget", "AgentRunStateView", "AgentStepResult"],
+  "provider_methods": ["availability", "plan", "compose_advisory", "propose_step"],
+  "api_operations_preserved": ["POST /cases", "GET /cases/{case_id}", "POST /cases/{case_id}/documents", "POST /cases/{case_id}/runs", "GET /runs/{run_id}", "GET /cases/{case_id}/state", "GET /cases/{case_id}/timeline", "GET /cases/{case_id}/questions", "GET /cases/{case_id}/drafts"],
+  "chatgpt_bridge": {"changed": false, "tool_count": 7, "baseline_zip_sha256": "7cddb7212fa5507b0718e053346d05915dec496602241a536d40b86e4f3b3dae"},
+  "authority_boundary": {"external_actions": false, "model_direct_database": false, "model_generated_shell": false, "model_direct_filesystem": false, "model_direct_network": false, "core_mutation": false, "source_adapter_enablement": false}
+}

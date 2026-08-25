@@ -1,0 +1,173 @@
+{
+  "$defs": {
+    "AuditEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "tools_executed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools Executed",
+          "type": "array"
+        },
+        "workflow_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Workflow Ids",
+          "type": "array"
+        },
+        "source_snapshot_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Snapshot Ids",
+          "type": "array"
+        },
+        "citator_states": {
+          "items": {
+            "$ref": "#/$defs/CitatorState"
+          },
+          "title": "Citator States",
+          "type": "array"
+        },
+        "pending_items": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pending Items",
+          "type": "array"
+        }
+      },
+      "title": "AuditEvidence",
+      "type": "object"
+    },
+    "Blocker": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "required_next_step": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Next Step"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Blocker",
+      "type": "object"
+    },
+    "CitatorState": {
+      "enum": [
+        "VALID_CURRENT",
+        "VALID_HISTORICAL",
+        "PARTIALLY_AMENDED",
+        "REPEALED",
+        "SUPERSEDED",
+        "CONFLICT_UNRESOLVED",
+        "EVENT_DATE_MISMATCH",
+        "PROCEDURAL_DATE_MISMATCH",
+        "JURISDICTION_MISMATCH",
+        "SPAN_NOT_SUPPORTIVE",
+        "INCOMPLETE_RENDERING",
+        "UNVERIFIED",
+        "OFFICIAL_SOURCE_UNAVAILABLE"
+      ],
+      "title": "CitatorState",
+      "type": "string"
+    },
+    "RunStatus": {
+      "enum": [
+        "RUNNING",
+        "COMPLETE_ADVISORY",
+        "INCOMPLETE_BUDGET_EXHAUSTED",
+        "INCOMPLETE_SOURCE_UNAVAILABLE",
+        "INCOMPLETE_GATES_PENDING",
+        "BLOCKED_GUARDRAIL",
+        "BLOCKED_HUMAN_REQUIRED",
+        "FAILED_CLOSED"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/RunStatus"
+    },
+    "advisory": {
+      "title": "Advisory",
+      "type": "string"
+    },
+    "blockers": {
+      "items": {
+        "$ref": "#/$defs/Blocker"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "evidence": {
+      "$ref": "#/$defs/AuditEvidence"
+    },
+    "budget_usage": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      },
+      "title": "Budget Usage",
+      "type": "object"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "completed_at": {
+      "title": "Completed At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "case_id",
+    "status",
+    "advisory",
+    "blockers",
+    "evidence",
+    "budget_usage",
+    "created_at",
+    "completed_at"
+  ],
+  "title": "RunResult",
+  "type": "object"
+}

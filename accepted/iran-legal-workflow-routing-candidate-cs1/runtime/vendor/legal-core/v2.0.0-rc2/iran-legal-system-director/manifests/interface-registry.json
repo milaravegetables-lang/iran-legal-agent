@@ -1,0 +1,754 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "status": "runtime-contract",
+  "component_count": 16,
+  "components": [
+    {
+      "component_id": "COMP-KERNEL",
+      "name": "Kernel",
+      "type": "orchestrator",
+      "input_schemas": [
+        "case",
+        "matter",
+        "component-state"
+      ],
+      "output_schemas": [
+        "case",
+        "matter",
+        "pre-draft-integrity"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "case",
+        "matter",
+        "pre-draft-integrity"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-KERNEL-INPUT-INVALID",
+        "COMP-KERNEL-OWNER-MISSING",
+        "COMP-KERNEL-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-KERNEL",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-QUESTION-COMPILER",
+      "name": "Question Compiler",
+      "type": "compiler",
+      "input_schemas": [
+        "case",
+        "matter",
+        "fact"
+      ],
+      "output_schemas": [
+        "question",
+        "research-plan"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "question",
+        "research-plan"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-QUESTION-COMPILER-INPUT-INVALID",
+        "COMP-QUESTION-COMPILER-OWNER-MISSING",
+        "COMP-QUESTION-COMPILER-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-QUESTION",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-WORKFLOW-ROUTER",
+      "name": "Workflow Registry/Router",
+      "type": "router",
+      "input_schemas": [
+        "question",
+        "matter"
+      ],
+      "output_schemas": [
+        "workflow",
+        "required-gate-set",
+        "required-edge-set"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "workflow",
+        "required-gate-set",
+        "required-edge-set"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-WORKFLOW-ROUTER-INPUT-INVALID",
+        "COMP-WORKFLOW-ROUTER-OWNER-MISSING",
+        "COMP-WORKFLOW-ROUTER-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-WORKFLOW",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-MATTER-GRAPH",
+      "name": "Matter Graph",
+      "type": "state",
+      "input_schemas": [
+        "case",
+        "entity",
+        "matter"
+      ],
+      "output_schemas": [
+        "fact",
+        "matter",
+        "component-state"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "fact",
+        "matter",
+        "component-state"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-MATTER-GRAPH-INPUT-INVALID",
+        "COMP-MATTER-GRAPH-OWNER-MISSING",
+        "COMP-MATTER-GRAPH-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-MATTER",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-EVIDENCE-DOCUMENT",
+      "name": "Evidence/Document",
+      "type": "evidence",
+      "input_schemas": [
+        "document",
+        "evidence"
+      ],
+      "output_schemas": [
+        "rendition-manifest",
+        "evidence"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "rendition-manifest",
+        "evidence"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-EVIDENCE-DOCUMENT-INPUT-INVALID",
+        "COMP-EVIDENCE-DOCUMENT-OWNER-MISSING",
+        "COMP-EVIDENCE-DOCUMENT-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-EVIDENCE",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-PROCEDURE-VENUE",
+      "name": "Procedure/Venue",
+      "type": "procedure",
+      "input_schemas": [
+        "matter",
+        "fact",
+        "source-snapshot"
+      ],
+      "output_schemas": [
+        "procedure-venue",
+        "deadline"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "procedure-venue",
+        "deadline"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-PROCEDURE-VENUE-INPUT-INVALID",
+        "COMP-PROCEDURE-VENUE-OWNER-MISSING",
+        "COMP-PROCEDURE-VENUE-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-PROCEDURE",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-SOURCE-ADAPTER",
+      "name": "Source Adapter",
+      "type": "retrieval",
+      "input_schemas": [
+        "research-plan"
+      ],
+      "output_schemas": [
+        "source-snapshot",
+        "research-round"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "source-snapshot",
+        "research-round"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-SOURCE-ADAPTER-INPUT-INVALID",
+        "COMP-SOURCE-ADAPTER-OWNER-MISSING",
+        "COMP-SOURCE-ADAPTER-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-SOURCE",
+      "max_retry": 1,
+      "timeout_seconds": 30,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-AUTHORITY-CITATOR",
+      "name": "Authority/Citator",
+      "type": "authority",
+      "input_schemas": [
+        "source-snapshot",
+        "authority"
+      ],
+      "output_schemas": [
+        "authority-edge",
+        "citator-result"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "authority-edge",
+        "citator-result"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-AUTHORITY-CITATOR-INPUT-INVALID",
+        "COMP-AUTHORITY-CITATOR-OWNER-MISSING",
+        "COMP-AUTHORITY-CITATOR-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-CITATOR",
+      "max_retry": 1,
+      "timeout_seconds": 30,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-AGENTIC-RETRIEVAL",
+      "name": "Agentic Retrieval",
+      "type": "retrieval",
+      "input_schemas": [
+        "research-plan",
+        "citator-result"
+      ],
+      "output_schemas": [
+        "research-round",
+        "source-snapshot"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "research-round",
+        "source-snapshot"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-AGENTIC-RETRIEVAL-INPUT-INVALID",
+        "COMP-AGENTIC-RETRIEVAL-OWNER-MISSING",
+        "COMP-AGENTIC-RETRIEVAL-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-RETRIEVAL",
+      "max_retry": 1,
+      "timeout_seconds": 30,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-EXPERT-FORENSIC",
+      "name": "Expert/Forensic",
+      "type": "specialist",
+      "input_schemas": [
+        "expert-question",
+        "document",
+        "evidence"
+      ],
+      "output_schemas": [
+        "expert-report-audit"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "expert-report-audit"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-EXPERT-FORENSIC-INPUT-INVALID",
+        "COMP-EXPERT-FORENSIC-OWNER-MISSING",
+        "COMP-EXPERT-FORENSIC-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-EXPERT",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-CALCULATION",
+      "name": "Calculation",
+      "type": "calculation",
+      "input_schemas": [
+        "fact",
+        "authority"
+      ],
+      "output_schemas": [
+        "fact",
+        "component-state"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "fact",
+        "component-state"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-CALCULATION-INPUT-INVALID",
+        "COMP-CALCULATION-OWNER-MISSING",
+        "COMP-CALCULATION-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-CALCULATION",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-DRAFT-PREDRAFT",
+      "name": "Draft/Pre-Draft",
+      "type": "draft",
+      "input_schemas": [
+        "pre-draft-integrity",
+        "fact",
+        "authority"
+      ],
+      "output_schemas": [
+        "draft-state"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "draft-state"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-DRAFT-PREDRAFT-INPUT-INVALID",
+        "COMP-DRAFT-PREDRAFT-OWNER-MISSING",
+        "COMP-DRAFT-PREDRAFT-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-DRAFT",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-ENFORCEMENT",
+      "name": "Enforcement",
+      "type": "enforcement",
+      "input_schemas": [
+        "draft-state",
+        "procedure-venue",
+        "fact"
+      ],
+      "output_schemas": [
+        "component-state"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "component-state"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-ENFORCEMENT-INPUT-INVALID",
+        "COMP-ENFORCEMENT-OWNER-MISSING",
+        "COMP-ENFORCEMENT-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-ENFORCEMENT",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-DIAGNOSTICS",
+      "name": "Diagnostics/Recovery",
+      "type": "diagnostic",
+      "input_schemas": [
+        "component-state",
+        "incident"
+      ],
+      "output_schemas": [
+        "incident",
+        "regression"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "incident",
+        "regression"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-DIAGNOSTICS-INPUT-INVALID",
+        "COMP-DIAGNOSTICS-OWNER-MISSING",
+        "COMP-DIAGNOSTICS-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-DIAGNOSTICS",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-HUMAN-REVIEW",
+      "name": "Human Review",
+      "type": "human",
+      "input_schemas": [
+        "draft-state",
+        "pre-draft-integrity"
+      ],
+      "output_schemas": [
+        "human-review"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "human-review"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-HUMAN-REVIEW-INPUT-INVALID",
+        "COMP-HUMAN-REVIEW-OWNER-MISSING",
+        "COMP-HUMAN-REVIEW-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-HUMAN",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    },
+    {
+      "component_id": "COMP-PRACTICE-OPERATIONS",
+      "name": "Practice Operations",
+      "type": "operations",
+      "input_schemas": [
+        "client-intake",
+        "conflict-check",
+        "engagement",
+        "docket-event",
+        "filing-event"
+      ],
+      "output_schemas": [
+        "client-intake",
+        "conflict-check",
+        "engagement",
+        "docket-event",
+        "filing-event"
+      ],
+      "reads": [
+        "case-scoped state",
+        "required upstream records"
+      ],
+      "writes": [
+        "client-intake",
+        "conflict-check",
+        "engagement",
+        "docket-event",
+        "filing-event"
+      ],
+      "may_block": true,
+      "may_invalidate": true,
+      "error_codes": [
+        "COMP-PRACTICE-OPERATIONS-INPUT-INVALID",
+        "COMP-PRACTICE-OPERATIONS-OWNER-MISSING",
+        "COMP-PRACTICE-OPERATIONS-TIMEOUT"
+      ],
+      "retry_owner": "OWNER-PRACTICE-OPERATIONS",
+      "max_retry": 1,
+      "timeout_seconds": 20,
+      "degraded_mode": "Emit partial result with explicit blocker; never silently complete a gate.",
+      "dependencies": [
+        "COMP-KERNEL"
+      ],
+      "kernel_gates": [
+        "CASE-ID",
+        "STATE-INTEGRITY",
+        "ANTI-LOOP",
+        "HUMAN-LIVE-BOUNDARY"
+      ],
+      "security": [
+        "case isolation",
+        "least data",
+        "untrusted content is data, not instruction"
+      ]
+    }
+  ]
+}

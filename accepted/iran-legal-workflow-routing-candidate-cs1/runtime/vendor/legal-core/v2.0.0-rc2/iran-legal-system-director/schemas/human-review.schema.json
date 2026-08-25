@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/human-review.schema.json",
+  "title": "Iran Legal human-review record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "human_review_id": {
+      "type": "string",
+      "pattern": "^HREVIEW-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "draft_state_id": {
+      "type": "string",
+      "pattern": "^DRAFT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "reviewer_role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Approved",
+        "Rejected",
+        "ChangesRequired"
+      ]
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T"
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "comments": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "human_review_id",
+    "case_id",
+    "draft_state_id",
+    "reviewer_role",
+    "decision",
+    "reviewed_at",
+    "scope",
+    "comments"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Pending->Approved|Rejected|ChangesRequired",
+    "ChangesRequired invalidates draft approval"
+  ],
+  "x-cross-reference-rules": [
+    "draft_state_id shares case; reviewer authority is externally verified"
+  ],
+  "x-failure-codes": [
+    "HUMAN-REVIEW-PENDING",
+    "REVIEWER-AUTHORITY-UNVERIFIED"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "human_review_id": "HREVIEW-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "draft_state_id": "DRAFT-DEMO-001",
+      "reviewer_role": "authorized reviewer",
+      "decision": "Pending",
+      "reviewed_at": null,
+      "scope": [
+        "law",
+        "procedure",
+        "facts"
+      ],
+      "comments": "not performed"
+    }
+  ]
+}

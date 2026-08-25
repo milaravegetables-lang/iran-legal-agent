@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "properties": {
+    "record_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "include_stale": {
+      "type": "boolean"
+    },
+    "current_only": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    }
+  },
+  "required": [
+    "record_type",
+    "include_stale",
+    "current_only",
+    "limit"
+  ],
+  "additionalProperties": false
+}

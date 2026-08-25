@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "left_version_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "right_version_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "left_version_id",
+    "right_version_id"
+  ],
+  "additionalProperties": false
+}

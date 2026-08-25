@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "jurisdiction_fit": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "jurisdiction",
+    "jurisdiction_fit"
+  ],
+  "additionalProperties": false
+}

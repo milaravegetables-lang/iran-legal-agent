@@ -1,0 +1,12 @@
+{
+  "register_id": "IRAN-LEGAL-OFFICIAL-SOURCE-RESEARCH-v0.3.0-rc1",
+  "research_date": "2026-08-21",
+  "runtime_enablement": "NONE",
+  "sources": [
+    {"source_id": "RESEARCH-QAVANIN", "url": "https://qavanin.ir/", "role": "consolidated-tenqih/status discovery", "status": "RESEARCHED_NOT_RUNTIME_VERIFIED", "activation_precondition": "source-specific adapter qualification packet"},
+    {"source_id": "RESEARCH-DOTIC", "url": "https://dotic.ir/", "role": "national laws/regulations discovery", "status": "RESEARCHED_NOT_RUNTIME_VERIFIED", "activation_precondition": "source-specific adapter qualification packet"},
+    {"source_id": "RESEARCH-RRK", "url": "https://rrk.ir/", "role": "official publication issue evidence", "status": "RESEARCHED_NOT_RUNTIME_VERIFIED", "activation_precondition": "source-specific adapter qualification packet"},
+    {"source_id": "RESEARCH-ARA", "url": "https://ara.jri.ac.ir/", "role": "judicial material identity and research", "status": "RESEARCHED_NOT_RUNTIME_VERIFIED", "activation_precondition": "source-specific adapter qualification packet"},
+    {"source_id": "RESEARCH-RC-MAJLIS", "url": "https://rc.majlis.ir/fa/content/law_cd", "role": "legislative/research corroboration", "status": "RESEARCHED_NOT_RUNTIME_VERIFIED", "activation_precondition": "source-specific adapter qualification packet"}
+  ]
+}

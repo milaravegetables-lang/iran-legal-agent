@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/conflict-check.schema.json",
+  "title": "Iran Legal conflict-check record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "conflict_check_id": {
+      "type": "string",
+      "pattern": "^CONFLICT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "client_intake_id": {
+      "type": "string",
+      "pattern": "^INTAKE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "searched_identifiers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "potential_matches": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "conflict_type": {
+      "type": "string",
+      "enum": [
+        "NoneFound",
+        "Potential",
+        "Actual",
+        "Unknown"
+      ]
+    },
+    "waiver_status": {
+      "type": "string",
+      "enum": [
+        "NotApplicable",
+        "Pending",
+        "Obtained",
+        "Rejected",
+        "Prohibited"
+      ]
+    },
+    "reviewer_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Clear",
+        "Blocked",
+        "Escalated"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "conflict_check_id",
+    "case_id",
+    "client_intake_id",
+    "searched_identifiers",
+    "potential_matches",
+    "conflict_type",
+    "waiver_status",
+    "reviewer_id",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Pending->Clear|Blocked|Escalated",
+    "Actual conflict cannot become Clear without verified lawful disposition"
+  ],
+  "x-cross-reference-rules": [
+    "client_intake_id shares case_id",
+    "match resolution uses verified entity identity rather than name alone"
+  ],
+  "x-failure-codes": [
+    "CONFLICT-SEARCH-INCOMPLETE",
+    "CONFLICT-IDENTITY-AMBIGUOUS",
+    "CONFLICT-DISPOSITION-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "conflict_check_id": "CONFLICT-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "client_intake_id": "INTAKE-DEMO-001",
+      "searched_identifiers": [
+        "نام نمونه"
+      ],
+      "potential_matches": [],
+      "conflict_type": "Unknown",
+      "waiver_status": "Pending",
+      "reviewer_id": null,
+      "status": "Pending"
+    }
+  ]
+}

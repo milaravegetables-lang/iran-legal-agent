@@ -1,0 +1,167 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "schema_count": 32,
+  "unknown_field_policy": "reject",
+  "schemas": [
+    {
+      "schema_id": "authority",
+      "path": "schemas/authority.schema.json",
+      "sha256": "5a83a468fb201444042da153dc028247311197b768bd152f346bfbc6a20ec571"
+    },
+    {
+      "schema_id": "authority-edge",
+      "path": "schemas/authority-edge.schema.json",
+      "sha256": "79c3b93b9863bc628ca473e7712d3b6d9a7f6949bf25613f66548c9f63f38258"
+    },
+    {
+      "schema_id": "case",
+      "path": "schemas/case.schema.json",
+      "sha256": "a489ebdc97f7cc1391251ac747adfebe6beaf29dcb03db3e716373a65ab438ec"
+    },
+    {
+      "schema_id": "citator-result",
+      "path": "schemas/citator-result.schema.json",
+      "sha256": "e32fc7b28579b7b3fef1a3c7915414ba94ce5a73b73f024b220b35482f81a651"
+    },
+    {
+      "schema_id": "client-intake",
+      "path": "schemas/client-intake.schema.json",
+      "sha256": "93fed173a1498047954bcde94630b7b748132381f48463bc7d836c62c74e7e4c"
+    },
+    {
+      "schema_id": "component-state",
+      "path": "schemas/component-state.schema.json",
+      "sha256": "9bb2193a401f6b213605471d18001380c9f1a0feffd96e5659016050ccd465d9"
+    },
+    {
+      "schema_id": "conflict-check",
+      "path": "schemas/conflict-check.schema.json",
+      "sha256": "3b96b2c261c8544cf4bda12f253d78f56d58a7da359ec230667857eebd9e02fe"
+    },
+    {
+      "schema_id": "deadline",
+      "path": "schemas/deadline.schema.json",
+      "sha256": "e328751b0901746fdeb2964d73937afbb8b6c5f46b1b874be81e1b70ccb4a149"
+    },
+    {
+      "schema_id": "docket-event",
+      "path": "schemas/docket-event.schema.json",
+      "sha256": "292db0e56ccf4b4ad19822f0740d7873ab751924e34c9cb486faea49f5113997"
+    },
+    {
+      "schema_id": "document",
+      "path": "schemas/document.schema.json",
+      "sha256": "d8991310a459c8f892b9d24966c55bb189b07ba806cd945bf34be533daf7675f"
+    },
+    {
+      "schema_id": "draft-state",
+      "path": "schemas/draft-state.schema.json",
+      "sha256": "9afc2311a3aad8e23ada269f49991142cd4fd9f20b4003575b5c4cc7e73e86d8"
+    },
+    {
+      "schema_id": "engagement",
+      "path": "schemas/engagement.schema.json",
+      "sha256": "0309593d088667d13503f48832612de67fc09160c3379afbc65776ce17db6271"
+    },
+    {
+      "schema_id": "entity",
+      "path": "schemas/entity.schema.json",
+      "sha256": "ef816c959bf481367153a2aebb7d2a6e90c073d9760cb0643fd611d9e6ab1fdd"
+    },
+    {
+      "schema_id": "evidence",
+      "path": "schemas/evidence.schema.json",
+      "sha256": "b328d4e3ad31b5450065293356ee34972c93f8426caa252673a0883ad839e26c"
+    },
+    {
+      "schema_id": "expert-question",
+      "path": "schemas/expert-question.schema.json",
+      "sha256": "dc1b4fa8c08f74a5e285496ccee915cb239aff9bab1802eb02b6e5c38948656f"
+    },
+    {
+      "schema_id": "expert-report-audit",
+      "path": "schemas/expert-report-audit.schema.json",
+      "sha256": "93d265bcdcb9dc5d97a422f7ce21bed236c49b9f507eedbee52efec880d4a2fd"
+    },
+    {
+      "schema_id": "fact",
+      "path": "schemas/fact.schema.json",
+      "sha256": "fa65ba8256df5723d2da03e0cbc21dd709cfe6db7b106e4d36faa9d8ebd6b5ae"
+    },
+    {
+      "schema_id": "filing-event",
+      "path": "schemas/filing-event.schema.json",
+      "sha256": "b741b5991da4a98d3c0850b27620246658f738892fd99ca5b1dca375c92cbb9a"
+    },
+    {
+      "schema_id": "human-review",
+      "path": "schemas/human-review.schema.json",
+      "sha256": "76b13fd9f0b1875083fa79b893e8f496c721587ad5af79f947543c41b4628518"
+    },
+    {
+      "schema_id": "incident",
+      "path": "schemas/incident.schema.json",
+      "sha256": "5d087899eeab70882ffe3ebfb1e47c633fcef53f72aae3a02d157a8d02b4f23f"
+    },
+    {
+      "schema_id": "matter",
+      "path": "schemas/matter.schema.json",
+      "sha256": "862c044f4b64bf27b7497e88ff9fc50957ab95f36afef87f33debf0de680cd01"
+    },
+    {
+      "schema_id": "pre-draft-integrity",
+      "path": "schemas/pre-draft-integrity.schema.json",
+      "sha256": "98bd437b44a07eea9b5362870476d5e24945037600f96143267c079456d7d9d9"
+    },
+    {
+      "schema_id": "procedure-venue",
+      "path": "schemas/procedure-venue.schema.json",
+      "sha256": "2aecd0cb25312ad22f5e65d10a690e4d0baa2e884a03ce7ca88763db7a4cab4d"
+    },
+    {
+      "schema_id": "question",
+      "path": "schemas/question.schema.json",
+      "sha256": "6dc31987fcfcb9d15becc3273185dc5b19f09dffb6a0acd41df91758ff135395"
+    },
+    {
+      "schema_id": "regression",
+      "path": "schemas/regression.schema.json",
+      "sha256": "b0f26da48f9d863f508ac6a2eb61ea77ce9b5edbce3080af5d89561794cb96e3"
+    },
+    {
+      "schema_id": "rendition-manifest",
+      "path": "schemas/rendition-manifest.schema.json",
+      "sha256": "51755b04d1852d828944915e5d86768484fc4cb54b5d8672e9626e37d66f08dd"
+    },
+    {
+      "schema_id": "required-edge-set",
+      "path": "schemas/required-edge-set.schema.json",
+      "sha256": "0836ce74406cb3f1aa51a0382ca2724ffd98326d6dd1e171a0fa631dd473059c"
+    },
+    {
+      "schema_id": "required-gate-set",
+      "path": "schemas/required-gate-set.schema.json",
+      "sha256": "794a1d49793fdb72392148107c849080c927aaf24078fb160255197468094b18"
+    },
+    {
+      "schema_id": "research-plan",
+      "path": "schemas/research-plan.schema.json",
+      "sha256": "2bd2eb3bad3137d81e6f2fd3d1e8d77d1a4bbe790c818716b42db2ab8dd05651"
+    },
+    {
+      "schema_id": "research-round",
+      "path": "schemas/research-round.schema.json",
+      "sha256": "f7de9481f802d8eeb0d8c22a39b57f3f88d6aafa492f94e2bc60a57b883754e2"
+    },
+    {
+      "schema_id": "source-snapshot",
+      "path": "schemas/source-snapshot.schema.json",
+      "sha256": "65880250d00e3595939b6afbe4c09a8ee2a45629ef67751a15475c2d03e86873"
+    },
+    {
+      "schema_id": "workflow",
+      "path": "schemas/workflow.schema.json",
+      "sha256": "aa569eb725ce4ba265755c3f63bb9246b2fc0df348998fa308d9e5c84b5e3a52"
+    }
+  ]
+}

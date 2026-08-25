@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/incident.schema.json",
+  "title": "Iran Legal incident record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "incident_id": {
+      "type": "string",
+      "pattern": "^INC-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^CASE-[A-Z0-9-]+$"
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "reproducible": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Open",
+        "Contained",
+        "Resolved",
+        "Deferred"
+      ]
+    },
+    "recovery_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "regression_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "incident_id",
+    "case_id",
+    "signature",
+    "severity",
+    "reproducible",
+    "status",
+    "recovery_count",
+    "regression_ids"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Open->Contained->Resolved|Deferred",
+    "only one bounded recovery attempt"
+  ],
+  "x-cross-reference-rules": [
+    "regression IDs resolve; case is null or isolated"
+  ],
+  "x-failure-codes": [
+    "INCIDENT-LOOP-PROHIBITED",
+    "INCIDENT-REGRESSION-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "incident_id": "INC-DEMO-001",
+      "case_id": null,
+      "signature": "demo-only",
+      "severity": "P3",
+      "reproducible": false,
+      "status": "Deferred",
+      "recovery_count": 0,
+      "regression_ids": []
+    }
+  ]
+}

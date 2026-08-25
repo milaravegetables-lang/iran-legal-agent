@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "standalone_skill": {
+    "persistence": "invocation-scoped unless host storage is directly evidenced",
+    "cross_chat": "Pending",
+    "authoritative_database": false
+  },
+  "chatgpt_project": {
+    "persistence": "project chats/sources may provide context; package does not assert database semantics",
+    "cross_chat": "Pending",
+    "source_files_separate_from_instructions": true
+  },
+  "state_integrity_rule": "Summary or memory is not proof a required source/attachment/gate is loaded; reconstruct or mark Unverified.",
+  "change_propagation": "Material upstream change invalidates mapped descendants and makes draft Stale until revalidated.",
+  "case_isolation": "All record references must share case isolation key unless an authorized, logged disclosure explicitly permits otherwise."
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/expert-question.schema.json",
+  "title": "Iran Legal expert-question record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "expert_question_id": {
+      "type": "string",
+      "pattern": "^EXPERTQ-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "field": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "legal_conclusion_reserved": {
+      "type": "boolean"
+    },
+    "raw_data_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Ready",
+        "Blocked",
+        "Answered"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "expert_question_id",
+    "case_id",
+    "matter_id",
+    "field",
+    "question",
+    "legal_conclusion_reserved",
+    "raw_data_ids",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Draft->Ready|Blocked->Answered",
+    "expert may not decide legal liability"
+  ],
+  "x-cross-reference-rules": [
+    "raw data is case-scoped evidence; field owner exists"
+  ],
+  "x-failure-codes": [
+    "EXPERT-RAW-DATA-MISSING",
+    "EXPERT-LEGAL-CONCLUSION"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "expert_question_id": "EXPERTQ-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "field": "forensic",
+      "question": "داده خام چه محدودیتی دارد؟",
+      "legal_conclusion_reserved": true,
+      "raw_data_ids": [
+        "EVID-DEMO-001"
+      ],
+      "status": "Draft"
+    }
+  ]
+}

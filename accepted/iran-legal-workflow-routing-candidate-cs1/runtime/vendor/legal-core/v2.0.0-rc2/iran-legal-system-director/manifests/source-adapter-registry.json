@@ -1,0 +1,1613 @@
+{
+  "schema_version": "2.0.0-rc2",
+  "status": "runtime routing/acquisition contracts implemented; all 38 adapter implementations and live validations Pending",
+  "adapter_count": 38,
+  "priority_counts": {
+    "P0-CORE": 7,
+    "P1-DOMAIN-CRITICAL": 5,
+    "P2-SPECIALIST": 26
+  },
+  "web_sample_verified": [
+    "SA-NAT-DOTIC",
+    "SA-BANK-CBI"
+  ],
+  "web_sample_scope": "Current official landing/publication surfaces only; not adapter implementation, completeness, legal validity or live acceptance",
+  "adapters": [
+    {
+      "adapter_id": "SA-NAT-QAVANIN",
+      "institution": "National laws/regulations",
+      "official_url": "https://qavanin.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-NAT-DOTIC",
+      "institution": "Legal Vice Presidency national legislation information",
+      "official_url": "https://dotic.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Official identity and current publication surface observed; adapter execution remains Pending",
+        "checked_url": "https://dotic.ir/"
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-GAZ-RRK",
+      "institution": "Official Gazette",
+      "official_url": "https://rrk.ir/",
+      "research_evidence_status": "OFFICIAL-BUT-ACCESS-LIMITED",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-JUD-ARA",
+      "institution": "Judiciary Research Institute, National Judicial Decisions",
+      "official_url": "https://ara.jri.ac.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-JUD-EJUSTICE",
+      "institution": "Judiciary/e-justice public services",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-AJ-DIVAN",
+      "institution": "Administrative Justice",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-REG-SSAA",
+      "institution": "Registration Organization",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P0-CORE",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-LAB-MCLS",
+      "institution": "Labor ministry",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P1-DOMAIN-CRITICAL",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-SS-TAMIN",
+      "institution": "Social Security Organization",
+      "official_url": "https://www.tamin.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P1-DOMAIN-CRITICAL",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-TAX-INTA",
+      "institution": "Tax authority",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P1-DOMAIN-CRITICAL",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-CUS-IRICA",
+      "institution": "Customs",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P1-DOMAIN-CRITICAL",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-BANK-CBI",
+      "institution": "Central Bank",
+      "official_url": "https://www.cbi.ir/section/1453.aspx",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P1-DOMAIN-CRITICAL",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Official identity and current legal/regulatory publication surface observed; adapter execution remains Pending",
+        "checked_url": "https://www.cbi.ir/"
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-INS-CENTINSUR",
+      "institution": "Central Insurance",
+      "official_url": "https://www.centinsur.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-CAP-SEO",
+      "institution": "Securities and Exchange Organization rules",
+      "official_url": "https://cmr.seo.ir/ShowInvitations",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-COMP-NICC",
+      "institution": "Competition Council/National Competition Center",
+      "official_url": "https://www.nicc.gov.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-URBAN-MRUD",
+      "institution": "Roads/Urban Development ministry and urban-planning bodies",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-ENV-DOE",
+      "institution": "Department of Environment",
+      "official_url": "https://www.doe.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-NATRES-FRW",
+      "institution": "Natural Resources and Watershed Management",
+      "official_url": "https://frw.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-AGR-MAJ",
+      "institution": "Agriculture ministry",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-WATER-MOE",
+      "institution": "Energy Ministry for water/electricity",
+      "official_url": "https://www.moe.gov.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-OIL-MOP",
+      "institution": "Oil Ministry",
+      "official_url": "https://www.mop.ir/",
+      "research_evidence_status": "OFFICIAL-BUT-ACCESS-LIMITED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-MIN-MIMT",
+      "institution": "Industry/Mining/Trade ministry",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-TEL-CRA",
+      "institution": "Communications Regulatory Authority",
+      "official_url": "https://www.cra.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-AVI-CAA",
+      "institution": "Civil Aviation Organization",
+      "official_url": "https://caa.gov.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-MAR-PMO",
+      "institution": "Ports and Maritime Organization",
+      "official_url": "https://www.pmo.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-ROAD-RMTO",
+      "institution": "Road Maintenance and Transportation Organization",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-MED-IRIMC",
+      "institution": "Medical Council",
+      "official_url": "https://irimc.org/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-FOR-LMO",
+      "institution": "Legal Medicine Organization",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-PROF-SCODA",
+      "institution": "Iranian Bar Associations Union",
+      "official_url": "https://scoda.org/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-PROF-EXPERTS",
+      "institution": "High Council of Official Experts",
+      "official_url": "https://hcioe.org/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-PROF-JUDCENTER",
+      "institution": "Judiciary Center for Lawyers/Experts/Consultants",
+      "official_url": "https://www.23055.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-WAQF-OGHAF",
+      "institution": "Endowments and Charity Organization",
+      "official_url": "https://oghaf.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-HER-MCTH",
+      "institution": "Cultural Heritage, Tourism and Handicrafts ministry",
+      "official_url": "https://mcth.ir/",
+      "research_evidence_status": "VERIFIED-OFFICIAL",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-EDU-MSRT",
+      "institution": "Science/Research/Technology ministry",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-SPORT-MSY",
+      "institution": "Sports ministry/federations",
+      "official_url": null,
+      "research_evidence_status": "UNAVAILABLE-DURING-RESEARCH",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-PROC-SETAD",
+      "institution": "Government e-procurement",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-CYBER-FATA",
+      "institution": "Police FATA",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    },
+    {
+      "adapter_id": "SA-TRAFFIC-RAHVAR",
+      "institution": "Traffic Police",
+      "official_url": null,
+      "research_evidence_status": "OFFICIAL-IDENTITY-UNVERIFIED",
+      "priority_tier": "P2-SPECIALIST",
+      "implementation_status": "Pending",
+      "validation_status": "Pending",
+      "web_research_verification": {
+        "status": "Not directly verified in the RC2 web sample; no negative inference permitted",
+        "checked_url": null
+      },
+      "allowed_outputs": [
+        "source-snapshot candidate",
+        "availability record",
+        "fallback decision"
+      ],
+      "forbidden_inferences": [
+        "official identity without proof",
+        "currentness from URL",
+        "amendment/repeal without official relation evidence"
+      ],
+      "fallback_policy": "Use documented official fallback; otherwise Block and request authorized Human/Live verification.",
+      "required_acquisition_steps": [
+        "verify official institution identity and permitted access path",
+        "capture retrieval time, requested URL and access result",
+        "preserve source bytes or complete rendition with hash",
+        "extract exact supporting span and publication/version metadata",
+        "resolve temporal applicability and citator relations",
+        "record fallback and Human/Live blocker when acquisition is incomplete"
+      ],
+      "volatile_fields": [
+        "official URL and route",
+        "availability/login/session requirements",
+        "publication metadata",
+        "current text/version",
+        "amendment/repeal/implementing relations",
+        "forms, fees and filing/service mechanics"
+      ],
+      "runtime_behavior": "Attempt only through an available authorized retrieval tool; record outcome. Access failure, timeout, search miss or blocked page is not proof of legal absence. Without a complete official snapshot and exact span, the dependent claim remains Candidate/Pending/Blocked.",
+      "architecture_research_date": "2026-08-13"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "runtime_version": "0.2.0-rc1",
+  "coverage": [
+    {"surface":"planner input","control":"tagged boundary + sanitized state view + data-only untrusted material","where_enforced":"AgentRunStateView.planner_context","protects":"prompt injection and raw corpus overexposure","does_not_protect":"truth of user evidence","regression_id":"ADV-AG-PROMPT-INJECTION"},
+    {"surface":"planner output","control":"strict AgentStepProposal schema","where_enforced":"AgentPlanner.propose","protects":"unknown action/field/malformed proposal","does_not_protect":"semantic correctness","regression_id":"UNIT-AG-PROPOSAL-SCHEMA"},
+    {"surface":"policy engine","control":"independent case/state/tool/schema/gate/source/authorization/budget/replay checks","where_enforced":"AgentPolicyEngine.evaluate","protects":"model privilege escalation","does_not_protect":"unavailable real-world evidence","regression_id":"UNIT-AG-POLICY"},
+    {"surface":"function tool input","control":"filtered catalog, schema, raw primitive denial, executor authorization","where_enforced":"AgentPolicyEngine + GuardedToolExecutor","protects":"tool/argument injection","does_not_protect":"lawfulness of unsupported claims","regression_id":"ADV-AG-UNKNOWN-TOOL"},
+    {"surface":"function tool output","control":"strict executor result schema and compact result projection","where_enforced":"GuardedToolExecutor + AgentStepExecutor","protects":"tool-result poisoning and raw corpus leakage","does_not_protect":"source authority proof","regression_id":"INT-AG-FAILURE"},
+    {"surface":"hosted tool path","control":"not enabled","where_enforced":"ADR-001 and filtered catalog","protects":"uncontrolled browsing","does_not_protect":"future hosted-tool integrations","regression_id":"VAL-AG-ARCH"},
+    {"surface":"MCP path","control":"unchanged seven high-level bridge operations; no raw tool endpoint","where_enforced":"chatgpt_bridge protocol","protects":"bridge policy bypass","does_not_protect":"unexecuted live workspace integration","regression_id":"INT-AG-BRIDGE"},
+    {"surface":"specialist/agent-as-tool path","control":"not introduced","where_enforced":"ADR-001","protects":"authority diffusion","does_not_protect":"future specialist evaluation","regression_id":"VAL-AG-ARCH"},
+    {"surface":"final answer","control":"protected deterministic advisory composition and guardrails","where_enforced":"AgentRunController._advisory","protects":"hidden reasoning/action claims","does_not_protect":"Human legal acceptance","regression_id":"INT-AG-LOOP"}
+  ]
+}

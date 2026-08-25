@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "filename": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "content_base64": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16000000
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "idempotency_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "filename",
+    "content_base64",
+    "provenance",
+    "idempotency_key"
+  ],
+  "additionalProperties": false
+}

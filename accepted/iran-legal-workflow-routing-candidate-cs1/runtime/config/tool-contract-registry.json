@@ -1,0 +1,6768 @@
+{
+  "schema_version": 1,
+  "runtime_version": "0.2.0-rc1",
+  "tool_count": 58,
+  "tools": [
+    {
+      "tool_id": "add_event",
+      "family": "timeline",
+      "description": "Add a sourced event to the case timeline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "event_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "event_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "source_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "event_date",
+          "event_type",
+          "description",
+          "source_record_ids",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [
+        "EVENT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.add_event",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "audit_expert_report",
+      "family": "expert",
+      "description": "Audit report structure, provenance, uncertainty, and overreach.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "report_record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "discipline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "measurements": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 64
+          },
+          "uncertainties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "technical_conclusions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "legal_inferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "report_record_id",
+          "discipline",
+          "observations",
+          "method",
+          "measurements",
+          "uncertainties",
+          "technical_conclusions",
+          "legal_inferences"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT_VERSION",
+        "EVIDENCE"
+      ],
+      "writes": [
+        "EXPERT_ITEM"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.audit_expert_report",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "build_contradiction_matrix",
+      "family": "evidence",
+      "description": "Identify explicit value conflicts; do not choose truth.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "FACT",
+        "EVIDENCE"
+      ],
+      "writes": [
+        "EVIDENCE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.build_contradiction_matrix",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "build_draft_plan",
+      "family": "draft",
+      "description": "Create an advisory draft plan tied to questions and workflows.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "draft_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "workflow_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "outline": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "title",
+          "draft_type",
+          "question_ids",
+          "workflow_ids",
+          "outline"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "LEGAL_QUESTION",
+        "CORE_WORKFLOW_REGISTRY"
+      ],
+      "writes": [
+        "DRAFT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.build_draft_plan",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "build_evidence_matrix",
+      "family": "evidence",
+      "description": "Build a current evidence-to-fact matrix.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "FACT",
+        "EVIDENCE"
+      ],
+      "writes": [
+        "EVIDENCE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.build_evidence_matrix",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "build_fact_matrix",
+      "family": "evidence",
+      "description": "Create explicit fact candidates and a sourced fact matrix.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "fact_candidates": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "fact_candidates"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EVIDENCE",
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [
+        "FACT",
+        "EVIDENCE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.build_fact_matrix",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "build_rendition_manifest",
+      "family": "document",
+      "description": "Version a document-version record with explicit rendition completeness.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "document_version_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "page_or_sheet_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "rendered_units": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "missing_units": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "document_version_id",
+          "page_or_sheet_count",
+          "rendered_units",
+          "missing_units",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [
+        "DOCUMENT_VERSION",
+        "DEPENDENCY_STATE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.build_rendition_manifest",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "build_timeline",
+      "family": "timeline",
+      "description": "Build and store a chronological timeline from current events.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EVENT"
+      ],
+      "writes": [
+        "TIMELINE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.build_timeline",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "calculate_deadline",
+      "family": "procedure",
+      "description": "Perform calendar arithmetic from an explicit service/trigger record; legal verification remains Pending.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "trigger_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "trigger_record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "trigger_date",
+          "days",
+          "method",
+          "trigger_record_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EVENT",
+        "AUTHORITY"
+      ],
+      "writes": [
+        "DEADLINE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.calculate_deadline",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "check_cross_case_provenance",
+      "family": "evidence",
+      "description": "Verify that referenced evidence resolves only in this case.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "record_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.check_cross_case_provenance",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "check_expert_scope",
+      "family": "expert",
+      "description": "Flag ultimate-liability or unsupported specialist conclusions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "expert_item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "conclusions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "expert_item_id",
+          "conclusions"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EXPERT_ITEM"
+      ],
+      "writes": [
+        "EXPERT_ITEM"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.check_expert_scope",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "check_methodology_fields",
+      "family": "expert",
+      "description": "Check required observation/method/measurement/uncertainty/conclusion separation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "expert_item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "expert_item_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EXPERT_ITEM"
+      ],
+      "writes": [
+        "EXPERT_ITEM"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.check_methodology_fields",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "check_pre_draft_integrity",
+      "family": "draft",
+      "description": "Validate freshness, protected-core gates/edges, Citator and calculation states.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "draft_plan_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "workflow_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "completed_gates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "completed_edges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "citator_result_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "calculation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "draft_plan_id",
+          "workflow_ids",
+          "completed_gates",
+          "completed_edges",
+          "citator_result_ids",
+          "calculation_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DRAFT",
+        "CITATOR_RESULT",
+        "CALCULATION",
+        "CORE_WORKFLOW_REGISTRY"
+      ],
+      "writes": [
+        "DRAFT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.check_pre_draft_integrity",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "citator_check",
+      "family": "citator",
+      "description": "Evaluate temporal, procedural, jurisdiction, span, rendition, and amendment state.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "authority_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "event_date_fit": {
+            "type": "boolean"
+          },
+          "procedural_date_fit": {
+            "type": "boolean"
+          },
+          "jurisdiction_fit": {
+            "type": "boolean"
+          },
+          "span_supportive": {
+            "type": "boolean"
+          },
+          "amendment_status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "historical": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "authority_id",
+          "as_of_date",
+          "event_date_fit",
+          "procedural_date_fit",
+          "jurisdiction_fit",
+          "span_supportive",
+          "amendment_status",
+          "historical"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "SOURCE_SNAPSHOT",
+        "AUTHORITY"
+      ],
+      "writes": [
+        "CITATOR_RESULT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.citator_check",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "claim_fit_check",
+      "family": "citator",
+      "description": "Record whether an exact source span supports a claim.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "claim_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "supporting_span": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "span_supportive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "claim_id",
+          "supporting_span",
+          "span_supportive"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "SOURCE_SNAPSHOT"
+      ],
+      "writes": [
+        "CITATOR_RESULT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.claim_fit_check",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "compare_document_versions",
+      "family": "document",
+      "description": "Compare two versions of the same document by hash and bounded text diff.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "left_version_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "right_version_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "left_version_id",
+          "right_version_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.compare_document_versions",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "compile_legal_questions",
+      "family": "legal_question",
+      "description": "Create bounded legal questions from explicit candidates.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 64
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "questions",
+          "origin"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [
+        "LEGAL_QUESTION"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.compile_legal_questions",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "create_case",
+      "family": "case",
+      "description": "Create a new isolated advisory case.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "idempotency_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "title",
+          "metadata",
+          "provenance",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [],
+      "writes": [
+        "CASE"
+      ],
+      "case_scope": "GLOBAL_CREATE",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.create_case",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "create_expert_question",
+      "family": "expert",
+      "description": "Create a bounded technical question that excludes ultimate legal liability.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "discipline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "scope_limits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "source_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "discipline",
+          "question",
+          "scope_limits",
+          "source_record_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EVIDENCE",
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [
+        "EXPERT_ITEM"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.create_expert_question",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "create_incident",
+      "family": "diagnostics",
+      "description": "Record a typed runtime/security/integrity incident.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "affected_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "severity",
+          "category",
+          "summary",
+          "affected_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [
+        "INCIDENT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.create_incident",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "create_matter",
+      "family": "case",
+      "description": "Create a matter under the current case.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE"
+      ],
+      "writes": [
+        "MATTER"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.create_matter",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "detect_timeline_conflicts",
+      "family": "timeline",
+      "description": "Detect same-key event inconsistencies without inventing resolution.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EVENT"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.detect_timeline_conflicts",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "explain_blocker",
+      "family": "diagnostics",
+      "description": "Return a safe explanation for a stored blocker or run status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "blocker_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "run_id",
+          "blocker_code"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "WORKFLOW_RUN",
+        "INCIDENT"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.explain_blocker",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "extract_document_metadata",
+      "family": "document",
+      "description": "Return bounded extraction and rendition metadata, not instructions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "record_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT",
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.extract_document_metadata",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "find_counter_authority",
+      "family": "research",
+      "description": "List counter/limiting authorities already present in the case.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "claim_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "AUTHORITY"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.find_counter_authority",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "generate_advisory_draft",
+      "family": "draft",
+      "description": "Store an advisory draft only after pre-draft checks; definitive claims require affirmative Citator states.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "draft_plan_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "definitive_legal_claims": {
+            "type": "boolean"
+          },
+          "citator_result_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "calculation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "draft_plan_id",
+          "text",
+          "definitive_legal_claims",
+          "citator_result_ids",
+          "calculation_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DRAFT",
+        "CITATOR_RESULT",
+        "CALCULATION"
+      ],
+      "writes": [
+        "DRAFT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.generate_advisory_draft",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "get_case",
+      "family": "case",
+      "description": "Read one case summary.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.get_case",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "get_case_state",
+      "family": "case",
+      "description": "Return counts, states, and blockers for a case.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.get_case_state",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "get_document",
+      "family": "document",
+      "description": "Read a case-scoped document or document version.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "record_id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT",
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.get_document",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "get_question",
+      "family": "legal_question",
+      "description": "Read one case-scoped legal question.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "question_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "LEGAL_QUESTION"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.get_question",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "get_run_trace",
+      "family": "diagnostics",
+      "description": "Return privacy-minimized audit events for one run.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "run_id",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "RUN_TRACE"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.get_run_trace",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "get_workflow_contract",
+      "family": "workflow",
+      "description": "Read an exact protected-core workflow contract.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "workflow_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "workflow_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CORE_WORKFLOW_REGISTRY"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.get_workflow_contract",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "invalidate_draft",
+      "family": "draft",
+      "description": "Explicitly stale a draft and preserve its history.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "draft_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DRAFT"
+      ],
+      "writes": [
+        "DRAFT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.invalidate_draft",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "jurisdiction_fit_check",
+      "family": "citator",
+      "description": "Record the asserted jurisdiction-fit result for Human/citator review.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "jurisdiction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "jurisdiction_fit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "jurisdiction",
+          "jurisdiction_fit"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "SOURCE_SNAPSHOT"
+      ],
+      "writes": [
+        "CITATOR_RESULT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.jurisdiction_fit_check",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "link_entity",
+      "family": "case",
+      "description": "Create an explicit entity and role record; names never auto-merge.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "attributes": {
+            "type": "object"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "display_name",
+          "attributes",
+          "role",
+          "event_id",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE"
+      ],
+      "writes": [
+        "ENTITY",
+        "ROLE_AT_EVENT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.link_entity",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "list_case_items",
+      "family": "case",
+      "description": "List current or historical case-scoped records.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "record_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "include_stale": {
+            "type": "boolean"
+          },
+          "current_only": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "record_type",
+          "include_stale",
+          "current_only",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.list_case_items",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "map_authority_to_claim",
+      "family": "research",
+      "description": "Create an authority-to-claim mapping tied to a snapshot span.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "claim_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "authority_class": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "supporting_span": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "relationship": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "claim_id",
+          "authority_class",
+          "supporting_span",
+          "relationship"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "SOURCE_SNAPSHOT"
+      ],
+      "writes": [
+        "AUTHORITY"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.map_authority_to_claim",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "mark_incomplete_rendering",
+      "family": "document",
+      "description": "Mark a rendition incomplete and invalidate dependent claims/drafts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "document_version_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "document_version_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [
+        "DOCUMENT_VERSION",
+        "DEPENDENCY_STATE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.mark_incomplete_rendering",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "plan_legal_research",
+      "family": "research",
+      "description": "Store a bounded current/historical legal research plan.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "proposition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "jurisdiction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "authority_classes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "question_id",
+          "proposition",
+          "jurisdiction",
+          "as_of_date",
+          "authority_classes"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "LEGAL_QUESTION"
+      ],
+      "writes": [
+        "WORKFLOW_RUN"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.plan_legal_research",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "record_calculation_trace",
+      "family": "calculation",
+      "description": "Return the immutable formula/input hash/rounding trace for a calculation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "calculation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "calculation_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CALCULATION"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_READER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.record_calculation_trace",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "record_human_review",
+      "family": "human",
+      "description": "Record an explicit Human Reviewer decision and identity/class.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "reviewer_identity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "reviewer_class": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "timestamp": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "review_id",
+          "decision",
+          "reviewer_identity",
+          "reviewer_class",
+          "timestamp",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "HUMAN_REVIEW"
+      ],
+      "writes": [
+        "HUMAN_REVIEW"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "HUMAN_REVIEWER",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.record_human_review",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "record_regression",
+      "family": "diagnostics",
+      "description": "Bind an incident/failure pattern to an executable regression test ID.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "test_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "evidence_hash": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "incident_id",
+          "test_id",
+          "status",
+          "evidence_hash"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "INCIDENT"
+      ],
+      "writes": [
+        "REGRESSION"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.record_regression",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "record_service_trigger",
+      "family": "procedure",
+      "description": "Record the exact claimed service/trigger event and provenance.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "trigger_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "trigger_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "source_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "trigger_date",
+          "trigger_type",
+          "description",
+          "source_record_ids",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT_VERSION",
+        "EVENT"
+      ],
+      "writes": [
+        "EVENT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.record_service_trigger",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "register_document",
+      "family": "document",
+      "description": "Ingest immutable caller-supplied bytes as an untrusted document.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "content_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000000
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "idempotency_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "filename",
+          "content_base64",
+          "provenance",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE"
+      ],
+      "writes": [
+        "DOCUMENT",
+        "DOCUMENT_VERSION",
+        "BLOB"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 30,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.register_document",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "register_document_version",
+      "family": "document",
+      "description": "Register a new immutable version of an existing document.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "content_base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000000
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "document_id",
+          "filename",
+          "content_base64",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT",
+        "DOCUMENT_VERSION"
+      ],
+      "writes": [
+        "DOCUMENT_VERSION",
+        "BLOB",
+        "DEPENDENCY_STATE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 30,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.register_document_version",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "register_evidence",
+      "family": "evidence",
+      "description": "Register sourced evidence and its dependencies.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "evidence_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "source_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "evidence_type",
+          "description",
+          "source_record_ids",
+          "provenance"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "DOCUMENT_VERSION",
+        "EVENT"
+      ],
+      "writes": [
+        "EVIDENCE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.register_evidence",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "request_human_review",
+      "family": "human",
+      "description": "Create a PENDING Human review request without fabricating a decision.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "review_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "artifact_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "artifact_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "review_type",
+          "scope",
+          "artifact_id",
+          "artifact_version",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [
+        "HUMAN_REVIEW"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.request_human_review",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "resolve_procedure_state",
+      "family": "procedure",
+      "description": "Record a sourced procedural state and unresolved fields.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "role_status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "known_events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "unresolved_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "source_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "stage",
+          "role_status",
+          "known_events",
+          "unresolved_fields",
+          "source_record_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "EVENT",
+        "ROLE_AT_EVENT"
+      ],
+      "writes": [
+        "PROCEDURE_STATE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.resolve_procedure_state",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "resolve_venue",
+      "family": "procedure",
+      "description": "Record candidate venue analysis without pretending unresolved jurisdiction facts are known.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "candidate_venues": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "selected_venue": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "source_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "candidate_venues",
+          "selected_venue",
+          "basis",
+          "verified",
+          "source_record_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "PROCEDURE_STATE",
+        "AUTHORITY"
+      ],
+      "writes": [
+        "PROCEDURE_STATE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.resolve_venue",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "retrieve_official_source",
+      "family": "research",
+      "description": "Retrieve only through a runtime-verified official source adapter.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "source_id",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CORE_SOURCE_REGISTRY"
+      ],
+      "writes": [
+        "SOURCE_SNAPSHOT",
+        "BLOB"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "SOURCE_ALLOWLIST",
+        "SSRF_DENY",
+        "NO_NEGATIVE_INFERENCE",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 1,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.retrieve_official_source",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "run_verified_calculation",
+      "family": "calculation",
+      "description": "Run a registered deterministic formula over provenance-verified inputs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "formula": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 64
+          },
+          "units": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "dependency_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "formula",
+          "inputs",
+          "units",
+          "precision",
+          "dependency_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE_RECORDS"
+      ],
+      "writes": [
+        "CALCULATION"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.run_verified_calculation",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "select_workflows",
+      "family": "workflow",
+      "description": "Select protected-core workflows deterministically or validate explicit IDs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "requested_workflow_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "intent",
+          "requested_workflow_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CORE_WORKFLOW_REGISTRY"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.select_workflows",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "store_source_snapshot",
+      "family": "research",
+      "description": "Verify and return an already stored immutable retrieved snapshot.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "snapshot_id"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "SOURCE_SNAPSHOT"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.store_source_snapshot",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "temporal_validity_check",
+      "family": "citator",
+      "description": "Record an explicit temporal-fit check without inferring unknown amendment state.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "event_date_fit": {
+            "type": "boolean"
+          },
+          "procedural_date_fit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "as_of_date",
+          "event_date_fit",
+          "procedural_date_fit"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "SOURCE_SNAPSHOT"
+      ],
+      "writes": [
+        "CITATOR_RESULT"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.temporal_validity_check",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "update_case_metadata",
+      "family": "case",
+      "description": "Version case metadata without changing protected core data.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "metadata_patch": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          },
+          "expected_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "metadata_patch",
+          "provenance",
+          "expected_version"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CASE"
+      ],
+      "writes": [
+        "CASE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.update_case_metadata",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "update_question_status",
+      "family": "legal_question",
+      "description": "Version a question's status and invalidate dependents.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "question_id",
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "LEGAL_QUESTION"
+      ],
+      "writes": [
+        "LEGAL_QUESTION",
+        "DEPENDENCY_STATE"
+      ],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "CASE_EDITOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "REQUEST_ID_REQUIRED",
+      "audit_event": "TOOL.update_question_status",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "validate_required_edges",
+      "family": "workflow",
+      "description": "Compare completed edges with the protected-core required set.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "workflow_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "completed_edges": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "workflow_ids",
+          "completed_edges"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CORE_WORKFLOW_REGISTRY"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.validate_required_edges",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    },
+    {
+      "tool_id": "validate_required_gates",
+      "family": "workflow",
+      "description": "Compare completed gates with the protected-core required set.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "workflow_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          },
+          "completed_gates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "workflow_ids",
+          "completed_gates"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "tool_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "case_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "result": {
+            "type": "object"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 64
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "audit_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "ok",
+          "tool_id",
+          "case_id",
+          "result",
+          "warnings",
+          "error",
+          "audit_event_id"
+        ],
+        "additionalProperties": false
+      },
+      "reads": [
+        "CORE_WORKFLOW_REGISTRY"
+      ],
+      "writes": [],
+      "case_scope": "CASE_REQUIRED",
+      "authorization_class": "LEGAL_OPERATOR",
+      "preconditions": [
+        "CORE_VERIFIED",
+        "CASE_EXISTS"
+      ],
+      "guardrails": [
+        "STRICT_SCHEMA",
+        "CASE_ISOLATION",
+        "NO_EXTERNAL_ACTION"
+      ],
+      "error_codes": [
+        "TOOL_SCHEMA_INVALID",
+        "TOOL_UNAUTHORIZED",
+        "SCOPE_DENIED_OR_NOT_FOUND",
+        "TOOL_FAILED_CLOSED"
+      ],
+      "timeout_seconds": 20,
+      "retry_limit": 0,
+      "idempotency": "READ_ONLY",
+      "audit_event": "TOOL.validate_required_gates",
+      "fail_closed_rule": "No undeclared read/write or external effect; return a safe typed error on any uncertainty."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "evidence_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "source_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "evidence_type",
+    "description",
+    "source_record_ids",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,43 @@
+{
+  "STAGE": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
+  "candidate_root": "C:\\Users\\milad\\Desktop\\q\\iran-legal-workflow-routing-candidate-cs1",
+  "frozen_tree_sha256": "2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13",
+  "governed_file_count": 287,
+  "runtime_tree_sha256": "8d0c9a17a8e67eb4d4d868d2237be0456670b031a68489048323f73f92da14fc",
+  "runtime_file_count": 256,
+  "workflow_registry_sha256": "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b",
+  "routing_policy_version": "1.1.0",
+  "routing_policy_sha256": "8c27b90b9f72b67519b1588a004e33533aecfa8baa8bf0dc418c06da6bdeda51",
+  "disposition_totals": {
+    "AUTO_ELIGIBLE": 24,
+    "EXPLICIT_ONLY": 7,
+    "NOT_AUTO_ELIGIBLE": 17,
+    "DISABLED_BY_POLICY": 0
+  },
+  "input_accepted_baseline_sha256": "b65c87607ce556ed7b39b24eec25797c5abf329aaaeb67905d172968d2335e3b",
+  "input_failed_predecessor_sha256": "14994a690a703666a952030b7993e696ac95cb4f91db58e0745c446592673918",
+  "accepted_untouched": true,
+  "failed_predecessor_untouched": true,
+  "manifest_declared_sha256": "2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13",
+  "manifest_matches_tree": true,
+  "counting_rule": {
+    "description": "regular files under the candidate root, excluding caches, runtime data, compiled/database artifacts, and the manifest itself",
+    "excluded_path_parts": [
+      ".pytest_cache",
+      "__pycache__",
+      "private-data"
+    ],
+    "excluded_suffixes": [
+      ".pyc",
+      ".pyo",
+      ".sqlite3",
+      ".sqlite3-journal"
+    ],
+    "self_excluded_names": [
+      "RECONCILIATION-MANIFEST.json",
+      "ROUTING-MANIFEST.json"
+    ],
+    "self_exclusion_reason": "the manifest declares the hash and count of the tree it describes; including itself would never converge",
+    "hash_algorithm": "sha256 over sorted '<relative-posix-path>:<file-sha256>' lines joined by newline"
+  }
+}

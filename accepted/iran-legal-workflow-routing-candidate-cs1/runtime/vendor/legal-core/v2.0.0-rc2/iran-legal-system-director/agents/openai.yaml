@@ -1,0 +1,8 @@
+interface:
+  display_name: Iran Legal System Director
+  short_description: Evidence-gated Iranian legal analysis and drafting
+policy:
+  products:
+    - CHAT
+    - CODEX
+  allow_implicit_invocation: true

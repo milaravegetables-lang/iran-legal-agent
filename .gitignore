@@ -1,0 +1,23 @@
+# Runtime/private data
+**/private-data/
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite3-journal
+**/*.db
+.env
+.env.*
+!.env.example
+
+# Python/tool caches
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+**/*.pyo
+
+# Local tool state
+.freebuff/
+.agents/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

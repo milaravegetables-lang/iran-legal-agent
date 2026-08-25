@@ -1,0 +1,20 @@
+{
+  "ledger_id": "IRAN-LEGAL-SOURCE-FRESHNESS-REQUIREMENTS-v0.3.0-rc1",
+  "status": "staging-candidate",
+  "requirements": [
+    {"id": "FRESH-001", "requirement": "Preserve immutable source snapshot bytes and retrieval evidence.", "implementation": "sources.py store_snapshot", "validation": "test_source_freshness + static validation", "release_state": "implemented"},
+    {"id": "FRESH-002", "requirement": "Default unknown source rendition to incomplete.", "implementation": "sources.py _rendition_manifest", "validation": "Citator/rendition tests", "release_state": "implemented"},
+    {"id": "FRESH-003", "requirement": "Never fetch or schedule inside the freshness engine.", "implementation": "freshness.py policy and no network imports", "validation": "adversarial static test", "release_state": "implemented"},
+    {"id": "FRESH-004", "requirement": "Use stable source/document identity and prevent source/host substitution.", "implementation": "freshness.py candidate validation plus existing sources.py binding", "validation": "unit/adversarial tests", "release_state": "implemented"},
+    {"id": "FRESH-005", "requirement": "Detect immutable byte changes and record both snapshot identities.", "implementation": "SOURCE_CHANGE record", "validation": "unit change test", "release_state": "implemented"},
+    {"id": "FRESH-006", "requirement": "Stale all bound case dependencies after a changed source.", "implementation": "watch dependency binding and repository invalidation", "validation": "unit/adversarial stale tests", "release_state": "implemented"},
+    {"id": "FRESH-007", "requirement": "Do not automatically promote legal effect or rewrite conclusions.", "implementation": "policy false flags and no promote method", "validation": "adversarial test + source review", "release_state": "implemented"},
+    {"id": "FRESH-008", "requirement": "Require current freshness in addition to existing Citator gates for VALID_CURRENT.", "implementation": "citator.py current_freshness_binding", "validation": "unit Citator gate test", "release_state": "implemented"},
+    {"id": "FRESH-009", "requirement": "Bound graph traversal and observations.", "implementation": "repository.descendant_ids and policy max_bound_dependents", "validation": "static validation", "release_state": "implemented"},
+    {"id": "FRESH-010", "requirement": "Preserve historical source/case records rather than overwrite them.", "implementation": "versioned repository records", "validation": "unit stale behavior", "release_state": "implemented"},
+    {"id": "FRESH-011", "requirement": "Keep all 38 adapters pending until source-specific qualification.", "implementation": "unchanged protected/source registry", "validation": "regression/static validation", "release_state": "implemented"},
+    {"id": "FRESH-012", "requirement": "Provide source qualification and Iranian official-source research plan.", "implementation": "official-source-research documentation", "validation": "documentation static check", "release_state": "implemented"},
+    {"id": "FRESH-013", "requirement": "Provide a safe migration/rollback path from v0.2.", "implementation": "migration document and frozen baseline retention", "validation": "release review", "release_state": "implemented"},
+    {"id": "FRESH-014", "requirement": "Do not claim live, human, actual-model, or production acceptance without evidence.", "implementation": "limitations/release classification", "validation": "independent review", "release_state": "implemented"}
+  ]
+}
