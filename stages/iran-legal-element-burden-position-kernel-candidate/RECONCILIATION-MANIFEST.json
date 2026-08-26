@@ -4,7 +4,7 @@
   "FROZEN_CS1_INPUT": "b65c87607ce556ed7b39b24eec25797c5abf329aaaeb67905d172968d2335e3b",
   "PRIOR_STAGE": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
   "MODE": "Apply",
-  "generated_at": "2026-08-24T23:26:41+00:00",
+  "generated_at": "2026-08-26T14:08:30+00:00",
   "RECONCILIATION_ARCHITECTURE": "B - incremental reconciliation onto the FULL v0.3.0-rc2 runtime",
   "EXECUTION_BASELINE": {
     "name": "Iran Legal Agent Runtime",
@@ -27,7 +27,7 @@
   },
   "CANDIDATE": {
     "root": "stages/iran-legal-element-burden-position-kernel-candidate",
-    "tree_sha256": "7532758928fa0ff5e6976f668105378c233c2897197241f64dd725d749113cc0",
+    "tree_sha256": "9938e84440f11f6c7451627071723da20495116bcc5c122f003b0b454ce35313",
     "file_count": 295,
     "file_count_rule": {
       "description": "regular files under the candidate root, excluding caches, runtime data, compiled/database artifacts, and the manifest itself",
@@ -51,7 +51,7 @@
     },
     "isolated": true,
     "mutations_applied": 1,
-    "mutation_input": "Routing CS1@2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13"
+    "mutation_input": "Position Kernel Original@2de1dcba78e2607e1c2a5fde00f7b8437da201da"
   },
   "REGISTRY_IDENTITY": {
     "tool_contract_count": 58,
@@ -183,7 +183,7 @@
     "tree_sha256": "8d0c9a17a8e67eb4d4d868d2237be0456670b031a68489048323f73f92da14fc",
     "status": "BYTE_IDENTICAL"
   },
-  "ATTEMPT": "Original",
+  "ATTEMPT": "Corrective Successor",
   "FAILED_DONOR": {
     "stage": "IRAN-LEGAL-FORMAL-REASONING-ENGINE-001-CS1",
     "tree_sha256": "a7c6daeff352b16a9862d065e6c9bc0fa38e295c25a99844be9ed49f682ca51a",
@@ -204,5 +204,18 @@
     "STAGE-CONTRACT.md": "e52306edaef698c9aa1f830e4799b9d335085b1d3b33721a523138b84400711a",
     "DONOR-DISPOSITION.md": "681ab5a8b88bcf08c20bd3cec9948056f04ade29604ab22d24adfdd3a32ab4bc",
     "ACCEPTANCE-CONTRACT.md": "e5f21e7a3a1acc87eb8fc64cb81f517103bf02f6f0772a890a6bd379084c0a0a"
+  },
+  "CORRECTIVE_SUCCESSOR": "IRAN-LEGAL-ELEMENT-BURDEN-POSITION-KERNEL-001-CS1",
+  "ORIGINAL_CANDIDATE_COMMIT": "2de1dcba78e2607e1c2a5fde00f7b8437da201da",
+  "ORIGINAL_FAILURE": "STALE_MANIFEST_HASH_AND_NON_REPRODUCIBLE_ROUTING_BUILDER",
+  "CS1_SCOPE": {
+    "blocker": "candidate manifest identity was stale and its builder targeted an older Routing stage",
+    "mutation": "reproducible Position Kernel manifest builder plus regenerated manifest identity only",
+    "runtime_logic_delta": 0,
+    "schema_delta": 0,
+    "routing_delta": 0,
+    "tool_registry_delta": 0,
+    "workflow_registry_delta": 0,
+    "test_delta": 0
   }
 }
