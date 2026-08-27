@@ -75,7 +75,7 @@ class DeterministicFreezeTests(unittest.TestCase):
 
     def _freeze(self, candidate: Path, name: str, *, candidate_id: str | None = None, metadata: dict | None = None):
         output = self.out / name
-        digest, count = freeze_mod.freeze(candidate, output, STAGE, candidate_id or self._head(candidate), {"baseline": "fixture"} if metadata is None else metadata)
+        digest, count = freeze_mod.freeze(candidate, output, STAGE, candidate_id or self._head(candidate), {} if metadata is None else metadata)
         return output, digest, count
 
     def test_same_commit_same_output_across_time_paths_and_checkout_eol(self) -> None:
@@ -171,8 +171,27 @@ class DeterministicFreezeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "portable path collision rejected"):
             freeze_mod.governed_entries(self.a, tree)
 
-    def test_metadata_volatility_and_nonfinite_values_fail_closed(self) -> None:
-        bad_metadata = [{"generated_at": "2026-08-27T00:00:00Z"}, {"Generated-At": "nondeterministic"}, {"note": "2026-08-27T00:00:00+02:00"}, {"score": float("nan")}, {"score": float("inf")}, {"score": float("-inf")}, {"source": str(self.a)}]
+    def test_tree_identity_length_framing_blocks_delimiter_collision(self) -> None:
+        u, w, v = "1" * 64, "2" * 64, "3" * 64
+        suffix_u = f":100644:{u}"
+        suffix_w = f":100644:{w}"
+        first = [
+            {"path": "a", "mode": "100644", "sha256": u},
+            {"path": "b" + suffix_w + "\n" + "c", "mode": "100644", "sha256": v},
+        ]
+        second = [
+            {"path": "a" + suffix_u + "\n" + "b", "mode": "100644", "sha256": w},
+            {"path": "c", "mode": "100644", "sha256": v},
+        ]
+        naive = lambda rows: "\n".join(f"{row['path']}:{row['mode']}:{row['sha256']}" for row in rows)
+        self.assertEqual(naive(first), naive(second))
+        self.assertNotEqual(freeze_mod.tree_hash(first), freeze_mod.tree_hash(second))
+
+    def test_metadata_allows_only_stable_cryptographic_identifiers(self) -> None:
+        good = {"baseline_git_commit": "0" * 40, "source_sha256": "a" * 64}
+        output, _, _ = self._freeze(self.a, "stable-metadata.json", metadata=good)
+        self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["metadata"], good)
+        bad_metadata = [{"recorded": "27 Aug 2026 10:42:12 UTC"}, {"generated_at": "2026-08-27T00:00:00Z"}, {"note": "2026-08-27T00:00:00+02:00"}, {"score": float("nan")}, {"baseline_git_commit": "2026-08-27T00:00:00Z"}, {"source_sha256": "not-a-digest"}, {"source": str(self.a)}, {"generated_at_2026-08-27T00:00:00Z_git_commit": "0" * 40}, {str(self.a) + "_git_commit": "0" * 40}]
         for index, metadata in enumerate(bad_metadata):
             with self.subTest(metadata=metadata):
                 with self.assertRaises(RuntimeError):
@@ -184,16 +203,32 @@ class DeterministicFreezeTests(unittest.TestCase):
             freeze_mod.freeze(self.a, self.out / "stage.json", r"C:\temp\stage", head, {})
         with self.assertRaisesRegex(RuntimeError, "40-hex"):
             freeze_mod.freeze(self.a, self.out / "short.json", STAGE, "abc123", {})
+        with self.assertRaisesRegex(RuntimeError, "invalid stage"):
+            freeze_mod.freeze(self.a, self.out / "clock-stage.json", "FREEZE 27 AUG 2026 10:42:12 UTC", head, {})
+        with self.assertRaisesRegex(RuntimeError, "date-like stage"):
+            freeze_mod.freeze(self.a, self.out / "year-stage.json", "FREEZE-2026-STAGE", head, {})
+        with self.assertRaisesRegex(RuntimeError, "date-like stage"):
+            freeze_mod.freeze(self.a, self.out / "compact-clock-stage.json", "FREEZE-20260827T104212Z", head, {})
 
     def test_manifest_contains_no_wall_clock_or_absolute_candidate_path(self) -> None:
-        output, _, _ = self._freeze(self.a, "privacy.json", metadata={"baseline": "abc"})
+        stable = {"baseline_git_commit": "0" * 40}
+        output, _, _ = self._freeze(self.a, "privacy.json", metadata=stable)
         payload = output.read_text(encoding="utf-8")
         record = json.loads(payload)
         self.assertEqual(record["candidate_git_commit"], self._head(self.a))
-        self.assertEqual(record["metadata"], {"baseline": "abc"})
+        self.assertEqual(record["metadata"], stable)
         self.assertNotIn("generated_at", payload)
         self.assertNotIn(str(self.a), payload)
         self.assertNotIn(self.a.as_posix(), payload)
+
+    def test_windows_output_alias_spellings_fail_closed(self) -> None:
+        if os.name != "nt":
+            self.skipTest("Windows path-alias test")
+        bad_names = ["alias.json.", "alias.json ", "alias.json:stream", "CON.json"]
+        for name in bad_names:
+            with self.subTest(name=name):
+                with self.assertRaisesRegex(RuntimeError, "Windows|reserved"):
+                    freeze_mod.freeze(self.a, self.out / name, STAGE, self._head(self.a), {})
 
     def test_output_lock_rejects_concurrent_writer_and_is_not_removed(self) -> None:
         output = self.out / "locked.json"
@@ -255,6 +290,47 @@ class DeterministicFreezeTests(unittest.TestCase):
             self.skipTest("junction creation unavailable: " + result.stderr.strip())
         with self.assertRaisesRegex(RuntimeError, "link/reparse point"):
             freeze_mod.freeze(self.a, junction / "freeze.json", STAGE, self._head(self.a), {})
+
+    def test_git_replacement_refs_cannot_substitute_candidate_objects(self) -> None:
+        original = self._head(self.a)
+        before, digest_before, _ = self._freeze(self.a, "replace-before.json")
+        (self.a / "src" / "alpha.txt").write_text("replacement\n", encoding="utf-8", newline="\n")
+        replacement = self._commit(self.a, "fixture: replacement commit")
+        git(self.a, "reset", "--hard", original)
+        git(self.a, "replace", original, replacement)
+        self.assertEqual(self._head(self.a), original)
+        self.assertEqual(freeze_mod.git_text(self.a, "status", "--porcelain=v1"), "")
+        after, digest_after, _ = self._freeze(self.a, "replace-after.json", candidate_id=original)
+        self.assertEqual(before.read_bytes(), after.read_bytes())
+        self.assertEqual(digest_before, digest_after)
+
+    def test_mode_only_commit_changes_candidate_and_freeze_hashes(self) -> None:
+        before_path, _, _ = self._freeze(self.a, "mode-before.json")
+        before = json.loads(before_path.read_text(encoding="utf-8"))
+        git(self.a, "update-index", "--chmod=+x", "src/alpha.txt")
+        git(self.a, "commit", "-m", "fixture: executable bit")
+        git(self.a, "reset", "--hard", "HEAD")
+        after_path, _, _ = self._freeze(self.a, "mode-after.json")
+        after = json.loads(after_path.read_text(encoding="utf-8"))
+        self.assertEqual(before["legacy_candidate_tree_sha256"], after["legacy_candidate_tree_sha256"])
+        self.assertNotEqual(before["candidate_tree_sha256"], after["candidate_tree_sha256"])
+        self.assertNotEqual(before["freeze_surface_sha256"], after["freeze_surface_sha256"])
+
+    def test_overlapping_manifest_sidecar_namespaces_share_a_lock(self) -> None:
+        output = self.out / "namespace.json"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        other_target = Path(str(output) + ".sha256")
+        other_sidecar = Path(str(other_target) + ".sha256")
+        other_locks = freeze_mod.acquire_output_locks(other_target, other_sidecar)
+        try:
+            shared_lock = Path(str(other_target) + ".lock")
+            self.assertTrue(shared_lock.exists())
+            with self.assertRaisesRegex(RuntimeError, "namespace is locked"):
+                freeze_mod.freeze(self.a, output, STAGE, self._head(self.a), {})
+            self.assertTrue(shared_lock.exists())
+            self.assertFalse(Path(str(output) + ".lock").exists())
+        finally:
+            freeze_mod.release_output_locks(other_locks)
 
     def test_candidate_root_must_be_git_worktree_root(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "Git worktree root"):

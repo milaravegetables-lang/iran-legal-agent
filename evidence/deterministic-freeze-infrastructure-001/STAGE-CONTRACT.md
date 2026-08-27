@@ -1,15 +1,16 @@
 # Stage Contract — IRAN-LEGAL-DETERMINISTIC-FREEZE-INFRASTRUCTURE-001
 
-- Attempt: Original
+- Attempt: Corrective Successor 1
 - Mode: Apply
 - Repository: `milaravegetables-lang/iran-legal-agent`
-- Worktree: `C:\Users\milad\Desktop\q\iran-legal-freeze-infra-001`
-- Branch: `stage/deterministic-freeze-infrastructure-001`
-- Exact baseline: `a650f21b5c2b3efcf633147db6afa726c5074073` (`origin/main`)
+- Worktree: `C:\Users\milad\Desktop\q\iran-legal-freeze-infra-cs1`
+- Branch: `stage/deterministic-freeze-infrastructure-001-cs1`
+- Accepted repo baseline: `a650f21b5c2b3efcf633147db6afa726c5074073` (`origin/main`)
+- Original failed candidate / CS1 parent: `39875b3dcb43d101b3210722692abfb88e6bcdfe`
 - Owner authority: explicit continuation/completion authority in current conversation
 
 ## One highest-priority blocker
-Frozen-candidate evidence is not generically byte-reproducible: existing stage-local manifests may exclude themselves from governed hashes while embedding wall-clock `generated_at`, allowing a clean rerun to alter frozen evidence without changing the declared candidate tree.
+Original final review found four material closure defects: Git replacement refs could substitute objects, manifest/sidecar lock namespaces could overlap unsafely, executable-mode-only commits were absent from candidate identity, and free-form metadata could carry wall-clock text.
 
 ## Objective / invariant
 Provide a repository-level deterministic freeze primitive that writes evidence strictly outside the candidate root and produces identical bytes for identical candidate bytes and explicit metadata, regardless of wall-clock time or absolute worktree path. Canonical candidate bytes are the immutable Git blob bytes of the exact 40-hex candidate commit; checkout line-ending/materialization differences are not candidate identity.

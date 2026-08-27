@@ -27,7 +27,7 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def git_bytes(root: Path, *args: str, input_bytes: bytes | None = None) -> bytes:
-    result = subprocess.run(["git", "-C", str(root), *args], input=input_bytes, capture_output=True)
+    result = subprocess.run(["git", "--no-replace-objects", "-C", str(root), *args], input=input_bytes, capture_output=True)
     if result.returncode != 0:
         message = result.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(f"git command failed: {message or args}")
@@ -87,7 +87,27 @@ def _assert_no_reparse_ancestors(path: Path) -> None:
         current = current.parent
 
 
+WINDOWS_RESERVED_BASENAMES = frozenset({"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))})
+
+
+def _validate_output_spelling(path: Path) -> None:
+    if os.name != "nt":
+        return
+    raw = str(path)
+    if raw.startswith(("\\\\?\\", "\\\\.\\")):
+        raise RuntimeError("Windows device-path output spelling rejected")
+    for part in path.parts:
+        if part == path.anchor or part in {"\\", "/"}:
+            continue
+        if not part or part.endswith((".", " ")) or ":" in part:
+            raise RuntimeError("non-canonical Windows output path spelling rejected")
+        base = part.split(".", 1)[0].casefold()
+        if base in WINDOWS_RESERVED_BASENAMES:
+            raise RuntimeError("reserved Windows output path spelling rejected")
+
+
 def validate_output_path(candidate_root: Path, output: Path) -> Path:
+    _validate_output_spelling(output)
     lexical = output.resolve(strict=False)
     if _is_relative_to(lexical, candidate_root):
         raise RuntimeError("freeze output must remain outside candidate root")
@@ -129,49 +149,67 @@ def governed_entries(candidate_root: Path, commit_sha: str) -> list[dict[str, An
             raise RuntimeError(f"portable path collision rejected: {path_text}")
         canonical_paths.add(canonical)
         blob = git_bytes(root, "cat-file", "blob", object_id.decode("ascii"))
-        entries.append({"path": path_text, "bytes": len(blob), "sha256": sha256_bytes(blob)})
+        entries.append({"path": path_text, "mode": mode.decode("ascii"), "bytes": len(blob), "sha256": sha256_bytes(blob)})
     return sorted(entries, key=lambda row: row["path"])
 
 
+def _framed_hash(entries: list[dict[str, Any]], *, include_mode: bool) -> str:
+    digest = hashlib.sha256()
+    for row in entries:
+        fields = [row["path"].encode("utf-8")]
+        if include_mode:
+            fields.append(row["mode"].encode("ascii"))
+        fields.append(bytes.fromhex(row["sha256"]))
+        for field in fields:
+            digest.update(len(field).to_bytes(8, "big"))
+            digest.update(field)
+    return digest.hexdigest()
+
+
 def tree_hash(entries: list[dict[str, Any]]) -> str:
+    return _framed_hash(entries, include_mode=True)
+
+
+def legacy_tree_hash(entries: list[dict[str, Any]]) -> str:
     lines = [f"{row['path']}:{row['sha256']}" for row in entries]
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
-VOLATILE_METADATA_KEYS = frozenset({"generated_at", "created_at", "updated_at", "timestamp", "wall_clock", "candidate_root", "candidate_path", "worktree", "absolute_path"})
+STABLE_METADATA_SCHEMA = {
+    "baseline_git_commit": re.compile(r"^[0-9a-f]{40}$"),
+    "parent_git_commit": re.compile(r"^[0-9a-f]{40}$"),
+    "source_git_commit": re.compile(r"^[0-9a-f]{40}$"),
+    "source_sha256": re.compile(r"^[0-9a-f]{64}$"),
+    "policy_sha256": re.compile(r"^[0-9a-f]{64}$"),
+    "schema_sha256": re.compile(r"^[0-9a-f]{64}$"),
+    "contract_sha256": re.compile(r"^[0-9a-f]{64}$"),
+}
 
 
 def validate_metadata(value: Any, candidate_root: Path, key: str = "metadata") -> None:
-    if isinstance(value, dict):
-        for child_key, child_value in value.items():
-            if not isinstance(child_key, str) or not child_key.strip():
-                raise RuntimeError("metadata keys must be non-empty strings")
-            normalized = str(child_key).strip().lower().replace("-", "_")
-            token = re.sub(r"[^a-z0-9]", "", normalized)
-            if normalized in VOLATILE_METADATA_KEYS or token in VOLATILE_METADATA_TOKENS:
-                raise RuntimeError(f"volatile/path metadata key rejected: {child_key}")
-            validate_metadata(child_value, candidate_root, str(child_key))
-        return
-    if isinstance(value, list):
-        for item in value:
-            validate_metadata(item, candidate_root, key)
-        return
-    if isinstance(value, str):
-        stripped = value.strip()
-        if str(candidate_root) in value or candidate_root.as_posix() in value or Path(value).is_absolute():
-            raise RuntimeError(f"absolute candidate/path metadata rejected at {key}")
-        if ISO_DATETIME_RE.fullmatch(stripped):
-            raise RuntimeError(f"wall-clock metadata value rejected at {key}")
-    elif isinstance(value, float) and not math.isfinite(value):
-        raise RuntimeError(f"non-finite metadata rejected at {key}")
-    elif value is not None and not isinstance(value, (bool, int, float)):
-        raise RuntimeError(f"non-JSON metadata rejected at {key}")
+    if not isinstance(value, dict):
+        raise RuntimeError("metadata must be an object of stable cryptographic identifiers")
+    for child_key, child_value in value.items():
+        if not isinstance(child_key, str) or not child_key.strip():
+            raise RuntimeError("metadata keys must be non-empty strings")
+        if not isinstance(child_value, str):
+            raise RuntimeError(f"metadata value must be a stable cryptographic string: {child_key}")
+        pattern = STABLE_METADATA_SCHEMA.get(child_key)
+        if pattern is None:
+            raise RuntimeError(f"unsupported metadata key: {child_key}")
+        if not pattern.fullmatch(child_value):
+            raise RuntimeError(f"invalid stable metadata value for {child_key}")
 
 
 def validate_identifier(label: str, value: str) -> None:
     if not value or value != value.strip() or "/" in value or "\\" in value or Path(value).is_absolute():
         raise RuntimeError(f"invalid {label}")
-    if ISO_DATETIME_RE.fullmatch(value):
+    if label == "stage":
+        if not re.fullmatch(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*", value):
+            raise RuntimeError("invalid stage")
+        if any(re.fullmatch(r"(?:19|20)\d{2}", token) for token in value.split("-")) or re.search(r"\d{4,}", value):
+            raise RuntimeError("date-like stage rejected")
+    elif ISO_DATETIME_RE.fullmatch(value):
         raise RuntimeError(f"volatile {label} rejected")
 
 
@@ -192,6 +230,7 @@ def canonical_record(candidate_root: Path, stage: str, candidate_id: str, metada
         "candidate_id": candidate_id,
         "candidate_git_commit": candidate_id,
         "candidate_tree_sha256": tree_hash(legacy_entries),
+        "legacy_candidate_tree_sha256": legacy_tree_hash(legacy_entries),
         "governed_file_count": len(legacy_entries),
         "freeze_surface_sha256": tree_hash(entries),
         "freeze_file_count": len(entries),
@@ -199,8 +238,10 @@ def canonical_record(candidate_root: Path, stage: str, candidate_id: str, metada
             "excluded_path_parts": sorted(EXCLUDED_PARTS),
             "excluded_suffixes": sorted(EXCLUDED_SUFFIXES),
             "self_excluded_names": sorted(LEGACY_SELF_EXCLUDED_NAMES),
-            "hash_algorithm": "sha256 over sorted <relative-posix-path>:<file-sha256> lines joined by newline",
-            "algorithm_compatibility": "path:file-sha256 line construction; bytes are canonical Git blobs",
+            "hash_algorithm": "sha256 over sorted entries using 8-byte big-endian length framing for UTF-8 relative path, ASCII Git mode, and raw 32-byte file SHA-256",
+            "legacy_hash_algorithm": "sha256 over sorted <relative-posix-path>:<file-sha256> lines joined by newline",
+            "algorithm_compatibility": "legacy_candidate_tree_sha256 preserves the accepted path:file-sha256 construction for comparison only; authoritative candidate_tree_sha256 uses injective length framing and binds Git mode",
+            "legacy_hash_role": "compatibility-only, non-authoritative identity evidence",
         },
         "freeze_counting_rule": {
             "excluded_path_parts": sorted(EXCLUDED_PARTS),
@@ -236,29 +277,37 @@ def atomic_write(path: Path, payload: bytes) -> None:
             temporary.unlink()
 
 
-def acquire_output_lock(target: Path) -> Path:
-    lock = target.with_name(target.name + ".lock")
-    _assert_no_reparse_ancestors(lock.parent)
+def acquire_output_locks(*targets: Path) -> list[Path]:
+    lock_paths = sorted({Path(str(target) + ".lock") for target in targets}, key=lambda path: str(path).casefold())
+    acquired: list[Path] = []
     try:
-        descriptor = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError as exc:
-        raise RuntimeError("freeze output is locked by another writer") from exc
-    os.close(descriptor)
-    return lock
+        for lock in lock_paths:
+            _assert_no_reparse_ancestors(lock.parent)
+            try:
+                descriptor = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError as exc:
+                raise RuntimeError("freeze output namespace is locked by another writer") from exc
+            os.close(descriptor)
+            acquired.append(lock)
+        return acquired
+    except Exception:
+        release_output_locks(acquired)
+        raise
 
 
-def release_output_lock(lock: Path) -> None:
-    try:
-        lock.unlink()
-    except FileNotFoundError:
-        pass
+def release_output_locks(locks: list[Path]) -> None:
+    for lock in reversed(locks):
+        try:
+            lock.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def freeze(candidate_root: Path, output: Path, stage: str, candidate_id: str, metadata: dict[str, Any]) -> tuple[str, int]:
     root = validate_candidate_root(candidate_root)
     target = validate_output_path(root, output)
-    sidecar = validate_output_path(root, Path(str(output) + ".sha256"))
-    lock = acquire_output_lock(target)
+    sidecar = validate_output_path(root, Path(str(target) + ".sha256"))
+    locks = acquire_output_locks(target, sidecar)
     try:
         if target.exists() or sidecar.exists():
             raise RuntimeError("freeze output pair already exists")
@@ -275,7 +324,7 @@ def freeze(candidate_root: Path, output: Path, stage: str, candidate_id: str, me
             raise
         return digest, record["governed_file_count"]
     finally:
-        release_output_lock(lock)
+        release_output_locks(locks)
 
 
 def main() -> int:
