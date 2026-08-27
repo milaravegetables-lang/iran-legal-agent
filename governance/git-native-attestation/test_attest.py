@@ -68,6 +68,31 @@ class GitNativeAttestationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "clean"):
             attest.build_attestation(self.a, self._head(self.a))
 
+    def test_assume_unchanged_cannot_hide_dirty_worktree(self) -> None:
+        git(self.a, "update-index", "--assume-unchanged", "alpha.txt")
+        (self.a / "alpha.txt").write_text("hidden-dirty\n", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "clean"):
+            attest.build_attestation(self.a, self._head(self.a))
+
+    def test_staged_index_change_fails_closed_even_if_worktree_matches_head(self) -> None:
+        oid = git(self.a, "hash-object", "-w", "--stdin", input_bytes=b"staged-only\n")
+        git(self.a, "update-index", "--cacheinfo", f"100644,{oid},alpha.txt")
+        with self.assertRaisesRegex(RuntimeError, "index must exactly match HEAD"):
+            attest.build_attestation(self.a, self._head(self.a))
+
+    def test_untracked_nonignored_file_fails_closed(self) -> None:
+        (self.a / "untracked.txt").write_text("untracked\n", encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "clean"):
+            attest.build_attestation(self.a, self._head(self.a))
+
+    def test_attestation_does_not_modify_git_index(self) -> None:
+        raw_index = Path(git(self.a, "rev-parse", "--git-path", "index"))
+        index = raw_index if raw_index.is_absolute() else self.a / raw_index
+        before = (index.read_bytes(), index.stat().st_mtime_ns)
+        attest.build_attestation(self.a, self._head(self.a))
+        after = (index.read_bytes(), index.stat().st_mtime_ns)
+        self.assertEqual(before, after)
+
     def test_candidate_head_mismatch_fails_closed(self) -> None:
         original = self._head(self.a)
         (self.a / "alpha.txt").write_text("second\n", encoding="utf-8", newline="\n")
@@ -101,7 +126,11 @@ class GitNativeAttestationTests(unittest.TestCase):
 
     def test_portable_nfkc_casefold_collision_rejected(self) -> None:
         oid = git(self.a, "hash-object", "-w", "--stdin", input_bytes=b"same\n")
-        tree = git(self.a, "mktree", input_bytes=(f"100644 blob {oid}\tA.txt\n100644 blob {oid}\ta.txt\n").encode())
+        tree = git(
+            self.a,
+            "mktree",
+            input_bytes=(f"100644 blob {oid}\tＡ.txt\n100644 blob {oid}\ta.txt\n").encode("utf-8"),
+        )
         with self.assertRaisesRegex(RuntimeError, "portable path collision"):
             attest.collect_entries(self.a, tree)
 
@@ -135,6 +164,7 @@ class GitNativeAttestationTests(unittest.TestCase):
         source = MODULE.read_text(encoding="utf-8")
         for token in ("write_text(", "write_bytes(", "mkdir(", "unlink(", "os.replace(", "open(\""):
             self.assertNotIn(token, source)
+        self.assertNotIn('"status"', source)
 
     def test_malformed_candidate_sha_rejected(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "40-hex"):

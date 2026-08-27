@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 import subprocess
 import unicodedata
 from pathlib import Path, PurePosixPath
@@ -45,13 +47,81 @@ def validate_root(root: Path) -> Path:
     return resolved
 
 
+def _decode_git_path(raw_path: bytes) -> str:
+    try:
+        path_text = raw_path.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise RuntimeError("non-UTF-8 Git path rejected") from exc
+    rel = PurePosixPath(path_text)
+    if rel.is_absolute() or ".." in rel.parts or "\\" in path_text:
+        raise RuntimeError("unsafe Git path rejected")
+    return path_text
+
+
+def _tree_signature(root: Path, candidate: str) -> dict[str, tuple[str, str]]:
+    raw = git_bytes(root, "ls-tree", "-r", "-z", "--full-tree", candidate)
+    signature: dict[str, tuple[str, str]] = {}
+    for item in raw.split(b"\0"):
+        if not item:
+            continue
+        meta, raw_path = item.split(b"\t", 1)
+        mode, obj_type, oid = meta.split(b" ", 2)
+        if obj_type != b"blob" or mode not in {b"100644", b"100755"}:
+            raise RuntimeError("non-regular Git entry rejected")
+        path_text = _decode_git_path(raw_path)
+        signature[path_text] = (mode.decode("ascii"), oid.decode("ascii"))
+    return signature
+
+
+def _index_signature(root: Path) -> dict[str, tuple[str, str]]:
+    raw = git_bytes(root, "ls-files", "--stage", "-z")
+    signature: dict[str, tuple[str, str]] = {}
+    for item in raw.split(b"\0"):
+        if not item:
+            continue
+        meta, raw_path = item.split(b"\t", 1)
+        mode, oid, stage = meta.split(b" ", 2)
+        if stage != b"0":
+            raise RuntimeError("candidate index contains unmerged entries")
+        path_text = _decode_git_path(raw_path)
+        if path_text in signature:
+            raise RuntimeError("candidate index contains duplicate entries")
+        signature[path_text] = (mode.decode("ascii"), oid.decode("ascii"))
+    return signature
+
+
+def _assert_physical_worktree_matches_head(root: Path, tree: dict[str, tuple[str, str]]) -> None:
+    for path_text, (mode, oid) in tree.items():
+        physical = root.joinpath(*PurePosixPath(path_text).parts)
+        if physical.is_symlink() or not physical.is_file():
+            raise RuntimeError("candidate worktree must be clean")
+        actual_oid = git_bytes(
+            root,
+            "hash-object",
+            f"--path={path_text}",
+            "--stdin",
+            input_bytes=physical.read_bytes(),
+        ).decode("ascii", errors="strict").strip()
+        if actual_oid != oid:
+            raise RuntimeError("candidate worktree must be clean")
+        if os.name != "nt":
+            expected_exec = mode == "100755"
+            actual_exec = bool(physical.stat().st_mode & stat.S_IXUSR)
+            if actual_exec != expected_exec:
+                raise RuntimeError("candidate worktree must be clean")
+
+
 def assert_exact_clean_candidate(root: Path, candidate: str) -> None:
     if not HEX40.fullmatch(candidate):
         raise RuntimeError("candidate must be lowercase 40-hex Git commit SHA")
     verified = git_text(root, "rev-parse", "--verify", f"{candidate}^{{commit}}")
     if verified != candidate or git_text(root, "rev-parse", "HEAD") != candidate:
         raise RuntimeError("candidate HEAD mismatch")
-    if git_bytes(root, "status", "--porcelain=v1", "--untracked-files=all"):
+    tree = _tree_signature(root, candidate)
+    if _index_signature(root) != tree:
+        raise RuntimeError("candidate index must exactly match HEAD")
+    _assert_physical_worktree_matches_head(root, tree)
+    if git_bytes(root, "ls-files", "--others", "--exclude-standard", "-z"):
         raise RuntimeError("candidate worktree must be clean")
 
 
@@ -71,13 +141,7 @@ def collect_entries(root: Path, candidate: str) -> list[dict[str, Any]]:
         mode, obj_type, oid = meta.split(b" ", 2)
         if obj_type != b"blob" or mode not in {b"100644", b"100755"}:
             raise RuntimeError("non-regular Git entry rejected")
-        try:
-            path_text = raw_path.decode("utf-8", errors="strict")
-        except UnicodeDecodeError as exc:
-            raise RuntimeError("non-UTF-8 Git path rejected") from exc
-        rel = PurePosixPath(path_text)
-        if rel.is_absolute() or ".." in rel.parts or "\\" in path_text:
-            raise RuntimeError("unsafe Git path rejected")
+        path_text = _decode_git_path(raw_path)
         key = unicodedata.normalize("NFKC", path_text).casefold()
         if key in portable:
             raise RuntimeError("portable path collision rejected")
