@@ -1,4 +1,4 @@
-import copy, importlib.util, json, pathlib, sys, unittest
+import copy, importlib.util, json, os, pathlib, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DIRECTOR_DIR = ROOT / "integration/chatgpt-director"
@@ -9,11 +9,18 @@ mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 import case_graph
 
 class DirectorTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.d = mod.CaseDirector(ROOT)
-        cls.case_text = "الف علیه ب بابت جعل و کلاهبرداری شکایت کرده و متهم نیز علیه شاکی بابت افترا و استفاده از سند خلاف واقع شکایت متقابل کرده است."
-        cls.plan = cls.d.case_review_plan(cls.case_text)
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self._old_cases_root = os.environ.get("IRAN_LEGAL_CASES_ROOT")
+        os.environ["IRAN_LEGAL_CASES_ROOT"] = str(pathlib.Path(self._tmp.name) / "cases")
+        self.d = mod.CaseDirector(ROOT)
+        self.case_text = "الف علیه ب بابت جعل و کلاهبرداری شکایت کرده و متهم نیز علیه شاکی بابت افترا و استفاده از سند خلاف واقع شکایت متقابل کرده است."
+        self.plan = self.d.case_review_plan(self.case_text)
+
+    def tearDown(self):
+        if self._old_cases_root is None: os.environ.pop("IRAN_LEGAL_CASES_ROOT", None)
+        else: os.environ["IRAN_LEGAL_CASES_ROOT"] = self._old_cases_root
+        self._tmp.cleanup()
 
     def _family_usage(self, packet):
         out = {}
@@ -60,8 +67,16 @@ class DirectorTests(unittest.TestCase):
         relationships = {"reciprocal_claim_assessment":"PRESENT","reason":"The case text expressly states a reciprocal complaint.","relationship_type":"SEPARATE_PROCEEDINGS","main_claim_ids":["CL-MAIN"],"reciprocal_claim_ids":["CL-REC"],"parallel_claim_ids":[]}
         cross = {dim:{"status":"ADDRESSED","analysis":"Interaction reviewed explicitly; no silent substitution."} for dim in case_graph.CROSS_DIMENSIONS}
         edges = [{"from_proceeding_id":"PR-MAIN","to_proceeding_id":"PR-REC","relation":"reciprocal/shared-facts","analysis":"Proceedings interact through parties, facts, evidence, burdens and sequencing."}]
-        analysis = {"case_text":case_text,"coverage_screen":cs,"workflow_screen":ws,"lens_results":lr,"source_usage":usage,"source_family_usage":self._family_usage(packet),"final_fields":final,"party_registry":parties,"proceeding_registry":proceedings,"claim_registry":claims,"defense_registry":defenses,"case_relationships":relationships,"cross_proceeding_matrix":cross,"proceeding_graph_edges":edges}
+        inv = plan["local_case_inventory"]
+        preflight = {"inventory_sha256":inv["inventory_sha256"],"archive_search_performed":True,"archive_search_queries":[],"relevant_case_ids":[],"archive_case_reads":{},"inbox_screen":{},"notes":"Hermetic synthetic test; archive and INBOX screened."}
+        analysis = {"case_text":case_text,"local_case_preflight":preflight,"coverage_screen":cs,"workflow_screen":ws,"lens_results":lr,"source_usage":usage,"source_family_usage":self._family_usage(packet),"final_fields":final,"party_registry":parties,"proceeding_registry":proceedings,"claim_registry":claims,"defense_registry":defenses,"case_relationships":relationships,"cross_proceeding_matrix":cross,"proceeding_graph_edges":edges}
         return plan, analysis
+
+    def _retrieve_for_plan(self, plan, case_text, row):
+        return self.d.archive_retrieve_snapshot_text({"case_text":case_text,"plan_hash":plan["plan_hash"],"snapshot_id":row["snapshot_id"]})
+
+    def _bound_assessments(self, ret, plan_hash, disposition, analysis_text):
+        return {u["assessment_key"]:{"plan_hash":plan_hash,"retrieval_id":ret["retrieval_id"],"unit_id":u["unit_id"],"unit_sha256":u["sha256"],"start":u["start"],"end":u["end"],"disposition":disposition,"analysis":analysis_text} for u in ret["review_units"]}
 
     def validate(self, analysis, plan=None):
         return self.d.analysis_validate(plan or self.plan, analysis)
@@ -90,6 +105,103 @@ class DirectorTests(unittest.TestCase):
         r=self.d.analysis_validate(plan,a); self.assertTrue(r["complete"],r["errors"])
     def test_complete_bilateral_analysis_passes(self):
         plan,a=self.complete_analysis(); r=self.d.analysis_validate(plan,a); self.assertTrue(r["complete"],r["errors"]); self.assertEqual(r["error_count"],0)
+
+
+    def test_local_inventory_is_plan_bound(self):
+        inv=self.plan["local_case_inventory"]; self.assertTrue(inv["inventory_sha256"]); self.assertEqual(inv["inbox_files"],[])
+
+    def test_missing_local_preflight_fails(self):
+        plan,a=self.complete_analysis(); a.pop("local_case_preflight"); r=self.d.analysis_validate(plan,a); self.assertIn("LOCAL_CASE_PREFLIGHT_MISSING",r["errors"])
+
+    def test_stale_plan_after_inbox_mutation_fails(self):
+        plan,a=self.complete_analysis(); inbox=self.d._archive().inbox_root; f=inbox/"new-evidence.txt"; f.write_text("new evidence",encoding="utf-8")
+        try:
+            r=self.d.analysis_validate(plan,a); self.assertIn("PLAN_HASH_MISMATCH",r["errors"]); self.assertIn("LOCAL_CASE_INVENTORY_HASH_MISMATCH",r["errors"])
+        finally: f.unlink(missing_ok=True)
+
+    def test_inbox_file_cannot_be_silently_omitted(self):
+        f=self.d._archive().inbox_root/"evidence.txt"; f.write_text("متن واقعی سند",encoding="utf-8")
+        plan,a=self.complete_analysis(); r=self.d.analysis_validate(plan,a)
+        self.assertIn("LOCAL_INBOX_FILE_UNSCREENED:evidence.txt",r["errors"])
+
+    def test_inbox_snapshot_bound_text_can_pass(self):
+        f=self.d._archive().inbox_root/"evidence.txt"; f.write_text("متن واقعی سند",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
+        assessments=self._bound_assessments(ret,plan["plan_hash"],"RELEVANT","This exact content-bound unit contains evidence text for the current synthetic matter.")
+        a["local_case_preflight"]["inbox_screen"]={"evidence.txt":{"disposition":"RELEVANT","reason":"Unit review found current-case evidence.","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret["retrieval_id"],"unit_assessments":assessments,"case_relation":"CURRENT_CASE"}}
+        r=self.d.analysis_validate(plan,a); self.assertTrue(r["complete"],r["errors"])
+
+    def test_inbox_unresolved_blocks_even_with_snapshot(self):
+        f=self.d._archive().inbox_root/"ambiguous.txt"; f.write_text("نام و پرونده نامعلوم",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
+        assessments=self._bound_assessments(ret,plan["plan_hash"],"UNRESOLVED","This exact content-bound unit lacks enough identifiers for safe case assignment.")
+        a["local_case_preflight"]["inbox_screen"]={"ambiguous.txt":{"disposition":"UNRESOLVED","reason":"Cannot safely assign to a case.","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret["retrieval_id"],"unit_assessments":assessments}}
+        r=self.d.analysis_validate(plan,a); self.assertIn("LOCAL_INBOX_UNRESOLVED:ambiguous.txt",r["errors"])
+
+
+    def test_underscore_prefixed_inbox_file_must_be_screened(self):
+        f=self.d._archive().inbox_root/"_evidence.txt"; f.write_text("hidden by name only",encoding="utf-8")
+        plan,a=self.complete_analysis(); r=self.d.analysis_validate(plan,a)
+        self.assertIn("LOCAL_INBOX_FILE_UNSCREENED:_evidence.txt",r["errors"])
+
+    def test_pdf_binary_snapshot_does_not_satisfy_complete_read(self):
+        f=self.d._archive().inbox_root/"evidence.pdf"; f.write_bytes(b"%PDF-1.4\n%%EOF\n")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]
+        a["local_case_preflight"]["inbox_screen"]={"evidence.pdf":{"disposition":"RELEVANT","reason":"Material PDF requires specialized audit.","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"case_relation":"CURRENT_CASE"}}
+        r=self.d.analysis_validate(plan,a)
+        self.assertTrue(any(x.startswith("LOCAL_INBOX_CONTENT_NOT_FULLY_READ:evidence.pdf:") for x in r["errors"]))
+
+    def test_live_receipt_api_is_absent(self):
+        self.assertFalse(hasattr(self.d,"archive_record_read_receipt")); self.assertFalse(hasattr(self.d,"archive_observe_file"))
+
+
+    def test_text_snapshot_requires_recorded_retrieval(self):
+        f=self.d._archive().inbox_root/"need-retrieval.txt"; f.write_text("evidence",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]
+        a["local_case_preflight"]["inbox_screen"]={"need-retrieval.txt":{"disposition":"RELEVANT","reason":"claimed","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"case_relation":"CURRENT_CASE"}}
+        self.assertIn("LOCAL_INBOX_TEXT_RETRIEVAL_MISSING:need-retrieval.txt",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_text_snapshot_requires_every_review_unit(self):
+        f=self.d._archive().inbox_root/"multi.txt"; f.write_text("A"*1200,encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
+        all_assessments=self._bound_assessments(ret,plan["plan_hash"],"RELEVANT","Reviewed exact unit."); first=ret["review_units"][0]["assessment_key"]
+        a["local_case_preflight"]["inbox_screen"]={"multi.txt":{"disposition":"RELEVANT","reason":"partial","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret["retrieval_id"],"unit_assessments":{first:all_assessments[first]},"case_relation":"CURRENT_CASE"}}
+        self.assertTrue(any(x.startswith("LOCAL_INBOX_UNIT_UNREVIEWED:multi.txt:") for x in self.d.analysis_validate(plan,a)["errors"]))
+
+    def test_file_disposition_must_match_unit_results(self):
+        f=self.d._archive().inbox_root/"notrel.txt"; f.write_text("unrelated",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
+        assessments=self._bound_assessments(ret,plan["plan_hash"],"NOT_RELEVANT","This exact content-bound unit contains no case-specific material.")
+        a["local_case_preflight"]["inbox_screen"]={"notrel.txt":{"disposition":"RELEVANT","reason":"contradictory overall claim","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret["retrieval_id"],"unit_assessments":assessments,"case_relation":"CURRENT_CASE"}}
+        self.assertIn("LOCAL_INBOX_DISPOSITION_UNIT_MISMATCH:notrel.txt:NOT_RELEVANT",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_assessments_from_another_retrieval_cannot_be_replayed(self):
+        f=self.d._archive().inbox_root/"replay.txt"; f.write_text("same single unit",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]
+        ret1=self._retrieve_for_plan(plan,a["case_text"],row); ret2=self._retrieve_for_plan(plan,a["case_text"],row)
+        old=self._bound_assessments(ret1,plan["plan_hash"],"RELEVANT","Reviewed old retrieval unit.")
+        a["local_case_preflight"]["inbox_screen"]={"replay.txt":{"disposition":"RELEVANT","reason":"attempted replay","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret2["retrieval_id"],"unit_assessments":old,"case_relation":"CURRENT_CASE"}}
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertTrue(any(x.startswith("LOCAL_INBOX_UNIT_UNREVIEWED:replay.txt:") for x in errors)); self.assertTrue(any(x.startswith("LOCAL_INBOX_UNIT_UNKNOWN:replay.txt:") for x in errors))
+
+    def test_unit_binding_echo_cannot_be_forged(self):
+        f=self.d._archive().inbox_root/"forge.txt"; f.write_text("evidence",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row); assessments=self._bound_assessments(ret,plan["plan_hash"],"RELEVANT","Reviewed exact unit.")
+        key=next(iter(assessments)); assessments[key]["unit_sha256"]="0"*64
+        a["local_case_preflight"]["inbox_screen"]={"forge.txt":{"disposition":"RELEVANT","reason":"forged echo","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret["retrieval_id"],"unit_assessments":assessments,"case_relation":"CURRENT_CASE"}}
+        self.assertIn(f"LOCAL_INBOX_UNIT_BINDING_MISMATCH:forge.txt:{key}",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_retrieval_from_different_plan_is_rejected(self):
+        f=self.d._archive().inbox_root/"plan.txt"; f.write_text("evidence",encoding="utf-8")
+        plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
+        vr=self.d._archive().verify_text_retrieval(ret["retrieval_id"],"0"*64); self.assertEqual(vr["error"],"TEXT_RETRIEVAL_PLAN_HASH_MISMATCH")
+    def test_archive_case_is_bound_to_exact_case_hashes(self):
+        made=self.d._archive().create("پرونده تست",aliases=["تست"],parties=[],summary="synthetic")
+        plan,a=self.complete_analysis(); rec=plan["local_case_inventory"]["case_archives"][0]
+        a["local_case_preflight"].update({"archive_search_queries":["پرونده تست"],"relevant_case_ids":[made["case_id"]],"archive_case_reads":{made["case_id"]:{"case_json_sha256":rec["case_json"]["sha256"],"case_md_sha256":rec["case_md"]["sha256"]}}})
+        self.assertTrue(self.d.analysis_validate(plan,a)["complete"])
+        self.d._archive().append(made["case_id"],"note",{"text":"mutation after plan"})
+        r=self.d.analysis_validate(plan,a); self.assertIn("PLAN_HASH_MISMATCH",r["errors"]); self.assertIn(f"LOCAL_ARCHIVE_CASE_HASH_MISMATCH:{made['case_id']}",r["errors"])
 
     def test_previous_reciprocal_bypass_now_fails(self):
         plan,a=self.complete_analysis(); del a["claim_registry"]["CL-REC"]; a["proceeding_registry"]["PR-REC"]["claim_ids"]=[]; a["case_relationships"]["reciprocal_claim_ids"]=[]; r=self.d.analysis_validate(plan,a); self.assertFalse(r["complete"]); self.assertIn("RECIPROCAL_CLAIM_MISSING",r["errors"])
