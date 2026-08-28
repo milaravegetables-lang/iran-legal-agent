@@ -1,17 +1,22 @@
 {
-  "map_version": "1.0.0",
-  "stage": "IRAN-LEGAL-CURSOR-NATIVE-001",
+  "map_version": "1.1.0",
+  "stage": "IRAN-LEGAL-WORKFLOW-REGISTRY-BINDING-001",
   "runtime_version": "2.0.0-rc2",
-  "expected_count": 48,
-  "evidenced_count": {
-    "defined": 1,
-    "partial": 2,
-    "referenced_only": 2,
-    "total_entries": 5
+  "single_source_of_truth": true,
+  "registry_parity": true,
+  "parity_definition": "Workspace workflow identity is bound to the canonical protected registry by exact path, SHA-256, schema version and count; this file does not duplicate routing authority.",
+  "canonical_registry": {
+    "authority": "PROTECTED_LEGAL_CORE",
+    "path": "stages/iran-legal-gate0-position-recomposition-candidate/runtime/vendor/legal-core/v2.0.0-rc2/iran-legal-system-director/manifests/workflow-registry.json",
+    "sha256": "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b",
+    "schema_version": "2.0.0-rc2",
+    "workflow_count": 48,
+    "routing_authority": true
   },
-  "registry_parity": false,
-  "missing_coverage_note": "Legacy architecture references a 48-record workflow registry and 14 RC2 operational workflows. Surviving rc2 Project Sources contain one fully defined WORKFLOW-ID, two partial operational route references without IDs, and two registry-level references without enumerated records. Do not invent missing workflow IDs.",
-  "workflows": [
+  "workspace_only_behavior": "FAIL_CLOSED_IF_CANONICAL_REGISTRY_UNAVAILABLE_OR_MISMATCHED",
+  "routing_rule": "Route only from the canonical protected 48-workflow registry. Never reconstruct, synthesize, or fan out workflow IDs from legacy evidence records.",
+  "legacy_evidence_count": 5,
+  "legacy_evidence": [
     {
       "workflow_id": "WF-POLICE-STATEMENT-FIRST-CONTACT-001",
       "status": "DEFINED",
@@ -29,7 +34,9 @@
       "output_gate_behavior": "Urgent safe action first; truthful chronology only; no deception coaching; Human/Live Pending until direct evidence; regression family REG-POL-001 through REG-POL-020",
       "also_referenced_in": [
         "iran-legal-project-instructions-v2.0.0-rc2.md (execution step 3 and safety boundaries)"
-      ]
+      ],
+      "routing_authority": false,
+      "provenance_only": true
     },
     {
       "workflow_id": "EVIDENCE:REGISTERED-OBJECTION-WORKFLOWS",
@@ -44,7 +51,9 @@
         "Prerequisites, deadline, calculation/rate source"
       ],
       "output_gate_behavior": "Stale tariff or missing service evidence → Pending; protective Human review when triggered; no definitive current rate/deadline without verified source",
-      "missing_evidence": "No enumerated WORKFLOW-ID list; 'registered objection workflows' referenced without registry file"
+      "missing_evidence": "No enumerated WORKFLOW-ID list; 'registered objection workflows' referenced without registry file",
+      "routing_authority": false,
+      "provenance_only": true
     },
     {
       "workflow_id": "EVIDENCE:OFFICE-OPERATIONAL-COMPLETION-CONTRACTS",
@@ -57,7 +66,9 @@
         "Dedicated operational completion contract inputs per document type (not enumerated in surviving sources)"
       ],
       "output_gate_behavior": "Apply completion contract; never coach testimony; never label memorandum final without current authority and authorized Human review",
-      "missing_evidence": "14 RC2 operational workflows referenced in Instructions/Router but individual WORKFLOW-IDs and completion contracts not listed in surviving sources"
+      "missing_evidence": "14 RC2 operational workflows referenced in Instructions/Router but individual WORKFLOW-IDs and completion contracts not listed in surviving sources",
+      "routing_authority": false,
+      "provenance_only": true
     },
     {
       "workflow_id": "EVIDENCE:48-RECORD-WORKFLOW-REGISTRY",
@@ -72,7 +83,9 @@
         "Required gate/edge sets"
       ],
       "output_gate_behavior": "Route only to 48-record registry; no ad-hoc workflow or silent fan-out; bounded budgets",
-      "missing_evidence": "iran-legal-task-workflow-registry.json and enumerated 48 WORKFLOW-IDs not present in workspace"
+      "missing_evidence": "iran-legal-task-workflow-registry.json and enumerated 48 WORKFLOW-IDs not present in workspace",
+      "routing_authority": false,
+      "provenance_only": true
     },
     {
       "workflow_id": "EVIDENCE:RC2-OPERATIONAL-WORKFLOWS-14",
@@ -85,9 +98,12 @@
         "Distinct inputs, risks, and completion contracts per operational workflow (not enumerated)"
       ],
       "output_gate_behavior": "Use only when triggered; independent completion contract per workflow",
-      "missing_evidence": "14 RC2 operational workflows referenced by count only; no WORKFLOW-IDs or definitions in surviving sources"
+      "missing_evidence": "14 RC2 operational workflows referenced by count only; no WORKFLOW-IDs or definitions in surviving sources",
+      "routing_authority": false,
+      "provenance_only": true
     }
   ],
+  "legacy_evidence_note": "Preserved only as historical/source provenance. These records are not an alternate registry and have routing_authority=false.",
   "non_workflow_references": {
     "note": "REG-ILS-* and REG-POL-* identifiers in sources are regression/incident IDs, not workflow registry entries.",
     "domain_operational_sections": "Sources 06-17 contain 'سیستم عملیاتی' analytical playbooks with scenario regressions; they do not declare WORKFLOW-IDs."
