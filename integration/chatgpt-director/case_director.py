@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, sys
 from pathlib import Path
+from case_graph import graph_contract, reciprocal_signal, required_source_families, validate_case_graph, validate_source_family_usage
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -37,8 +38,10 @@ class CaseDirector:
         self.sources_root = self.root / "workspace/project-sources"
         self.coverage_path = self.manifests / "coverage-registry.json"
         self.workflow_path = self.manifests / "workflow-registry.json"
+        self.source_family_path = Path(__file__).with_name("source-family-overlay.json")
         self.coverage = json.loads(self.coverage_path.read_text(encoding="utf-8"))["coverageRecords"]
         self.workflows = json.loads(self.workflow_path.read_text(encoding="utf-8"))["workflows"]
+        self.source_family_overlay = json.loads(self.source_family_path.read_text(encoding="utf-8"))
         if len(self.coverage) != 80 or len(self.workflows) != 48:
             raise DirectorError(f"REGISTRY_IDENTITY_MISMATCH coverage={len(self.coverage)} workflows={len(self.workflows)}")
         self.coverage_by_id = {x["COVERAGE-ID"]: x for x in self.coverage}
@@ -49,6 +52,8 @@ class CaseDirector:
             "coverage_count": len(self.coverage), "workflow_count": len(self.workflows),
             "coverage_sha256": _sha_bytes(self.coverage_path.read_bytes()),
             "workflow_sha256": _sha_bytes(self.workflow_path.read_bytes()),
+            "source_family_count": len(self.source_family_overlay.get("source_families", [])),
+            "source_family_sha256": _sha_bytes(self.source_family_path.read_bytes()),
         }
 
     def case_review_plan(self, case_text: str):
@@ -71,11 +76,16 @@ class CaseDirector:
             "universal_lenses": [{"lens_id": i, "name": n, "required": True} for i,n in UNIVERSAL_LENSES],
             "coverage_catalog": coverage_catalog, "workflow_catalog": workflow_catalog,
             "coverage_matrix_fields": MATRIX_FIELDS,
-            "required_final_fields": ["facts_vs_allegations", "strongest_position", "strongest_counterposition", "burden_and_evidence", "procedure_and_jurisdiction", "remedies_and_enforcement", "currentness", "source_gaps", "single_blocker", "next_safe_step"],
+            "reciprocal_signal": reciprocal_signal(case_text),
+            "case_graph_contract": graph_contract(),
+            "source_family_catalog": self.source_family_overlay.get("source_families", []),
+            "required_final_fields": ["facts_vs_allegations", "strongest_position", "strongest_counterposition", "burden_and_evidence", "procedure_and_jurisdiction", "remedies_and_enforcement", "currentness", "source_gaps", "single_blocker", "next_safe_step", "main_claim_summary", "reciprocal_claim_summary", "defense_to_main", "defense_to_reciprocal", "cross_proceeding_risks", "claim_proceeding_map", "source_family_status"],
             "execution_protocol": [
                 "Screen all 80 coverage records; none may be omitted.",
                 "For each APPLICABLE or UNCERTAIN coverage record complete all 10 matrix fields.",
                 "Screen all 48 workflows; none may be omitted.",
+                "Build party, proceeding, claim and defense registries. A reciprocal complaint/claim is a separate claim direction, not a generic counter-position.",
+                "When reciprocal status is PRESENT, include MAIN and RECIPROCAL claims, role reversal, defenses to each, and all cross-proceeding interaction dimensions.",
                 "Call source_packet for every APPLICABLE/UNCERTAIN coverage and workflow selection, then read every returned existing source file before substantive conclusions.",
                 "Address all 40 universal lenses; use NOT_APPLICABLE/PENDING explicitly instead of silence.",
                 "Submit the structured analysis to analysis_validate. Do not present a final case conclusion unless complete=true.",
@@ -112,7 +122,8 @@ class CaseDirector:
         for r in refs:
             if r not in unique: unique.append(r)
         files = [self._resolve_source(r) for r in unique]
-        return {"coverage_ids": coverage_ids, "workflow_ids": workflow_ids, "source_files": files, "coverage_gaps": gaps, "workflow_requirements": wf_classes, "all_sources_exist": all(x["exists"] for x in files)}
+        families = required_source_families(self.source_family_overlay, coverage_ids)
+        return {"coverage_ids": coverage_ids, "workflow_ids": workflow_ids, "source_files": files, "coverage_gaps": gaps, "workflow_requirements": wf_classes, "source_family_requirements": families, "all_sources_exist": all(x["exists"] for x in files)}
 
     def analysis_validate(self, plan, analysis):
         expected = self.case_review_plan(analysis.get("case_text", ""))
@@ -146,12 +157,14 @@ class CaseDirector:
         final = analysis.get("final_fields", {})
         for field in expected["required_final_fields"]:
             if not _nonempty(final.get(field)): errors.append(f"FINAL_FIELD_MISSING:{field}")
+        errors.extend(validate_case_graph(analysis, expected["reciprocal_signal"]))
         applicable = [cid for cid,v in cs.items() if isinstance(v,dict) and v.get("disposition") in {"APPLICABLE","UNCERTAIN"}]
         selected_wf = [wid for wid,v in ws.items() if isinstance(v,dict) and v.get("disposition") in {"APPLICABLE", "UNCERTAIN"}]
         if not applicable: errors.append("NO_APPLICABLE_OR_UNCERTAIN_COVERAGE")
         if not selected_wf: errors.append("NO_APPLICABLE_OR_UNCERTAIN_WORKFLOW")
         packet = self.source_packet([x for x in applicable if x in self.coverage_by_id], [x for x in selected_wf if x in self.workflow_by_id])
         usage = analysis.get("source_usage", {})
+        errors.extend(validate_source_family_usage(packet.get("source_family_requirements", []), analysis.get("source_family_usage")))
         for f in packet["source_files"]:
             if f["exists"]:
                 u = usage.get(f["reference"])
