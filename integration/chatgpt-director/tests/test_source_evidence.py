@@ -119,8 +119,8 @@ class SourceEvidenceTests(unittest.TestCase):
 
     def test_traversal_cannot_escape_legal_core(self):
         outside = pathlib.Path(self.tmp.name) / "outside.txt"
-        outside.write_text("secret", encoding="utf-8")
-        with self.assertRaisesRegex(SourceEvidenceError, "UNRESOLVED_OR_UNAUTHORIZED"):
+        outside.write_text("outside-data", encoding="utf-8")
+        with self.assertRaisesRegex(SourceEvidenceError, "SOURCE_REFERENCE_CANONICAL_REQUIRED"):
             self.s.snapshot("references/../../outside.txt")
 
     def test_invalid_utf8_is_not_claimed_text_complete(self):
@@ -183,3 +183,57 @@ class SourceEvidenceEdgeTests(unittest.TestCase):
         self.assertEqual(found["occurrence_count"], 2)
         self.assertTrue(found["ambiguous"])
         self.assertEqual([x["byte_start"] for x in found["spans"]], [0, 1])
+
+
+class SourceEvidenceCanonicalReferenceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = pathlib.Path(self.tmp.name)
+        self.sources = base / "sources"
+        self.core = base / "core"
+        self.sources.mkdir()
+        (self.core / "references").mkdir(parents=True)
+        (self.sources / "Real.md").write_text("project", encoding="utf-8")
+        (self.core / "references" / "Law.md").write_text("legal-core", encoding="utf-8")
+        self.s = SourceEvidence(self.sources, self.core)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def assertCanonicalRejected(self, reference):
+        with self.assertRaisesRegex(SourceEvidenceError, "SOURCE_REFERENCE_CANONICAL_REQUIRED"):
+            self.s.snapshot(reference)
+
+    def test_project_path_alias_is_rejected(self):
+        self.assertCanonicalRejected("fake/Real.md")
+        self.assertCanonicalRejected("./Real.md")
+
+    def test_project_backslash_alias_is_rejected(self):
+        self.assertCanonicalRejected(r"fake\Real.md")
+
+    def test_project_case_alias_is_not_accepted_on_windows(self):
+        with self.assertRaisesRegex(SourceEvidenceError, "UNRESOLVED_OR_UNAUTHORIZED"):
+            self.s.snapshot("real.md")
+
+    def test_project_canonical_basename_passes(self):
+        snap = self.s.snapshot("Real.md")
+        self.assertEqual(snap["reference"], "Real.md")
+        self.assertEqual(snap["source_class"], "PROJECT_SOURCE")
+
+    def test_legal_core_exact_reference_passes(self):
+        snap = self.s.snapshot("references/Law.md")
+        self.assertEqual(snap["reference"], "references/Law.md")
+        self.assertEqual(snap["source_class"], "LEGAL_CORE_REFERENCE")
+
+    def test_legal_core_normalized_aliases_are_rejected(self):
+        self.assertCanonicalRejected("references//Law.md")
+        self.assertCanonicalRejected("references/./Law.md")
+        self.assertCanonicalRejected(r"references\Law.md")
+
+    def test_legal_core_traversal_is_rejected(self):
+        self.assertCanonicalRejected("references/../Law.md")
+        self.assertCanonicalRejected("references/../../outside.md")
+
+    def test_legal_core_case_alias_is_not_accepted_on_windows(self):
+        with self.assertRaisesRegex(SourceEvidenceError, "UNRESOLVED_OR_UNAUTHORIZED"):
+            self.s.snapshot("references/law.md")

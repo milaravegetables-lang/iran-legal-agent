@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 
@@ -38,41 +38,57 @@ class SourceEvidence:
         self.project_sources_root = project_sources_root.resolve()
         self.legal_core_root = legal_core_root.resolve()
 
+    def _exact_join(self, root: Path, parts: tuple[str, ...]):
+        current = root
+        for part in parts:
+            if not current.is_dir():
+                return None
+            match = next((entry for entry in current.iterdir() if entry.name == part), None)
+            if match is None:
+                return None
+            current = match
+        return current
+
     def resolve(self, reference: str) -> dict[str, Any]:
         if not isinstance(reference, str) or not reference.strip():
             raise SourceEvidenceError("SOURCE_REFERENCE_REQUIRED")
         reference = reference.strip()
-        candidates: list[tuple[Path, str]] = []
+        if "\\" in reference:
+            raise SourceEvidenceError("SOURCE_REFERENCE_CANONICAL_REQUIRED")
         if reference.startswith("references/"):
-            candidates.append(
-                (self.legal_core_root / reference, "LEGAL_CORE_REFERENCE")
-            )
+            pure = PurePosixPath(reference)
+            parts = pure.parts
+            if (
+                pure.as_posix() != reference
+                or not parts
+                or parts[0] != "references"
+                or any(part in {"", ".", ".."} for part in parts)
+            ):
+                raise SourceEvidenceError("SOURCE_REFERENCE_CANONICAL_REQUIRED")
+            candidate = self._exact_join(self.legal_core_root, tuple(parts))
+            source_class = "LEGAL_CORE_REFERENCE"
+            allowed_root = self.legal_core_root
         else:
-            candidates.append(
-                (self.project_sources_root / Path(reference).name, "PROJECT_SOURCE")
-            )
-            candidates.append(
-                (self.legal_core_root / reference, "LEGAL_CORE_REFERENCE")
-            )
-        for candidate, source_class in candidates:
-            resolved = candidate.resolve()
-            allowed_root = (
-                self.project_sources_root
-                if source_class == "PROJECT_SOURCE"
-                else self.legal_core_root
-            )
-            if not _inside(resolved, allowed_root):
-                continue
-            if resolved.is_file():
-                return {
-                    "reference": reference,
-                    "path": str(resolved),
-                    "source_class": source_class,
-                    "supports_verified_current": False,
-                }
-        raise SourceEvidenceError(
-            "SOURCE_REFERENCE_UNRESOLVED_OR_UNAUTHORIZED"
-        )
+            if (
+                "/" in reference
+                or reference in {".", ".."}
+                or Path(reference).is_absolute()
+            ):
+                raise SourceEvidenceError("SOURCE_REFERENCE_CANONICAL_REQUIRED")
+            candidate = self._exact_join(self.project_sources_root, (reference,))
+            source_class = "PROJECT_SOURCE"
+            allowed_root = self.project_sources_root
+        if candidate is None:
+            raise SourceEvidenceError("SOURCE_REFERENCE_UNRESOLVED_OR_UNAUTHORIZED")
+        resolved = candidate.resolve()
+        if not _inside(resolved, allowed_root) or not resolved.is_file():
+            raise SourceEvidenceError("SOURCE_REFERENCE_UNRESOLVED_OR_UNAUTHORIZED")
+        return {
+            "reference": reference,
+            "path": str(resolved),
+            "source_class": source_class,
+            "supports_verified_current": False,
+        }
 
     def _snapshot_material(
         self, reference: str
