@@ -3,6 +3,7 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 from case_graph import graph_contract, reciprocal_signal, required_source_families, validate_case_graph, validate_source_family_usage
 from case_archive import CaseArchive, OBSERVATION_COMPLETE
+from source_evidence import SourceEvidence
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -48,6 +49,7 @@ class CaseDirector:
         self.workflow_binding_path = self.root / WORKFLOW_BINDING_REL
         self._validate_workflow_binding()
         self._case_archive = None
+        self._source_evidence = None
         self.source_family_path = Path(__file__).with_name("source-family-overlay.json")
         self.coverage = json.loads(self.coverage_path.read_text(encoding="utf-8"))["coverageRecords"]
         self.workflows = json.loads(self.workflow_path.read_text(encoding="utf-8"))["workflows"]
@@ -101,6 +103,20 @@ class CaseDirector:
 
     def local_case_inventory(self):
         return self._archive().inventory()
+
+    def _sources(self):
+        if self._source_evidence is None:
+            self._source_evidence = SourceEvidence(self.sources_root, self.skill)
+        return self._source_evidence
+
+    def source_evidence_snapshot(self, request):
+        return self._sources().snapshot(request.get("reference"), request.get("include_text", True))
+
+    def source_evidence_find(self, request):
+        return self._sources().find(request.get("reference"), request.get("needle"))
+
+    def source_evidence_verify(self, request):
+        return self._sources().verify(request.get("span"))
 
     def registry_identity(self):
         return {
@@ -378,6 +394,9 @@ def main():
     if op=="case_review_plan": result=d.case_review_plan(request.get("case_text",""))
     elif op=="local_case_inventory": result=d.local_case_inventory()
     elif op=="source_packet": result=d.source_packet(request.get("coverage_ids",[]), request.get("workflow_ids",[]))
+    elif op=="source_evidence_snapshot": result=d.source_evidence_snapshot(request)
+    elif op=="source_evidence_find": result=d.source_evidence_find(request)
+    elif op=="source_evidence_verify": result=d.source_evidence_verify(request)
     elif op=="analysis_validate": result=d.analysis_validate(request.get("plan",{}), request.get("analysis",{}))
     elif op=="archive_create": result=d.archive_create(request)
     elif op=="archive_search": result=d.archive_search(request)
