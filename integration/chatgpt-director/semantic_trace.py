@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 ELEMENT_ASSESSMENTS = {"SATISFIED", "PARTIALLY_SUPPORTED", "CONTRADICTED", "UNSUPPORTED", "UNRESOLVED"}
@@ -19,6 +20,25 @@ def nonempty(value: Any) -> bool:
 
 def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+def _safe_ids(value: Any, errors: list[str], code: str, require_nonempty: bool = False) -> list[str]:
+    if not isinstance(value, list):
+        errors.append(code); return []
+    out=[]
+    for item in value:
+        if not isinstance(item,str) or not item.strip(): errors.append(code)
+        else: out.append(item)
+    if require_nonempty and not out: errors.append(code)
+    return out
+
+def _anchor_fingerprint(evidence_type: str, anchor: Any) -> str | None:
+    if not isinstance(anchor,dict): return None
+    if evidence_type == "CASE_TEXT": keys=("case_sha256","start","end","span_sha256")
+    elif evidence_type == "LOCAL_SNAPSHOT_UNIT": keys=("relative_path","snapshot_id","unit_sha256","start","end")
+    elif evidence_type == "ARCHIVED_DOCUMENT": keys=("case_id","document_sha256","locator")
+    else: keys=tuple(sorted(anchor))
+    payload=[evidence_type]+[[k,anchor.get(k)] for k in keys]
+    return hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
 
 
 def semantic_trace_contract() -> dict[str, Any]:
@@ -69,16 +89,22 @@ def _local_unit_anchor_errors(eid: str, anchor: Any, analysis: dict[str, Any]) -
     return errors
 
 
-def _archived_document_anchor_errors(eid: str, anchor: Any, plan: dict[str, Any]) -> list[str]:
+def _archived_document_anchor_errors(eid: str, anchor: Any, plan: dict[str, Any], analysis: dict[str, Any]) -> list[str]:
     if not isinstance(anchor, dict): return [f"EVIDENCE_ANCHOR_MISSING:{eid}"]
     cid, digest = anchor.get("case_id"), anchor.get("document_sha256")
     cases = {x.get("case_id"): x for x in plan.get("local_case_inventory", {}).get("case_archives", []) if isinstance(x, dict)}
-    case = cases.get(cid)
+    case = cases.get(cid); errors=[]
     if not case: return [f"EVIDENCE_ARCHIVED_CASE_UNKNOWN:{eid}:{cid}"]
     hashes = {x.get("sha256") for x in case.get("documents", []) if isinstance(x, dict)}
-    errors = []
     if digest not in hashes: errors.append(f"EVIDENCE_ARCHIVED_DOCUMENT_HASH_UNKNOWN:{eid}")
     if not nonempty(anchor.get("locator")): errors.append(f"EVIDENCE_ARCHIVED_DOCUMENT_LOCATOR_MISSING:{eid}")
+    pre=analysis.get("local_case_preflight") if isinstance(analysis.get("local_case_preflight"),dict) else {}
+    relevant=pre.get("relevant_case_ids") if isinstance(pre.get("relevant_case_ids"),list) else []
+    reads=pre.get("archive_case_reads") if isinstance(pre.get("archive_case_reads"),dict) else {}
+    read=reads.get(cid)
+    if cid not in relevant or not isinstance(read,dict): errors.append(f"EVIDENCE_ARCHIVED_CASE_NOT_READ:{eid}:{cid}")
+    elif read.get("case_json_sha256")!=case.get("case_json",{}).get("sha256") or read.get("case_md_sha256")!=case.get("case_md",{}).get("sha256"):
+        errors.append(f"EVIDENCE_ARCHIVED_CASE_READ_HASH_MISMATCH:{eid}:{cid}")
     return errors
 
 
@@ -97,9 +123,9 @@ def _expected_edges(claim_map: dict[str, list[str]], elements: dict[str, Any], f
     return expected
 
 
-def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allowed_source_references: set[str] | None = None) -> list[str]:
+def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], trusted_source_records: dict[str, dict[str, Any]] | None = None) -> list[str]:
     errors: list[str] = []
-    allowed_source_references = allowed_source_references or set()
+    trusted_source_records = trusted_source_records or {}
     claims = analysis.get("claim_registry") if isinstance(analysis.get("claim_registry"), dict) else {}
     claim_map = analysis.get("claim_element_map")
     elements = analysis.get("element_registry")
@@ -116,8 +142,10 @@ def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allo
     if set(claim_map) != set(claims):
         for cid in sorted(set(claims) - set(claim_map)): errors.append(f"SEMANTIC_CLAIM_UNTRACED:{cid}")
         for cid in sorted(set(claim_map) - set(claims)): errors.append(f"SEMANTIC_UNKNOWN_CLAIM:{cid}")
-    for cid, eids in claim_map.items():
-        if not isinstance(eids, list) or not eids: errors.append(f"SEMANTIC_CLAIM_ELEMENTS_MISSING:{cid}"); continue
+    for cid, raw_eids in claim_map.items():
+        eids=_safe_ids(raw_eids,errors,f"SEMANTIC_CLAIM_ELEMENTS_TYPE_INVALID:{cid}",require_nonempty=True)
+        claim_map[cid]=eids
+        if not eids: errors.append(f"SEMANTIC_CLAIM_ELEMENTS_MISSING:{cid}"); continue
         if len(eids) != len(set(eids)): errors.append(f"SEMANTIC_CLAIM_ELEMENTS_DUPLICATE:{cid}")
         for eid in eids:
             if eid not in elements: errors.append(f"SEMANTIC_CLAIM_UNKNOWN_ELEMENT:{cid}:{eid}")
@@ -129,9 +157,11 @@ def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allo
         if not nonempty(item.get("label")): errors.append(f"SEMANTIC_ELEMENT_LABEL_MISSING:{eid}")
         if item.get("assessment") not in ELEMENT_ASSESSMENTS: errors.append(f"SEMANTIC_ELEMENT_ASSESSMENT_INVALID:{eid}")
         if not nonempty(item.get("analysis")): errors.append(f"SEMANTIC_ELEMENT_ANALYSIS_MISSING:{eid}")
-        fids, aids = item.get("fact_ids"), item.get("authority_ids")
-        if not isinstance(fids, list) or not fids: errors.append(f"SEMANTIC_ELEMENT_FACTS_MISSING:{eid}"); fids = []
-        if not isinstance(aids, list) or not aids: errors.append(f"SEMANTIC_ELEMENT_AUTHORITIES_MISSING:{eid}"); aids = []
+        fids=_safe_ids(item.get("fact_ids"),errors,f"SEMANTIC_ELEMENT_FACT_IDS_INVALID:{eid}",require_nonempty=True)
+        aids=_safe_ids(item.get("authority_ids"),errors,f"SEMANTIC_ELEMENT_AUTHORITY_IDS_INVALID:{eid}",require_nonempty=True)
+        if not fids: errors.append(f"SEMANTIC_ELEMENT_FACTS_MISSING:{eid}")
+        if not aids: errors.append(f"SEMANTIC_ELEMENT_AUTHORITIES_MISSING:{eid}")
+        item["fact_ids"]=fids; item["authority_ids"]=aids
         for fid in fids:
             if fid not in facts: errors.append(f"SEMANTIC_ELEMENT_UNKNOWN_FACT:{eid}:{fid}")
         for aid in aids:
@@ -153,11 +183,11 @@ def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allo
         if item.get("status") not in FACT_STATUSES: errors.append(f"SEMANTIC_FACT_STATUS_INVALID:{fid}")
         if not nonempty(item.get("statement")): errors.append(f"SEMANTIC_FACT_STATEMENT_MISSING:{fid}")
         if not nonempty(item.get("analysis")): errors.append(f"SEMANTIC_FACT_ANALYSIS_MISSING:{fid}")
-        eids = item.get("element_ids")
-        if not isinstance(eids, list) or set(eids) != expected_fact_elements.get(fid, set()): errors.append(f"SEMANTIC_FACT_ELEMENT_BINDING_MISMATCH:{fid}")
-        support, contra = item.get("supporting_evidence_ids"), item.get("contradicting_evidence_ids")
-        if not isinstance(support, list): errors.append(f"SEMANTIC_FACT_SUPPORT_LIST_MISSING:{fid}"); support = []
-        if not isinstance(contra, list): errors.append(f"SEMANTIC_FACT_CONTRA_LIST_MISSING:{fid}"); contra = []
+        eids=_safe_ids(item.get("element_ids"),errors,f"SEMANTIC_FACT_ELEMENT_IDS_INVALID:{fid}")
+        if set(eids) != expected_fact_elements.get(fid, set()): errors.append(f"SEMANTIC_FACT_ELEMENT_BINDING_MISMATCH:{fid}")
+        support=_safe_ids(item.get("supporting_evidence_ids"),errors,f"SEMANTIC_FACT_SUPPORT_IDS_INVALID:{fid}")
+        contra=_safe_ids(item.get("contradicting_evidence_ids"),errors,f"SEMANTIC_FACT_CONTRA_IDS_INVALID:{fid}")
+        item["element_ids"]=eids; item["supporting_evidence_ids"]=support; item["contradicting_evidence_ids"]=contra
         for evid in support + contra:
             if evid not in evidence: errors.append(f"SEMANTIC_FACT_UNKNOWN_EVIDENCE:{fid}:{evid}")
         status = item.get("status")
@@ -182,17 +212,16 @@ def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allo
         if not nonempty(item.get("description")): errors.append(f"SEMANTIC_EVIDENCE_DESCRIPTION_MISSING:{evid}")
         if not nonempty(item.get("provenance")): errors.append(f"SEMANTIC_EVIDENCE_PROVENANCE_MISSING:{evid}")
         if not nonempty(item.get("analysis")): errors.append(f"SEMANTIC_EVIDENCE_ANALYSIS_MISSING:{evid}")
-        support_ids=item.get("supports_fact_ids")
-        contra_ids=item.get("contradicts_fact_ids")
-        if not isinstance(support_ids,list): errors.append(f"SEMANTIC_EVIDENCE_SUPPORT_LIST_INVALID:{evid}"); support_ids=[]
-        if not isinstance(contra_ids,list): errors.append(f"SEMANTIC_EVIDENCE_CONTRA_LIST_INVALID:{evid}"); contra_ids=[]
+        support_ids=_safe_ids(item.get("supports_fact_ids"),errors,f"SEMANTIC_EVIDENCE_SUPPORT_IDS_INVALID:{evid}")
+        contra_ids=_safe_ids(item.get("contradicts_fact_ids"),errors,f"SEMANTIC_EVIDENCE_CONTRA_IDS_INVALID:{evid}")
+        item["supports_fact_ids"]=support_ids; item["contradicts_fact_ids"]=contra_ids
         if set(support_ids) != expected_support.get(evid, set()): errors.append(f"SEMANTIC_EVIDENCE_SUPPORT_BINDING_MISMATCH:{evid}")
         if set(contra_ids) != expected_contra.get(evid, set()): errors.append(f"SEMANTIC_EVIDENCE_CONTRA_BINDING_MISMATCH:{evid}")
         if not expected_support.get(evid) and not expected_contra.get(evid): errors.append(f"SEMANTIC_EVIDENCE_ORPHAN:{evid}")
         et = item.get("evidence_type")
         if et == "CASE_TEXT": errors.extend(_case_text_anchor_errors(evid, item.get("anchor"), analysis, plan))
         elif et == "LOCAL_SNAPSHOT_UNIT": errors.extend(_local_unit_anchor_errors(evid, item.get("anchor"), analysis))
-        elif et == "ARCHIVED_DOCUMENT": errors.extend(_archived_document_anchor_errors(evid, item.get("anchor"), plan))
+        elif et == "ARCHIVED_DOCUMENT": errors.extend(_archived_document_anchor_errors(evid, item.get("anchor"), plan, analysis))
         elif not isinstance(item.get("anchor"), dict) or not nonempty(item.get("anchor", {}).get("locator")): errors.append(f"EVIDENCE_ANCHOR_MISSING:{evid}")
         touched_claims: set[str] = set()
         for fid in expected_support.get(evid, set()) | expected_contra.get(evid, set()):
@@ -207,6 +236,33 @@ def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allo
                 for field in ("provenance", "scope_limitations", "analysis"):
                     if not nonempty(reuse.get(field)): errors.append(f"SEMANTIC_EVIDENCE_CROSS_CLAIM_REUSE_FIELD_MISSING:{evid}:{field}")
 
+    anchor_groups: dict[str, list[str]] = {}
+    evidence_claims: dict[str, set[str]] = {}
+    for evid,item in evidence.items():
+        if not isinstance(item,dict): continue
+        claims_for_evidence=set()
+        for fid in expected_support.get(evid,set()) | expected_contra.get(evid,set()):
+            fact=facts.get(fid,{})
+            element_ids=fact.get("element_ids",[]) if isinstance(fact,dict) and isinstance(fact.get("element_ids"),list) else []
+            for element_id in element_ids:
+                if not isinstance(element_id,str): continue
+                element=elements.get(element_id,{})
+                if isinstance(element,dict) and isinstance(element.get("claim_id"),str): claims_for_evidence.add(element["claim_id"])
+        evidence_claims[evid]=claims_for_evidence
+        fp=_anchor_fingerprint(item.get("evidence_type"),item.get("anchor"))
+        if fp: anchor_groups.setdefault(fp,[]).append(evid)
+    for fp,evid_ids in anchor_groups.items():
+        union=set().union(*(evidence_claims.get(eid,set()) for eid in evid_ids))
+        if len(union) <= 1: continue
+        for evid in evid_ids:
+            item=evidence.get(evid,{})
+            reuse=item.get("cross_claim_reuse") if isinstance(item,dict) else None
+            if not isinstance(reuse,dict): errors.append(f"SEMANTIC_EVIDENCE_ANCHOR_REUSE_MISSING:{evid}:{fp}"); continue
+            claim_ids=_safe_ids(reuse.get("claim_ids"),errors,f"SEMANTIC_EVIDENCE_REUSE_CLAIM_IDS_INVALID:{evid}")
+            if set(claim_ids)!=union: errors.append(f"SEMANTIC_EVIDENCE_REUSE_CLAIM_SET_MISMATCH:{evid}")
+            for field in ("provenance","scope_limitations","analysis"):
+                if not nonempty(reuse.get(field)): errors.append(f"SEMANTIC_EVIDENCE_CROSS_CLAIM_REUSE_FIELD_MISSING:{evid}:{field}")
+
     expected_authority_elements: dict[str, set[str]] = {aid: set() for aid in authorities}
     for eid, item in elements.items():
         if isinstance(item, dict):
@@ -220,32 +276,45 @@ def validate_semantic_trace(analysis: dict[str, Any], plan: dict[str, Any], allo
         if item.get("currentness_status") not in CURRENTNESS_STATES: errors.append(f"SEMANTIC_AUTHORITY_CURRENTNESS_INVALID:{aid}")
         for field in ("proposition", "analysis"):
             if not nonempty(item.get(field)): errors.append(f"SEMANTIC_AUTHORITY_FIELD_MISSING:{aid}:{field}")
-        element_ids=item.get("element_ids")
-        if not isinstance(element_ids,list): errors.append(f"SEMANTIC_AUTHORITY_ELEMENT_LIST_INVALID:{aid}"); element_ids=[]
+        element_ids=_safe_ids(item.get("element_ids"),errors,f"SEMANTIC_AUTHORITY_ELEMENT_IDS_INVALID:{aid}")
+        item["element_ids"]=element_ids
         if set(element_ids) != expected_authority_elements.get(aid, set()): errors.append(f"SEMANTIC_AUTHORITY_ELEMENT_BINDING_MISMATCH:{aid}")
         if not expected_authority_elements.get(aid): errors.append(f"SEMANTIC_AUTHORITY_ORPHAN:{aid}")
         mode = item.get("source_mode")
         if mode == "READ_SOURCE":
-            ref = item.get("source_reference"); usage = source_usage.get(ref)
-            if ref not in allowed_source_references: errors.append(f"SEMANTIC_AUTHORITY_SOURCE_NOT_IN_PACKET:{aid}:{ref}")
-            if not isinstance(usage, dict) or usage.get("status") != "READ": errors.append(f"SEMANTIC_AUTHORITY_SOURCE_NOT_READ:{aid}:{ref}")
-            elif item.get("source_sha256") != usage.get("sha256"): errors.append(f"SEMANTIC_AUTHORITY_SOURCE_HASH_MISMATCH:{aid}")
-            if not nonempty(item.get("supporting_span")): errors.append(f"SEMANTIC_AUTHORITY_SPAN_MISSING:{aid}")
+            ref=item.get("source_reference"); usage=source_usage.get(ref); trusted=trusted_source_records.get(ref)
+            if not isinstance(trusted,dict): errors.append(f"SEMANTIC_AUTHORITY_SOURCE_NOT_IN_PACKET:{aid}:{ref}")
+            if not isinstance(usage,dict) or usage.get("status")!="READ": errors.append(f"SEMANTIC_AUTHORITY_SOURCE_NOT_READ:{aid}:{ref}")
+            else:
+                if isinstance(trusted,dict) and usage.get("sha256")!=trusted.get("sha256"): errors.append(f"SEMANTIC_AUTHORITY_USAGE_HASH_UNTRUSTED:{aid}")
+                if item.get("source_sha256")!=usage.get("sha256"): errors.append(f"SEMANTIC_AUTHORITY_SOURCE_HASH_MISMATCH:{aid}")
+            if isinstance(trusted,dict) and item.get("authority_type")!="PROJECT_SOURCE": errors.append(f"SEMANTIC_AUTHORITY_TYPE_PROVENANCE_MISMATCH:{aid}")
+            span=item.get("supporting_span")
+            text=trusted.get("text") if isinstance(trusted,dict) else None
+            if not isinstance(span,dict): errors.append(f"SEMANTIC_AUTHORITY_SPAN_MISSING:{aid}")
+            elif not isinstance(text,str): errors.append(f"SEMANTIC_AUTHORITY_SOURCE_TEXT_UNAVAILABLE:{aid}")
+            else:
+                start,end=span.get("start"),span.get("end")
+                if not isinstance(start,int) or not isinstance(end,int) or start<0 or end<=start or end>len(text): errors.append(f"SEMANTIC_AUTHORITY_SPAN_RANGE_INVALID:{aid}")
+                elif span.get("sha256")!=_sha(text[start:end]): errors.append(f"SEMANTIC_AUTHORITY_SPAN_HASH_MISMATCH:{aid}")
+            if item.get("currentness_status")=="VERIFIED_CURRENT" and (not isinstance(trusted,dict) or trusted.get("supports_verified_current") is not True): errors.append(f"SEMANTIC_AUTHORITY_CURRENTNESS_SOURCE_UNTRUSTED:{aid}")
         elif mode == "PENDING_OFFICIAL":
+            if item.get("authority_type")!="PENDING_CURRENT": errors.append(f"SEMANTIC_AUTHORITY_PENDING_TYPE_MISMATCH:{aid}")
             if item.get("currentness_status") != "PENDING_CURRENT_VERIFICATION": errors.append(f"SEMANTIC_AUTHORITY_PENDING_STATE_MISMATCH:{aid}")
             if not nonempty(item.get("currentness_gap")): errors.append(f"SEMANTIC_AUTHORITY_CURRENTNESS_GAP_MISSING:{aid}")
         else:
             errors.append(f"SEMANTIC_AUTHORITY_SOURCE_MODE_INVALID:{aid}")
-        if item.get("authority_type") == "PROJECT_SOURCE" and item.get("currentness_status") == "VERIFIED_CURRENT": errors.append(f"SEMANTIC_PROJECT_SOURCE_CANNOT_PROVE_CURRENT:{aid}")
         if item.get("currentness_status") == "VERIFIED_CURRENT":
-            for field in ("as_of", "official_identity_evidence", "supporting_span"):
+            for field in ("as_of", "official_identity_evidence"):
                 if not nonempty(item.get(field)): errors.append(f"SEMANTIC_AUTHORITY_VERIFIED_FIELD_MISSING:{aid}:{field}")
 
     expected = _expected_edges(claim_map, elements, facts)
     actual = []
     for index, edge in enumerate(edges):
         if not isinstance(edge, dict): errors.append(f"SEMANTIC_EDGE_RECORD_INVALID:{index}"); continue
-        tup = (edge.get("from_type"), edge.get("from_id"), edge.get("relation"), edge.get("to_type"), edge.get("to_id"))
+        parts=(edge.get("from_type"),edge.get("from_id"),edge.get("relation"),edge.get("to_type"),edge.get("to_id"))
+        if not all(nonempty(x) for x in parts): errors.append(f"SEMANTIC_EDGE_FIELDS_INVALID:{index}"); continue
+        tup=parts
         if edge.get("relation") not in EDGE_RELATIONS: errors.append(f"SEMANTIC_EDGE_RELATION_INVALID:{index}")
         actual.append(tup)
     if len(actual) != len(set(actual)): errors.append("SEMANTIC_EDGES_DUPLICATE")

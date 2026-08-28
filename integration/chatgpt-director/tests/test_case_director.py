@@ -82,15 +82,22 @@ class DirectorTests(unittest.TestCase):
     def _semantic_fixture(self, plan, analysis):
         import hashlib
         text=analysis["case_text"]; usage=analysis.get("source_usage",{}); first_ref=next(iter(usage),None)
+        source_span=None
+        if first_ref:
+            resolved=self.d._resolve_source(first_ref)
+            source_text=pathlib.Path(resolved["path"]).read_text(encoding="utf-8")
+            start=0; end=min(len(source_text),256)
+            source_span={"start":start,"end":end,"sha256":hashlib.sha256(source_text[start:end].encode("utf-8")).hexdigest()}
         cmap={}; elements={}; facts={}; evidence={}; authorities={}; edges=[]
+        all_claim_ids=sorted(analysis["claim_registry"])
         for cid in analysis["claim_registry"]:
             suffix=cid.replace("CL-",""); eid="EL-"+suffix; fid="FT-"+suffix; vid="EV-"+suffix; aid="AU-"+suffix
             cmap[cid]=[eid]
             elements[eid]={"claim_id":cid,"label":"Candidate material legal element for "+cid,"assessment":"PARTIALLY_SUPPORTED","analysis":"The allegation exists, while substantive proof and current governing law remain separately assessed.","fact_ids":[fid],"authority_ids":[aid]}
             facts[fid]={"element_ids":[eid],"fact_kind":"ALLEGATION","status":"ESTABLISHED","statement":"The intake text expressly records this claim direction as an allegation.","analysis":"This establishes only that the allegation was made, not that its underlying conduct is true.","supporting_evidence_ids":[vid],"contradicting_evidence_ids":[]}
-            evidence[vid]={"evidence_type":"CASE_TEXT","reliability_status":"VERIFIED","description":"Exact intake text proving the existence of the allegation.","provenance":"User-supplied case_text exact bytes.","analysis":"Supports existence of the allegation only.","supports_fact_ids":[fid],"contradicts_fact_ids":[],"anchor":{"case_sha256":plan["case_sha256"],"start":0,"end":len(text),"span_sha256":hashlib.sha256(text.encode("utf-8")).hexdigest()}}
+            evidence[vid]={"evidence_type":"CASE_TEXT","reliability_status":"VERIFIED","description":"Exact intake text proving the existence of the allegation.","provenance":"User-supplied case_text exact bytes.","analysis":"Supports existence of the allegation only.","supports_fact_ids":[fid],"contradicts_fact_ids":[],"anchor":{"case_sha256":plan["case_sha256"],"start":0,"end":len(text),"span_sha256":hashlib.sha256(text.encode("utf-8")).hexdigest()},"cross_claim_reuse":{"claim_ids":all_claim_ids,"provenance":"Same immutable intake-text anchor is intentionally reused across claim directions.","scope_limitations":"Proves only that each allegation appears in the shared intake text; it does not prove underlying conduct.","analysis":"Shared anchor reuse is explicit and limited to allegation-existence tracing."}}
             if first_ref:
-                authorities[aid]={"authority_type":"PROJECT_SOURCE","source_mode":"READ_SOURCE","source_reference":first_ref,"source_sha256":usage[first_ref]["sha256"],"supporting_span":"Routing/playbook guidance only; current substantive law still requires official verification.","currentness_status":"PENDING_CURRENT_VERIFICATION","proposition":"Candidate legal characterization requires current official-law confirmation.","analysis":"Project source is used for routing/governance, not as proof of current substantive law.","element_ids":[eid]}
+                authorities[aid]={"authority_type":"PROJECT_SOURCE","source_mode":"READ_SOURCE","source_reference":first_ref,"source_sha256":usage[first_ref]["sha256"],"supporting_span":dict(source_span),"currentness_status":"PENDING_CURRENT_VERIFICATION","proposition":"Candidate legal characterization requires current official-law confirmation.","analysis":"Project source is used for routing/governance, not as proof of current substantive law.","element_ids":[eid]}
             else:
                 authorities[aid]={"authority_type":"PENDING_CURRENT","source_mode":"PENDING_OFFICIAL","source_reference":"PENDING_OFFICIAL_SOURCE","source_sha256":None,"currentness_status":"PENDING_CURRENT_VERIFICATION","currentness_gap":"Official current authority not retrieved in this deterministic fixture.","proposition":"Governing law remains pending official verification.","analysis":"No current substantive authority is claimed.","element_ids":[eid]}
             edges += [{"from_type":"CLAIM","from_id":cid,"relation":"CLAIM_HAS_ELEMENT","to_type":"ELEMENT","to_id":eid},{"from_type":"ELEMENT","from_id":eid,"relation":"ELEMENT_HAS_FACT","to_type":"FACT","to_id":fid},{"from_type":"ELEMENT","from_id":eid,"relation":"ELEMENT_GOVERNED_BY_AUTHORITY","to_type":"AUTHORITY","to_id":aid},{"from_type":"FACT","from_id":fid,"relation":"FACT_SUPPORTED_BY_EVIDENCE","to_type":"EVIDENCE","to_id":vid}]
@@ -268,7 +275,7 @@ class DirectorTests(unittest.TestCase):
     def test_semantic_project_source_cannot_claim_verified_current(self):
         plan,a=self.complete_analysis(); au=a["authority_registry"]["AU-MAIN"]
         au.update({"currentness_status":"VERIFIED_CURRENT","as_of":"2026-08-28","official_identity_evidence":"false promotion"})
-        r=self.d.analysis_validate(plan,a); self.assertIn("SEMANTIC_PROJECT_SOURCE_CANNOT_PROVE_CURRENT:AU-MAIN",r["errors"])
+        au["authority_type"]="OFFICIAL_CURRENT"; r=self.d.analysis_validate(plan,a); self.assertIn("SEMANTIC_AUTHORITY_TYPE_PROVENANCE_MISMATCH:AU-MAIN",r["errors"]); self.assertIn("SEMANTIC_AUTHORITY_CURRENTNESS_SOURCE_UNTRUSTED:AU-MAIN",r["errors"])
 
     def test_semantic_orphan_authority_rejected(self):
         plan,a=self.complete_analysis(); a["authority_registry"]["AU-ORPHAN"]={"authority_type":"PENDING_CURRENT","source_mode":"PENDING_OFFICIAL","currentness_status":"PENDING_CURRENT_VERIFICATION","currentness_gap":"pending","proposition":"orphan","analysis":"orphan","element_ids":[]}
@@ -289,6 +296,26 @@ class DirectorTests(unittest.TestCase):
         u=ret["review_units"][0]; ev=a["evidence_registry"]["EV-MAIN"]
         ev.update({"evidence_type":"LOCAL_SNAPSHOT_UNIT","anchor":{"relative_path":"unrelated.txt","snapshot_id":row["snapshot_id"],"retrieval_id":ret["retrieval_id"],"assessment_key":u["assessment_key"],"unit_sha256":u["sha256"],"start":u["start"],"end":u["end"]}})
         r=self.d.analysis_validate(plan,a); self.assertIn("EVIDENCE_LOCAL_SCREEN_NOT_RELEVANT:EV-MAIN:unrelated.txt",r["errors"]); self.assertTrue(any(x.startswith("EVIDENCE_LOCAL_UNIT_NOT_RELEVANT:EV-MAIN:") for x in r["errors"]))
+
+    def test_semantic_source_span_must_match_exact_source_bytes(self):
+        plan,a=self.complete_analysis(); span=a["authority_registry"]["AU-MAIN"]["supporting_span"]; span["sha256"]="0"*64
+        r=self.d.analysis_validate(plan,a); self.assertIn("SEMANTIC_AUTHORITY_SPAN_HASH_MISMATCH:AU-MAIN",r["errors"])
+
+    def test_semantic_same_anchor_cross_claim_reuse_requires_explicit_declaration(self):
+        plan,a=self.complete_analysis(); a["evidence_registry"]["EV-MAIN"].pop("cross_claim_reuse")
+        r=self.d.analysis_validate(plan,a); self.assertTrue(any(x.startswith("SEMANTIC_EVIDENCE_ANCHOR_REUSE_MISSING:EV-MAIN:") for x in r["errors"]))
+
+    def test_semantic_archived_document_requires_preflight_case_read(self):
+        made=self.d._archive().create("archive evidence case",aliases=[],parties=[],summary="synthetic")
+        src=pathlib.Path(self._tmp.name)/"archive-evidence.txt"; src.write_text("archived evidence",encoding="utf-8")
+        self.d._archive().add_document(made["case_id"],str(src),title="archive evidence")
+        plan,a=self.complete_analysis(); case=next(x for x in plan["local_case_inventory"]["case_archives"] if x["case_id"]==made["case_id"]); doc=case["documents"][0]
+        ev=a["evidence_registry"]["EV-MAIN"]; ev["evidence_type"]="ARCHIVED_DOCUMENT"; ev["anchor"]={"case_id":made["case_id"],"document_sha256":doc["sha256"],"locator":"archived-document"}; ev.pop("cross_claim_reuse",None)
+        r=self.d.analysis_validate(plan,a); self.assertIn(f"EVIDENCE_ARCHIVED_CASE_NOT_READ:EV-MAIN:{made['case_id']}",r["errors"])
+
+    def test_semantic_malformed_ids_fail_closed_without_exception(self):
+        plan,a=self.complete_analysis(); a["claim_element_map"]["CL-MAIN"]=[{}]
+        r=self.d.analysis_validate(plan,a); self.assertFalse(r["complete"]); self.assertIn("SEMANTIC_CLAIM_ELEMENTS_TYPE_INVALID:CL-MAIN",r["errors"])
 
     def test_previous_reciprocal_bypass_now_fails(self):
         plan,a=self.complete_analysis(); del a["claim_registry"]["CL-REC"]; a["proceeding_registry"]["PR-REC"]["claim_ids"]=[]; a["case_relationships"]["reciprocal_claim_ids"]=[]; r=self.d.analysis_validate(plan,a); self.assertFalse(r["complete"]); self.assertIn("RECIPROCAL_CLAIM_MISSING",r["errors"])

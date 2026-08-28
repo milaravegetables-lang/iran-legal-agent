@@ -181,8 +181,13 @@ class CaseDirector:
             candidates.append(self.skill / ref)
         for p in candidates:
             if p.exists() and p.is_file():
-                return {"reference": ref, "exists": True, "path": str(p.resolve()), "sha256": _sha_bytes(p.read_bytes())}
-        return {"reference": ref, "exists": False, "path": None, "sha256": None}
+                resolved=p.resolve()
+                try:
+                    resolved.relative_to(self.sources_root.resolve()); source_class="PROJECT_SOURCE"
+                except ValueError:
+                    source_class="LEGAL_CORE_REFERENCE"
+                return {"reference": ref, "exists": True, "path": str(resolved), "sha256": _sha_bytes(resolved.read_bytes()), "source_class": source_class, "supports_verified_current": False}
+        return {"reference": ref, "exists": False, "path": None, "sha256": None, "source_class": "UNRESOLVED", "supports_verified_current": False}
 
     def source_packet(self, coverage_ids, workflow_ids):
         unknown_c = sorted(set(coverage_ids) - self.coverage_by_id.keys())
@@ -334,8 +339,14 @@ class CaseDirector:
         if not applicable: errors.append("NO_APPLICABLE_OR_UNCERTAIN_COVERAGE")
         if not selected_wf: errors.append("NO_APPLICABLE_OR_UNCERTAIN_WORKFLOW")
         packet = self.source_packet([x for x in applicable if x in self.coverage_by_id], [x for x in selected_wf if x in self.workflow_by_id])
-        allowed_refs={x.get("reference") for x in packet.get("source_files",[]) if isinstance(x,dict) and x.get("reference")}
-        errors.extend(validate_semantic_trace(analysis, expected, allowed_refs))
+        trusted_sources={}
+        for src in packet.get("source_files", []):
+            if not isinstance(src,dict) or not src.get("exists") or not src.get("reference"): continue
+            text=None
+            try: text=Path(src["path"]).read_text(encoding="utf-8")
+            except (OSError,UnicodeError): pass
+            trusted_sources[src["reference"]]={"sha256":src.get("sha256"),"source_class":src.get("source_class"),"supports_verified_current":src.get("supports_verified_current") is True,"text":text}
+        errors.extend(validate_semantic_trace(analysis, expected, trusted_sources))
         usage = analysis.get("source_usage", {})
         errors.extend(validate_source_family_usage(packet.get("source_family_requirements", []), analysis.get("source_family_usage")))
         for f in packet["source_files"]:
