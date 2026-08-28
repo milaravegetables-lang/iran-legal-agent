@@ -25,6 +25,12 @@ UNIVERSAL_LENSES = [
 
 class DirectorError(RuntimeError): pass
 
+CANONICAL_WORKFLOW_REL = Path("stages/iran-legal-gate0-position-recomposition-candidate/runtime/vendor/legal-core/v2.0.0-rc2/iran-legal-system-director/manifests/workflow-registry.json")
+CANONICAL_WORKFLOW_SHA256 = "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b"
+CANONICAL_WORKFLOW_SCHEMA = "2.0.0-rc2"
+CANONICAL_WORKFLOW_COUNT = 48
+WORKFLOW_BINDING_REL = Path("workspace/runtime/workflow-evidence-map.json")
+
 def _sha_bytes(data: bytes) -> str: return hashlib.sha256(data).hexdigest()
 def _json_bytes(obj) -> bytes: return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 def _nonempty(v) -> bool: return isinstance(v, str) and bool(v.strip())
@@ -38,6 +44,8 @@ class CaseDirector:
         self.sources_root = self.root / "workspace/project-sources"
         self.coverage_path = self.manifests / "coverage-registry.json"
         self.workflow_path = self.manifests / "workflow-registry.json"
+        self.workflow_binding_path = self.root / WORKFLOW_BINDING_REL
+        self._validate_workflow_binding()
         self.source_family_path = Path(__file__).with_name("source-family-overlay.json")
         self.coverage = json.loads(self.coverage_path.read_text(encoding="utf-8"))["coverageRecords"]
         self.workflows = json.loads(self.workflow_path.read_text(encoding="utf-8"))["workflows"]
@@ -46,6 +54,43 @@ class CaseDirector:
             raise DirectorError(f"REGISTRY_IDENTITY_MISMATCH coverage={len(self.coverage)} workflows={len(self.workflows)}")
         self.coverage_by_id = {x["COVERAGE-ID"]: x for x in self.coverage}
         self.workflow_by_id = {x["WORKFLOW-ID"]: x for x in self.workflows}
+
+
+    def _validate_workflow_binding(self):
+        errors = []
+        expected = (self.root / CANONICAL_WORKFLOW_REL).resolve()
+        if self.workflow_path.resolve() != expected:
+            errors.append("CANONICAL_PATH_INTERNAL_MISMATCH")
+        if not expected.is_file():
+            errors.append("CANONICAL_REGISTRY_MISSING")
+        if not self.workflow_binding_path.is_file():
+            errors.append("WORKFLOW_BINDING_MANIFEST_MISSING")
+        if errors:
+            raise DirectorError("WORKFLOW_REGISTRY_BINDING_FAILED:" + ",".join(errors))
+        actual_sha = _sha_bytes(expected.read_bytes())
+        if actual_sha != CANONICAL_WORKFLOW_SHA256:
+            errors.append("CANONICAL_REGISTRY_SHA_MISMATCH")
+        data = json.loads(expected.read_text(encoding="utf-8"))
+        workflows = data.get("workflows")
+        if data.get("schemaVersion") != CANONICAL_WORKFLOW_SCHEMA:
+            errors.append("CANONICAL_REGISTRY_SCHEMA_MISMATCH")
+        if data.get("workflowCount") != CANONICAL_WORKFLOW_COUNT or not isinstance(workflows, list) or len(workflows) != CANONICAL_WORKFLOW_COUNT:
+            errors.append("CANONICAL_REGISTRY_COUNT_MISMATCH")
+        ids = [x.get("WORKFLOW-ID") for x in workflows or [] if isinstance(x, dict)]
+        if len(ids) != CANONICAL_WORKFLOW_COUNT or len(set(ids)) != CANONICAL_WORKFLOW_COUNT or not all(isinstance(x, str) and x for x in ids):
+            errors.append("CANONICAL_WORKFLOW_IDS_INVALID")
+        binding = json.loads(self.workflow_binding_path.read_text(encoding="utf-8"))
+        declared = binding.get("canonical_registry", {})
+        if declared.get("path") != CANONICAL_WORKFLOW_REL.as_posix():
+            errors.append("BINDING_CANONICAL_PATH_MISMATCH")
+        if declared.get("sha256") != CANONICAL_WORKFLOW_SHA256:
+            errors.append("BINDING_CANONICAL_SHA_MISMATCH")
+        if declared.get("schema_version") != CANONICAL_WORKFLOW_SCHEMA or declared.get("workflow_count") != CANONICAL_WORKFLOW_COUNT:
+            errors.append("BINDING_CANONICAL_IDENTITY_MISMATCH")
+        if binding.get("single_source_of_truth") is not True or binding.get("workspace_only_behavior") != "FAIL_CLOSED_IF_CANONICAL_REGISTRY_UNAVAILABLE_OR_MISMATCHED":
+            errors.append("BINDING_FAIL_CLOSED_CONTRACT_MISMATCH")
+        if errors:
+            raise DirectorError("WORKFLOW_REGISTRY_BINDING_FAILED:" + ",".join(errors))
 
     def registry_identity(self):
         return {
