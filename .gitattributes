@@ -1,7 +1,8 @@
-# Preserve accepted/workspace/evidence bytes exactly as published
+# Preserve frozen/published bytes exactly as committed
 accepted/** -text
 workspace/** -text
 evidence/** -text
+stages/** -text
 
 # Binary archives
 *.zip binary
