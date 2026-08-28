@@ -3,6 +3,7 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 from case_graph import graph_contract, reciprocal_signal, required_source_families, validate_case_graph, validate_source_family_usage
 from case_archive import CaseArchive, OBSERVATION_COMPLETE
+from semantic_trace import semantic_trace_contract, validate_semantic_trace
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -149,6 +150,7 @@ class CaseDirector:
             "coverage_matrix_fields": MATRIX_FIELDS,
             "reciprocal_signal": reciprocal_signal(case_text),
             "case_graph_contract": graph_contract(),
+            "semantic_trace_contract": semantic_trace_contract(),
             "source_family_catalog": self.source_family_overlay.get("source_families", []),
             "required_final_fields": ["facts_vs_allegations", "strongest_position", "strongest_counterposition", "burden_and_evidence", "procedure_and_jurisdiction", "remedies_and_enforcement", "currentness", "source_gaps", "single_blocker", "next_safe_step", "main_claim_summary", "reciprocal_claim_summary", "defense_to_main", "defense_to_reciprocal", "cross_proceeding_risks", "claim_proceeding_map", "source_family_status"],
             "execution_protocol": [
@@ -161,6 +163,7 @@ class CaseDirector:
                 "Screen all 48 workflows; none may be omitted.",
                 "Build party, proceeding, claim and defense registries. A reciprocal complaint/claim is a separate claim direction, not a generic counter-position.",
                 "When reciprocal status is PRESENT, include MAIN and RECIPROCAL claims, role reversal, defenses to each, and all cross-proceeding interaction dimensions.",
+                "For every claim build a semantic trace from claim element to fact status, evidence/counterevidence with exact anchor, and governing authority/currentness. Completeness never converts UNSUPPORTED into supported.",
                 "Call source_packet for every APPLICABLE/UNCERTAIN coverage and workflow selection, then read every returned existing source file before substantive conclusions.",
                 "Address all 40 universal lenses; use NOT_APPLICABLE/PENDING explicitly instead of silence.",
                 "Submit the structured analysis to analysis_validate. Do not present a final case conclusion unless complete=true.",
@@ -331,6 +334,8 @@ class CaseDirector:
         if not applicable: errors.append("NO_APPLICABLE_OR_UNCERTAIN_COVERAGE")
         if not selected_wf: errors.append("NO_APPLICABLE_OR_UNCERTAIN_WORKFLOW")
         packet = self.source_packet([x for x in applicable if x in self.coverage_by_id], [x for x in selected_wf if x in self.workflow_by_id])
+        allowed_refs={x.get("reference") for x in packet.get("source_files",[]) if isinstance(x,dict) and x.get("reference")}
+        errors.extend(validate_semantic_trace(analysis, expected, allowed_refs))
         usage = analysis.get("source_usage", {})
         errors.extend(validate_source_family_usage(packet.get("source_family_requirements", []), analysis.get("source_family_usage")))
         for f in packet["source_files"]:
