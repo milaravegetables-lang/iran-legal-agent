@@ -195,6 +195,19 @@ class DirectorTests(unittest.TestCase):
         f=self.d._archive().inbox_root/"plan.txt"; f.write_text("evidence",encoding="utf-8")
         plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
         vr=self.d._archive().verify_text_retrieval(ret["retrieval_id"],"0"*64); self.assertEqual(vr["error"],"TEXT_RETRIEVAL_PLAN_HASH_MISMATCH")
+
+    def test_non_dict_assessment_values_fail_closed(self):
+        bad_values=[None,"string",[],1,True]
+        for bad in bad_values:
+            with self.subTest(bad=repr(bad)):
+                f=self.d._archive().inbox_root/"typed.txt"; f.write_text("evidence",encoding="utf-8")
+                plan,a=self.complete_analysis(); row=plan["local_case_inventory"]["inbox_files"][0]; ret=self._retrieve_for_plan(plan,a["case_text"],row)
+                assessments=self._bound_assessments(ret,plan["plan_hash"],"RELEVANT","Reviewed exact unit.")
+                key=next(iter(assessments)); assessments[key]=bad
+                a["local_case_preflight"]["inbox_screen"]={"typed.txt":{"disposition":"RELEVANT","reason":"type-confusion attack","snapshot_id":row["snapshot_id"],"observation_id":row["observation_id"],"retrieval_id":ret["retrieval_id"],"unit_assessments":assessments,"case_relation":"CURRENT_CASE"}}
+                errors=self.d.analysis_validate(plan,a)["errors"]
+                self.assertIn(f"LOCAL_INBOX_UNIT_ASSESSMENT_TYPE_INVALID:typed.txt:{key}",errors)
+                f.unlink(missing_ok=True)
     def test_archive_case_is_bound_to_exact_case_hashes(self):
         made=self.d._archive().create("پرونده تست",aliases=["تست"],parties=[],summary="synthetic")
         plan,a=self.complete_analysis(); rec=plan["local_case_inventory"]["case_archives"][0]

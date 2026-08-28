@@ -279,7 +279,9 @@ class CaseDirector:
                             unit_disps=[]
                             for key,meta in required.items():
                                 a=assessments.get(key)
-                                if not isinstance(a,dict): continue
+                                if not isinstance(a,dict):
+                                    errors.append(f"LOCAL_INBOX_UNIT_ASSESSMENT_TYPE_INVALID:{rp}:{key}")
+                                    continue
                                 if a.get("plan_hash")!=expected.get("plan_hash") or a.get("retrieval_id")!=retrieval_id or a.get("unit_id")!=meta.get("unit_id") or a.get("unit_sha256")!=meta.get("sha256") or a.get("start")!=meta.get("start") or a.get("end")!=meta.get("end"):
                                     errors.append(f"LOCAL_INBOX_UNIT_BINDING_MISMATCH:{rp}:{key}")
                                 ud=a.get("disposition")
