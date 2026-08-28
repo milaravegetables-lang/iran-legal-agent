@@ -3,6 +3,7 @@ import argparse, hashlib, json, sys
 from pathlib import Path
 from case_graph import graph_contract, reciprocal_signal, required_source_families, validate_case_graph, validate_source_family_usage
 from case_archive import CaseArchive, OBSERVATION_COMPLETE
+from source_handle_evidence import SourceHandleEvidence
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -48,6 +49,7 @@ class CaseDirector:
         self.workflow_binding_path = self.root / WORKFLOW_BINDING_REL
         self._validate_workflow_binding()
         self._case_archive = None
+        self._source_handle_evidence = None
         self.source_family_path = Path(__file__).with_name("source-family-overlay.json")
         self.coverage = json.loads(self.coverage_path.read_text(encoding="utf-8"))["coverageRecords"]
         self.workflows = json.loads(self.workflow_path.read_text(encoding="utf-8"))["workflows"]
@@ -101,6 +103,39 @@ class CaseDirector:
 
     def local_case_inventory(self):
         return self._archive().inventory()
+
+    def _source_handles(self):
+        if self._source_handle_evidence is None:
+            self._source_handle_evidence = SourceHandleEvidence(self.sources_root, self.skill)
+        return self._source_handle_evidence
+
+    def _source_handle_packet(self, request):
+        if not isinstance(request, dict): raise DirectorError('SOURCE_HANDLE_REQUEST_OBJECT_REQUIRED')
+        forbidden = {'reference','path','source_reference','canonical_source_path','absolute_path'}
+        if any(key in request for key in forbidden): raise DirectorError('SOURCE_HANDLE_RAW_SOURCE_IDENTITY_FORBIDDEN')
+        coverage_ids=request.get('coverage_ids'); workflow_ids=request.get('workflow_ids')
+        if not isinstance(coverage_ids,list) or not all(isinstance(x,str) and x for x in coverage_ids): raise DirectorError('SOURCE_HANDLE_COVERAGE_IDS_INVALID')
+        if not isinstance(workflow_ids,list) or not all(isinstance(x,str) and x for x in workflow_ids): raise DirectorError('SOURCE_HANDLE_WORKFLOW_IDS_INVALID')
+        if len(coverage_ids)!=len(set(coverage_ids)): raise DirectorError('SOURCE_HANDLE_COVERAGE_IDS_DUPLICATE')
+        if len(workflow_ids)!=len(set(workflow_ids)): raise DirectorError('SOURCE_HANDLE_WORKFLOW_IDS_DUPLICATE')
+        packet=self.source_packet(coverage_ids,workflow_ids)
+        return coverage_ids,workflow_ids,packet['source_files']
+
+    def source_handle_catalog(self, request):
+        c,w,records=self._source_handle_packet(request)
+        return self._source_handles().catalog(c,w,records)
+
+    def source_handle_snapshot(self, request):
+        c,w,records=self._source_handle_packet(request)
+        return self._source_handles().snapshot(c,w,records,request.get('source_handle_id'),request.get('include_text',True))
+
+    def source_handle_find(self, request):
+        c,w,records=self._source_handle_packet(request)
+        return self._source_handles().find(c,w,records,request.get('source_handle_id'),request.get('needle'))
+
+    def source_handle_verify(self, request):
+        c,w,records=self._source_handle_packet(request)
+        return self._source_handles().verify(c,w,records,request.get('span'))
 
     def registry_identity(self):
         return {
@@ -378,6 +413,10 @@ def main():
     if op=="case_review_plan": result=d.case_review_plan(request.get("case_text",""))
     elif op=="local_case_inventory": result=d.local_case_inventory()
     elif op=="source_packet": result=d.source_packet(request.get("coverage_ids",[]), request.get("workflow_ids",[]))
+    elif op=="source_handle_catalog": result=d.source_handle_catalog(request)
+    elif op=="source_handle_snapshot": result=d.source_handle_snapshot(request)
+    elif op=="source_handle_find": result=d.source_handle_find(request)
+    elif op=="source_handle_verify": result=d.source_handle_verify(request)
     elif op=="analysis_validate": result=d.analysis_validate(request.get("plan",{}), request.get("analysis",{}))
     elif op=="archive_create": result=d.archive_create(request)
     elif op=="archive_search": result=d.archive_search(request)
