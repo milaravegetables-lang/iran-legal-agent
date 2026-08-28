@@ -1,4 +1,4 @@
-import copy, importlib.util, json, os, pathlib, sys, tempfile, unittest
+import copy, hashlib, importlib.util, json, os, pathlib, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DIRECTOR_DIR = ROOT / "integration/chatgpt-director"
@@ -30,6 +30,50 @@ class DirectorTests(unittest.TestCase):
             else: status = "PENDING_LIVE"
             out[fam["family_id"]] = {"status": status, "notes": "Authoritative live retrieval is not claimed in this deterministic test."}
         return out
+
+    def _semantic_v2_fixture(self, plan, analysis, coverage_id):
+        case_bytes = analysis["case_text"].encode("utf-8")
+        claim_ids = sorted(analysis["claim_registry"])
+        context = {"coverage_ids":[coverage_id],"workflow_ids":["WF-RESEARCH-CURRENT-LAW"]}
+        span_token = None
+        catalog = self.d.source_handle_catalog(context)
+        if catalog["handles"]:
+            handle = catalog["handles"][0]
+            snap = self.d.source_handle_snapshot({**context,"source_handle_id":handle["source_handle_id"],"include_text":True})
+            text = snap.get("text", "")
+            if text:
+                needle = text[:min(len(text), 32)]
+                found = self.d.source_handle_find({**context,"source_handle_id":handle["source_handle_id"],"needle":needle})
+                if found["spans"]:
+                    span_token = found["spans"][0]
+        claim_elements = {}
+        elements = {}
+        facts = {}
+        evidence = {}
+        authorities = {}
+        edges = []
+        for claim_id in claim_ids:
+            suffix = claim_id.replace("CL-", "")
+            element_id, fact_id = "S2-EL-"+suffix, "S2-FT-"+suffix
+            evidence_id, authority_id = "S2-EV-"+suffix, "S2-AU-"+suffix
+            claim_elements[claim_id] = [element_id]
+            elements[element_id] = {"claim_id":claim_id,"label":"Candidate legal element for "+claim_id,"assessment":"PARTIALLY_SUPPORTED","analysis":"The allegation is identified but underlying conduct and current law remain separately unproven.","fact_ids":[fact_id],"authority_ids":[authority_id]}
+            facts[fact_id] = {"element_ids":[element_id],"fact_kind":"ALLEGATION","status":"ESTABLISHED","statement":"The intake text establishes only that this allegation was asserted.","analysis":"This does not establish the truth of the alleged conduct.","supporting_evidence_ids":[evidence_id],"contradicting_evidence_ids":[]}
+            anchor = {"case_sha256":plan["case_sha256"],"byte_start":0,"byte_end":len(case_bytes),"span_sha256":hashlib.sha256(case_bytes).hexdigest()}
+            evidence[evidence_id] = {"evidence_type":"CASE_TEXT","description":"Exact intake bytes proving only that the allegation was asserted.","provenance":"User-supplied case_text exact UTF-8 bytes.","analysis":"Supports allegation-existence only, not underlying truth.","supports_fact_ids":[fact_id],"contradicts_fact_ids":[],"anchor":anchor}
+            if len(claim_ids) > 1:
+                evidence[evidence_id]["cross_claim_reuse"] = {"claim_ids":claim_ids,"provenance":"The same intake-text anchor contains all claim directions.","scope_limitations":"Shared text proves only that each allegation appears in the intake.","analysis":"Cross-claim reuse is explicit and limited."}
+            if span_token is not None:
+                authorities[authority_id] = {"authority_type":"LOCAL_ROUTING_REFERENCE","authority_mode":"LOCAL_SOURCE_HANDLE_SPAN","currentness_status":"PENDING_CURRENT_VERIFICATION","currentness_gap":"Current official law has not been live-verified in this deterministic fixture.","proposition":"Local project material supports routing only; substantive law remains pending current official verification.","analysis":"No current-law claim is made from this local source.","element_ids":[element_id],"source_span_token":copy.deepcopy(span_token)}
+            else:
+                authorities[authority_id] = {"authority_type":"PENDING_CURRENT","authority_mode":"PENDING_OFFICIAL","currentness_status":"PENDING_CURRENT_VERIFICATION","currentness_gap":"No local source handle is available and current official authority is pending.","proposition":"Governing authority remains pending official verification.","analysis":"No substantive current-law claim is made.","element_ids":[element_id]}
+            edges.extend([
+                {"from_type":"CLAIM","from_id":claim_id,"relation":"CLAIM_HAS_ELEMENT","to_type":"ELEMENT","to_id":element_id},
+                {"from_type":"ELEMENT","from_id":element_id,"relation":"ELEMENT_HAS_FACT","to_type":"FACT","to_id":fact_id},
+                {"from_type":"ELEMENT","from_id":element_id,"relation":"ELEMENT_GOVERNED_BY_AUTHORITY","to_type":"AUTHORITY","to_id":authority_id},
+                {"from_type":"FACT","from_id":fact_id,"relation":"FACT_SUPPORTED_BY_EVIDENCE","to_type":"EVIDENCE","to_id":evidence_id},
+            ])
+        return {"protocol":"semantic-evidence-graph-v2/1","plan_hash":plan["plan_hash"],"claim_elements":claim_elements,"elements":elements,"facts":facts,"evidence":evidence,"authorities":authorities,"edges":edges}
 
     def complete_analysis(self, case_text=None, coverage_id="CR-003"):
         case_text = case_text or self.case_text
@@ -70,6 +114,7 @@ class DirectorTests(unittest.TestCase):
         inv = plan["local_case_inventory"]
         preflight = {"inventory_sha256":inv["inventory_sha256"],"archive_search_performed":True,"archive_search_queries":[],"relevant_case_ids":[],"archive_case_reads":{},"inbox_screen":{},"notes":"Hermetic synthetic test; archive and INBOX screened."}
         analysis = {"case_text":case_text,"local_case_preflight":preflight,"coverage_screen":cs,"workflow_screen":ws,"lens_results":lr,"source_usage":usage,"source_family_usage":self._family_usage(packet),"final_fields":final,"party_registry":parties,"proceeding_registry":proceedings,"claim_registry":claims,"defense_registry":defenses,"case_relationships":relationships,"cross_proceeding_matrix":cross,"proceeding_graph_edges":edges}
+        analysis["semantic_graph_v2"] = self._semantic_v2_fixture(plan, analysis, coverage_id)
         return plan, analysis
 
     def _retrieve_for_plan(self, plan, case_text, row):
@@ -85,7 +130,7 @@ class DirectorTests(unittest.TestCase):
         ident=self.d.registry_identity(); self.assertEqual(ident["coverage_count"],80); self.assertEqual(ident["workflow_count"],48); self.assertEqual(ident["source_family_count"],12)
 
     def test_plan_forces_all_catalogs_lenses_and_graph(self):
-        self.assertEqual(len(self.plan["coverage_catalog"]),80); self.assertEqual(len(self.plan["workflow_catalog"]),48); self.assertEqual(len(self.plan["universal_lenses"]),40); self.assertEqual(len(self.plan["coverage_matrix_fields"]),10); self.assertTrue(self.plan["case_graph_contract"]["claim_registry_required"])
+        self.assertEqual(len(self.plan["coverage_catalog"]),80); self.assertEqual(len(self.plan["workflow_catalog"]),48); self.assertEqual(len(self.plan["universal_lenses"]),40); self.assertEqual(len(self.plan["coverage_matrix_fields"]),10); self.assertTrue(self.plan["case_graph_contract"]["claim_registry_required"]); self.assertTrue(self.plan["semantic_graph_v2_contract"]["claim_element_fact_evidence_authority_trace_required"])
 
     def test_reciprocal_signal_detected(self):
         self.assertTrue(self.plan["reciprocal_signal"]["detected"]); self.assertTrue(self.plan["reciprocal_signal"]["matches"])
@@ -102,6 +147,7 @@ class DirectorTests(unittest.TestCase):
         plan,a=self.complete_analysis(case_text=text)
         a["case_relationships"]={"reciprocal_claim_assessment":"ABSENT","reason":"The case explicitly says no reciprocal complaint was filed.","relationship_type":"SAME_PROCEEDING","main_claim_ids":["CL-MAIN"],"reciprocal_claim_ids":[],"parallel_claim_ids":[]}
         a["claim_registry"].pop("CL-REC"); a["defense_registry"].pop("DF-REC"); a["proceeding_registry"].pop("PR-REC"); a["proceeding_registry"]["PR-MAIN"]["claim_ids"]=["CL-MAIN"]; a["proceeding_registry"]["PR-MAIN"]["defense_ids"]=["DF-MAIN"]; a["proceeding_graph_edges"]=[]
+        a["semantic_graph_v2"] = self._semantic_v2_fixture(plan, a, "CR-003")
         r=self.d.analysis_validate(plan,a); self.assertTrue(r["complete"],r["errors"])
     def test_complete_bilateral_analysis_passes(self):
         plan,a=self.complete_analysis(); r=self.d.analysis_validate(plan,a); self.assertTrue(r["complete"],r["errors"]); self.assertEqual(r["error_count"],0)
@@ -294,5 +340,68 @@ class DirectorTests(unittest.TestCase):
         for path in (MOD_PATH, DIRECTOR_DIR/"case_graph.py"):
             text=path.read_text(encoding="utf-8").lower()
             for banned in ["requests", "urllib", "socket", "subprocess", "openai", "anthropic", "opencode", "cursor-agent", "codex"]: self.assertNotIn(banned,text)
+
+    def test_sem2_graph_is_mandatory(self):
+        plan,a=self.complete_analysis(); a.pop("semantic_graph_v2"); r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_GRAPH_MISSING",r["errors"])
+
+    def test_sem2_every_claim_must_be_traced(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["claim_elements"].pop("CL-REC"); r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_CLAIM_UNTRACED:CL-REC",r["errors"])
+
+    def test_sem2_malformed_ids_fail_closed_without_crash(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["claim_elements"]["CL-MAIN"]=[{}]; r=self.d.analysis_validate(plan,a); self.assertFalse(r["complete"]); self.assertTrue(any(x.startswith("SEM2_CLAIM_ELEMENT_IDS_INVALID:CL-MAIN") for x in r["errors"]))
+
+    def test_sem2_missing_fact_and_authority_fail(self):
+        plan,a=self.complete_analysis(); el=a["semantic_graph_v2"]["elements"]["S2-EL-MAIN"]; el["fact_ids"]=[]; el["authority_ids"]=[]; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_ELEMENT_FACT_IDS_INVALID:S2-EL-MAIN:EMPTY",r["errors"]); self.assertIn("SEM2_ELEMENT_AUTHORITY_IDS_INVALID:S2-EL-MAIN:EMPTY",r["errors"])
+
+    def test_sem2_case_text_span_hash_is_exact(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"]["anchor"]["span_sha256"]="0"*64; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_CASE_TEXT_SPAN_HASH_MISMATCH:S2-EV-MAIN",r["errors"])
+
+    def test_sem2_local_source_span_forgery_fails(self):
+        plan,a=self.complete_analysis(); au=a["semantic_graph_v2"]["authorities"]["S2-AU-MAIN"]; self.assertEqual(au["authority_mode"],"LOCAL_SOURCE_HANDLE_SPAN"); au["source_span_token"]["span_id"]="0"*64; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_AUTHORITY_SOURCE_SPAN_VERIFY_FAILED:S2-AU-MAIN",r["errors"])
+
+    def test_sem2_local_authority_cannot_claim_current(self):
+        plan,a=self.complete_analysis(); au=a["semantic_graph_v2"]["authorities"]["S2-AU-MAIN"]; au["currentness_status"]="VERIFIED_CURRENT"; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_AUTHORITY_CURRENTNESS_INVALID:S2-AU-MAIN",r["errors"]); self.assertIn("SEM2_AUTHORITY_LOCAL_CURRENTNESS_FORBIDDEN:S2-AU-MAIN",r["errors"])
+
+    def test_sem2_authority_raw_source_identity_is_forbidden(self):
+        plan,a=self.complete_analysis(); au=a["semantic_graph_v2"]["authorities"]["S2-AU-MAIN"]; au["source_reference"]="fake.md"; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_AUTHORITY_RAW_SOURCE_IDENTITY_FORBIDDEN:S2-AU-MAIN",r["errors"])
+
+    def test_sem2_cross_claim_anchor_reuse_requires_exact_declaration(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"].pop("cross_claim_reuse"); r=self.d.analysis_validate(plan,a); self.assertTrue(any(x.startswith("SEM2_CROSS_CLAIM_REUSE_MISSING:S2-EV-MAIN:") for x in r["errors"]))
+
+    def test_sem2_cross_claim_reuse_claim_set_cannot_be_narrowed(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"]["cross_claim_reuse"]["claim_ids"]=["CL-MAIN"]; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_REUSE_CLAIM_SET_MISMATCH:S2-EV-MAIN",r["errors"])
+
+    def test_sem2_orphan_evidence_is_rejected(self):
+        plan,a=self.complete_analysis(); base=copy.deepcopy(a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"]); base["supports_fact_ids"]=[]; base["contradicts_fact_ids"]=[]; base.pop("cross_claim_reuse",None); a["semantic_graph_v2"]["evidence"]["S2-EV-ORPHAN"]=base; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_EVIDENCE_ORPHAN:S2-EV-ORPHAN",r["errors"])
+
+    def test_sem2_missing_and_extra_edges_fail(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["edges"].pop(); a["semantic_graph_v2"]["edges"].append({"from_type":"CLAIM","from_id":"CL-MAIN","relation":"CLAIM_HAS_ELEMENT","to_type":"ELEMENT","to_id":"S2-EL-FAKE"}); r=self.d.analysis_validate(plan,a); self.assertTrue(any(x.startswith("SEM2_EDGE_MISSING:") for x in r["errors"])); self.assertTrue(any(x.startswith("SEM2_EDGE_EXTRA:") for x in r["errors"]))
+
+    def test_sem2_satisfied_is_forbidden_without_current_official_authority(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["elements"]["S2-EL-MAIN"]["assessment"]="SATISFIED"; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_ELEMENT_SATISFIED_WITHOUT_CURRENT_OFFICIAL_AUTHORITY:S2-EL-MAIN",r["errors"])
+
+    def test_sem2_local_unit_requires_relevant_preflight_assessment(self):
+        f=self.d._archive().inbox_root/"sem2-local.txt"; f.write_text("local semantic evidence",encoding="utf-8")
+        plan,a=self.complete_analysis(); ev=a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"]; ev["evidence_type"]="LOCAL_SNAPSHOT_UNIT"; ev["anchor"]={"relative_path":"sem2-local.txt","snapshot_id":"x","retrieval_id":"x","assessment_key":"x","unit_sha256":"0"*64,"start":0,"end":1}; ev.pop("cross_claim_reuse",None); r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_LOCAL_UNIT_NOT_RELEVANT:S2-EV-MAIN:sem2-local.txt",r["errors"])
+
+    def test_sem2_archived_document_requires_exact_case_read(self):
+        made=self.d._archive().create("sem2 archive",aliases=[],parties=[],summary="synthetic")
+        src=pathlib.Path(self._tmp.name)/"sem2-archive.txt"; src.write_text("archived evidence",encoding="utf-8")
+        self.d._archive().add_document(made["case_id"],str(src),title="sem2 archive evidence")
+        plan,a=self.complete_analysis(); case=next(x for x in plan["local_case_inventory"]["case_archives"] if x["case_id"]==made["case_id"]); doc=case["documents"][0]
+        ev=a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"]; ev["evidence_type"]="ARCHIVED_DOCUMENT"; ev["anchor"]={"case_id":made["case_id"],"document_sha256":doc["sha256"],"locator":"archived-doc"}; ev.pop("cross_claim_reuse",None)
+        r=self.d.analysis_validate(plan,a); self.assertIn(f"SEM2_ARCHIVE_CASE_NOT_READ:S2-EV-MAIN:{made['case_id']}",r["errors"])
+
+    def test_sem2_fact_cannot_claim_established_without_support(self):
+        plan,a=self.complete_analysis(); fact=a["semantic_graph_v2"]["facts"]["S2-FT-MAIN"]; fact["supporting_evidence_ids"]=[]; a["semantic_graph_v2"]["evidence"]["S2-EV-MAIN"]["supports_fact_ids"]=[]; r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_FACT_SUPPORT_REQUIRED:S2-FT-MAIN:ESTABLISHED",r["errors"])
+
+    def _make_main_sem2_unsupported(self, a):
+        g=a["semantic_graph_v2"]; g["elements"]["S2-EL-MAIN"]["assessment"]="UNSUPPORTED"; g["facts"]["S2-FT-MAIN"]["status"]="UNSUPPORTED"; g["facts"]["S2-FT-MAIN"]["supporting_evidence_ids"]=[]; g["evidence"].pop("S2-EV-MAIN"); g["edges"]=[e for e in g["edges"] if not (e["from_type"]=="FACT" and e["from_id"]=="S2-FT-MAIN" and e["relation"]=="FACT_SUPPORTED_BY_EVIDENCE")]; return g
+
+    def test_sem2_explicit_unsupported_claim_can_still_be_complete(self):
+        plan,a=self.complete_analysis(); g=self._make_main_sem2_unsupported(a); g["evidence"]["S2-EV-REC"].pop("cross_claim_reuse",None); r=self.d.analysis_validate(plan,a); self.assertTrue(r["complete"],r["errors"])
+
+    def test_sem2_stale_reuse_declaration_is_rejected_after_graph_change(self):
+        plan,a=self.complete_analysis(); self._make_main_sem2_unsupported(a); r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_REUSE_CLAIM_SET_MISMATCH:S2-EV-REC",r["errors"])
 
 if __name__ == "__main__": unittest.main()
