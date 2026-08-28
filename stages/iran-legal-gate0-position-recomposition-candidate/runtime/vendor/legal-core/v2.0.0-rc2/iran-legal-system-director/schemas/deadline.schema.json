@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/deadline.schema.json",
+  "title": "Iran Legal deadline record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "deadline_id": {
+      "type": "string",
+      "pattern": "^DEADLINE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "deadline_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "service_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "governing_span": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "calculation_rule": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "protective_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "final_date_status": {
+      "type": "string",
+      "enum": [
+        "Blocked",
+        "Scenario",
+        "Calculated",
+        "HumanVerified"
+      ]
+    },
+    "human_verified": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "deadline_id",
+    "case_id",
+    "deadline_type",
+    "service_date",
+    "governing_span",
+    "calculation_rule",
+    "protective_date",
+    "final_date_status",
+    "human_verified"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Blocked->Scenario|Calculated->HumanVerified",
+    "same-day/high-risk uses protective action before analysis"
+  ],
+  "x-cross-reference-rules": [
+    "governing span resolves to official snapshot; service trace is case-scoped"
+  ],
+  "x-failure-codes": [
+    "DEADLINE-INPUT-MISSING",
+    "DEADLINE-SERVICE-UNVERIFIED"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "deadline_id": "DEADLINE-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "deadline_type": "appeal",
+      "service_date": null,
+      "governing_span": null,
+      "calculation_rule": null,
+      "protective_date": null,
+      "final_date_status": "Blocked",
+      "human_verified": false
+    }
+  ]
+}

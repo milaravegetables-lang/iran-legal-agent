@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/workflow.schema.json",
+  "title": "Iran Legal workflow record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^WF-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "Selected",
+        "Running",
+        "Degraded",
+        "Blocked",
+        "Complete",
+        "HandedOff"
+      ]
+    },
+    "required_gate_set_id": {
+      "type": "string",
+      "pattern": "^GATESET-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "required_edge_set_id": {
+      "type": "string",
+      "pattern": "^EDGESET-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "retry_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_retry": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "case_id",
+    "matter_id",
+    "state",
+    "required_gate_set_id",
+    "required_edge_set_id",
+    "retry_count",
+    "max_retry"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Selected->Running->Complete|Degraded|Blocked|HandedOff",
+    "recovery_count > max_retry blocks auto-loop"
+  ],
+  "x-cross-reference-rules": [
+    "gate and edge sets resolve to same case/workflow"
+  ],
+  "x-failure-codes": [
+    "WORKFLOW-UNKNOWN",
+    "WORKFLOW-OWNER-MISSING",
+    "AUTO-LOOP-PROHIBITED"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "workflow_id": "WF-RESEARCH-CURRENT-LAW",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "state": "Selected",
+      "required_gate_set_id": "GATESET-DEMO-001",
+      "required_edge_set_id": "EDGESET-DEMO-001",
+      "retry_count": 0,
+      "max_retry": 1
+    }
+  ]
+}

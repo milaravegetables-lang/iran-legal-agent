@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "RecordState": {
+      "enum": [
+        "CURRENT",
+        "PENDING",
+        "BLOCKED",
+        "STALE",
+        "SUPERSEDED",
+        "INVALID"
+      ],
+      "title": "RecordState",
+      "type": "string"
+    },
+    "RecordType": {
+      "enum": [
+        "CASE",
+        "MATTER",
+        "ENTITY",
+        "ROLE_AT_EVENT",
+        "FACT",
+        "ALLEGATION",
+        "EVIDENCE",
+        "DOCUMENT",
+        "DOCUMENT_VERSION",
+        "EVENT",
+        "TIMELINE",
+        "LEGAL_QUESTION",
+        "WORKFLOW_RUN",
+        "AUTHORITY",
+        "SOURCE_SNAPSHOT",
+        "CITATOR_RESULT",
+        "PROCEDURE_STATE",
+        "DEADLINE",
+        "EXPERT_ITEM",
+        "CALCULATION",
+        "DRAFT",
+        "HUMAN_REVIEW",
+        "INCIDENT",
+        "REGRESSION",
+        "RUN_TRACE"
+      ],
+      "title": "RecordType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "record_id": {
+      "title": "Record Id",
+      "type": "string"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "record_type": {
+      "$ref": "#/$defs/RecordType"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "state": {
+      "$ref": "#/$defs/RecordState"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "title": "Provenance",
+      "type": "object"
+    },
+    "dependency_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Dependency Hash"
+    },
+    "content_hash": {
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_id",
+    "case_id",
+    "record_type",
+    "version",
+    "state",
+    "status",
+    "payload",
+    "provenance",
+    "dependency_hash",
+    "content_hash",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "RecordEnvelope",
+  "type": "object"
+}

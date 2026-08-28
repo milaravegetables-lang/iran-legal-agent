@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/source-snapshot.schema.json",
+  "title": "Iran Legal source-snapshot record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "source_snapshot_id": {
+      "type": "string",
+      "pattern": "^SNAPSHOT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "adapter_id": {
+      "type": "string",
+      "pattern": "^SA-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "official_url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retrieved_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "temporal_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "span": {
+      "type": "string",
+      "minLength": 1
+    },
+    "access_status": {
+      "type": "string",
+      "enum": [
+        "Complete",
+        "Partial",
+        "Unavailable",
+        "Conflicted"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_snapshot_id",
+    "case_id",
+    "adapter_id",
+    "official_url",
+    "retrieved_at",
+    "content_hash",
+    "temporal_version",
+    "span",
+    "access_status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Partial|Unavailable|Conflicted keeps material proposition Pending",
+    "content drift requires revalidation"
+  ],
+  "x-cross-reference-rules": [
+    "adapter_id exists in adapter registry",
+    "snapshot remains case-scoped"
+  ],
+  "x-failure-codes": [
+    "SNAPSHOT-MISSING",
+    "SOURCE-IDENTITY-UNVERIFIED",
+    "SOURCE-DRIFT"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "source_snapshot_id": "SNAPSHOT-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "adapter_id": "SA-NAT-QAVANIN",
+      "official_url": "https://example.invalid/demo",
+      "retrieved_at": "2026-08-13T00:00:00Z",
+      "content_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "temporal_version": "demo-unverified",
+      "span": "demo span",
+      "access_status": "Partial"
+    }
+  ]
+}

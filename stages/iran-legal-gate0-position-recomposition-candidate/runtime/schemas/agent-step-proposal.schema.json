@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "iran-legal-agent/agent-step-proposal/v0.2.0-rc1",
+  "title": "Iran Legal Agent bounded step proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposal_id",
+    "run_id",
+    "case_id",
+    "state_version",
+    "action_type",
+    "tool_id",
+    "arguments",
+    "expected_purpose",
+    "required_preconditions",
+    "depends_on_step_ids",
+    "completion_claim",
+    "needs_user_input",
+    "user_question",
+    "blocker_code"
+  ],
+  "properties": {
+    "proposal_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "run_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "case_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "state_version": {"type": "integer", "minimum": 1},
+    "action_type": {"type": "string", "enum": ["CALL_TOOL", "ASK_USER", "COMPLETE", "BLOCK", "REPLAN"]},
+    "tool_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 128},
+    "arguments": {"type": "object"},
+    "expected_purpose": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "required_preconditions": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 128}, "maxItems": 32, "uniqueItems": true},
+    "depends_on_step_ids": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 128}, "maxItems": 32, "uniqueItems": true},
+    "completion_claim": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "needs_user_input": {"type": "boolean"},
+    "user_question": {"type": ["string", "null"], "maxLength": 2000},
+    "blocker_code": {"type": ["string", "null"], "maxLength": 128}
+  }
+}

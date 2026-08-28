@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "snapshot_id"
+  ],
+  "additionalProperties": false
+}

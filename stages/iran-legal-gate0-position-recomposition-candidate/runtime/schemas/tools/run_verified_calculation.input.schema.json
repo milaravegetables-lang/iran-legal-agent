@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "formula": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 64
+    },
+    "units": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "precision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "dependency_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "formula",
+    "inputs",
+    "units",
+    "precision",
+    "dependency_ids"
+  ],
+  "additionalProperties": false
+}

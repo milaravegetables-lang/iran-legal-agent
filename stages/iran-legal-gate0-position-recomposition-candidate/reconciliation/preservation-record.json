@@ -1,0 +1,69 @@
+{
+  "stage": "IRAN-LEGAL-BASELINE-RECONCILIATION-001",
+  "baseline_identity": {
+    "archive_path": "C:\\Users\\milad\\Downloads\\iran-legal-agent-runtime-v0.3.0-rc2-source.zip",
+    "archive_sha256": "530dfcb86117ac9f7fb2c863e11b84a242edae4cb70821416e2eb1f8fa1015e6",
+    "archive_member_count": 256,
+    "runtime_version": "0.3.0-rc2",
+    "legal_core_version": "2.0.0-rc2",
+    "legal_core_hash": "2db96ab460d14944b1f05e4c07e4290a1fe62bc36d8d559a1ef07254b1ad2053"
+  },
+  "baseline_byte_identity": {
+    "PRESERVATION_STATUS": "BYTE_IDENTICAL",
+    "file_count": 256,
+    "files_added": [],
+    "files_removed": [],
+    "files_changed": []
+  },
+  "registry_identity": {
+    "tool_contract_count": 58,
+    "tool_contract_records": 58,
+    "tool_ids_sha256": "c1ef63af4b7942e225b2c3b3eaff84154c879e46f40b4d48be1278584dd91f50",
+    "interface_freeze_runtime_tool_count": 58,
+    "workflow_registry_count": 48,
+    "runtime_source_adapter_count": 38,
+    "runtime_source_adapter_records": 38,
+    "runtime_live_adapter_count": 0,
+    "core_source_adapter_count": 38,
+    "core_source_adapter_records": 38
+  },
+  "persistence": {
+    "architecture": "SQLite (versioned migrations)",
+    "migrations": [
+      "001_initial.sql",
+      "002_source_watch_identity.sql"
+    ],
+    "json_backport_performed": false
+  },
+  "additions_outside_baseline": [
+    "reconciliation/binding/source-baseline-binding.json",
+    "reconciliation/build_evidence.py",
+    "reconciliation/build_manifest.py",
+    "reconciliation/build_routing_index.py",
+    "reconciliation/live_smoke.py",
+    "reconciliation/preservation-record.json",
+    "reconciliation/routing-index.json",
+    "reconciliation/src/iran_legal_reconciliation/__init__.py",
+    "reconciliation/src/iran_legal_reconciliation/binding.py",
+    "reconciliation/src/iran_legal_reconciliation/calibration.py",
+    "reconciliation/src/iran_legal_reconciliation/consequentiality.py",
+    "reconciliation/src/iran_legal_reconciliation/controlled_inference.py",
+    "reconciliation/src/iran_legal_reconciliation/governed_inference.py",
+    "reconciliation/src/iran_legal_reconciliation/governed_tree.py",
+    "reconciliation/src/iran_legal_reconciliation/routing/__init__.py",
+    "reconciliation/src/iran_legal_reconciliation/routing/features.py",
+    "reconciliation/src/iran_legal_reconciliation/routing/index.py",
+    "reconciliation/src/iran_legal_reconciliation/routing/overlay.py",
+    "reconciliation/src/iran_legal_reconciliation/routing/policy.py",
+    "reconciliation/src/iran_legal_reconciliation/routing/router.py",
+    "reconciliation/src/iran_legal_reconciliation/runtime_entry.py",
+    "reconciliation/tests/__init__.py",
+    "reconciliation/tests/test_behavioral_domain_and_injection.py",
+    "reconciliation/tests/test_binding_and_preservation.py",
+    "reconciliation/tests/test_corrective_cs1.py",
+    "reconciliation/tests/test_fallback_and_environment.py",
+    "reconciliation/tests/test_off_nominal.py",
+    "reconciliation/tests/test_workflow_routing.py",
+    "reconciliation/workflow-classification.json"
+  ]
+}

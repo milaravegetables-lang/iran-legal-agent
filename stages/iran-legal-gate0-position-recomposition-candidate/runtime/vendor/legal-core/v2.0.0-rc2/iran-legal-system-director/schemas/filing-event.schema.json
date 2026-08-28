@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/filing-event.schema.json",
+  "title": "Iran Legal filing-event record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "filing_event_id": {
+      "type": "string",
+      "pattern": "^FILING-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "workflow_id": {
+      "type": "string",
+      "pattern": "^WF-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "receipt_document_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "current_procedure_status": {
+      "type": "string",
+      "enum": [
+        "Verified",
+        "Pending",
+        "Conflicted"
+      ]
+    },
+    "human_authorization_status": {
+      "type": "string",
+      "enum": [
+        "Verified",
+        "Pending",
+        "Rejected"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Planned",
+        "Blocked",
+        "Submitted",
+        "Accepted",
+        "Rejected",
+        "Unknown"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "filing_event_id",
+    "case_id",
+    "matter_id",
+    "workflow_id",
+    "authority",
+    "channel",
+    "action",
+    "document_ids",
+    "receipt_document_ids",
+    "current_procedure_status",
+    "human_authorization_status",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Planned->Blocked|Submitted",
+    "Submitted->Accepted|Rejected|Unknown",
+    "submission requires current procedure and Human authorization Verified"
+  ],
+  "x-cross-reference-rules": [
+    "case/matter/workflow/documents share isolation key",
+    "receipt evidence is required before Submitted is treated as complete"
+  ],
+  "x-failure-codes": [
+    "FILING-PROCEDURE-PENDING",
+    "FILING-HUMAN-AUTH-PENDING",
+    "FILING-RECEIPT-MISSING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "filing_event_id": "FILING-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "workflow_id": "WF-DRAFT-PETITION",
+      "authority": "مرجع نمونه",
+      "channel": "unverified",
+      "action": "draft only",
+      "document_ids": [
+        "DOC-DEMO-001"
+      ],
+      "receipt_document_ids": [],
+      "current_procedure_status": "Pending",
+      "human_authorization_status": "Pending",
+      "status": "Planned"
+    }
+  ]
+}

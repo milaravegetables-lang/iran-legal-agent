@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "skill_version": "2.0.0-rc2",
+  "files": [
+    {
+      "path": "RESOURCE-MANIFEST.json",
+      "class": "runtime-required",
+      "purpose": "Exact runtime payload classification"
+    },
+    {
+      "path": "SKILL.md",
+      "class": "runtime-required",
+      "purpose": "Skill activation, runtime sequence, safety boundaries and output contract"
+    },
+    {
+      "path": "agents/openai.yaml",
+      "class": "runtime-required",
+      "purpose": "OpenAI interface and invocation metadata"
+    },
+    {
+      "path": "manifests/coverage-registry.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/interface-registry.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/observability-contract.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/performance-budgets.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/runtime-manifest.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/schema-registry.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/source-adapter-registry.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/state-persistence-contract.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "manifests/workflow-registry.json",
+      "class": "runtime-required",
+      "purpose": "Runtime registry, policy or integrity contract"
+    },
+    {
+      "path": "references/civil-criminal-operations.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/contracts-operations.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/diagnostics-observability-performance-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/diagnostics.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/document-review.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/drafting-citation.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/drafting-enforcement-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/evidence-document-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/expert-medical-traffic.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/kernel-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/matter-state-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/orchestration-integrity.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/police-statement-first-contact-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/practice-procedure-operations-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/procedure-venue-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/question-workflow-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/retrieval-expert-calculation-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/routing-depth.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/source-authority-citator-v2.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/source-authority-temporal.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "references/specialist-playbooks.md",
+      "class": "runtime-required",
+      "purpose": "Progressively disclosed runtime legal-operation guidance"
+    },
+    {
+      "path": "schemas/authority-edge.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/authority.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/case.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/citator-result.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/client-intake.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/component-state.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/conflict-check.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/deadline.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/docket-event.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/document.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/draft-state.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/engagement.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/entity.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/evidence.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/expert-question.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/expert-report-audit.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/fact.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/filing-event.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/human-review.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/incident.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/matter.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/pre-draft-integrity.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/procedure-venue.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/question.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/regression.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/rendition-manifest.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/required-edge-set.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/required-gate-set.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/research-plan.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/research-round.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/source-snapshot.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    },
+    {
+      "path": "schemas/workflow.schema.json",
+      "class": "runtime-required",
+      "purpose": "Strict runtime record schema"
+    }
+  ]
+}

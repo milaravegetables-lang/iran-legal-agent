@@ -1,0 +1,2107 @@
+{
+  "schemaVersion": "2.0.0-rc2",
+  "status": "runtime coverage registry; architecture evidence labels preserved; Human/Live acceptance Pending",
+  "auditDate": "2026-08-13",
+  "baseline": {
+    "version": "v1.2.2",
+    "sha256": "aca3fc11bac86dcada7365c14232ab5a2a897485e9902126603b4343bb4c0041",
+    "runtimeStatus": "FROZEN FOR LIVE VALIDATION",
+    "deterministicEvidence": "400 passing checks; Live and Human acceptance Pending"
+  },
+  "statusEnum": [
+    "FULL-SPECIALIST",
+    "PARTIAL",
+    "ROUTE-ONLY",
+    "OUT-OF-SCOPE",
+    "UNKNOWN-NEEDS-AUDIT"
+  ],
+  "assessmentRule": "No FULL-SPECIALIST status is awarded without proven substantive owner, source/authority depth, procedure, evidence, drafting, enforcement, current-source, Live and Human evidence. Routing alone is never coverage.",
+  "coverageRecords": [
+    {
+      "COVERAGE-ID": "PV-001",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Civil status and capacity",
+      "CURRENT-OWNER": "Family/Personal-Status specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "08-FAMILY-INHERITANCE-PERSONAL-STATUS.md",
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static operating knowledge",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "LIMITED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "current civil-status procedure",
+        "special capacity evidence",
+        "Live/Human validation"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid standing or representation",
+      "RECOMMENDED-ACTION": "retain specialist; add current civil-registration adapter and gold cases"
+    },
+    {
+      "COVERAGE-ID": "PV-002",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Obligations",
+      "CURRENT-OWNER": "Civil/Contract specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "06-CIVIL-ROUTER-AND-PROCEDURE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static analysis",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "current authority corpus",
+        "Live route tests",
+        "Human oracle"
+      ],
+      "RISK-IF-MISCLASSIFIED": "unsupported liability conclusion",
+      "RECOMMENDED-ACTION": "post-Live authority/citator integration"
+    },
+    {
+      "COVERAGE-ID": "PV-003",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Contracts: formation, validity, performance and breach",
+      "CURRENT-OWNER": "Contract specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "references/contracts-operations.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static analysis and drafting",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "current sector rules",
+        "actual-model contract workflows",
+        "Human acceptance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid clause or missed remedy",
+      "RECOMMENDED-ACTION": "implement contract workflows after Stage 0"
+    },
+    {
+      "COVERAGE-ID": "PV-004",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Property, possession and proprietary claims",
+      "CURRENT-OWNER": "Civil/Property specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "06-CIVIL-ROUTER-AND-PROCEDURE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "SURVEY/VALUATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "registration-state verification",
+        "land-use intersections",
+        "expert methodology"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong asset/right or defendant",
+      "RECOMMENDED-ACTION": "registration adapter plus expert governance"
+    },
+    {
+      "COVERAGE-ID": "PV-005",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Registration-related private rights",
+      "CURRENT-OWNER": "Registration/Enforcement specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current registry channels",
+        "document authenticity interface",
+        "special registration commissions"
+      ],
+      "RISK-IF-MISCLASSIFIED": "ineffective transfer or enforcement",
+      "RECOMMENDED-ACTION": "verify SSAA source family and procedure registry"
+    },
+    {
+      "COVERAGE-ID": "PV-006",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Torts, civil liability and damages",
+      "CURRENT-OWNER": "Civil/Damages specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "current tariffs/rates",
+        "causation methodology",
+        "Live calculations"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invented or unrecoverable damages",
+      "RECOMMENDED-ACTION": "calculation workflow plus specialist/Human oracle"
+    },
+    {
+      "COVERAGE-ID": "PV-007",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Consumer protection",
+      "CURRENT-OWNER": "Contract specialist with Router",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1-D2",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "consumer authority owner",
+        "sector remedies",
+        "complaint forums"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong forum or unavailable remedy",
+      "RECOMMENDED-ACTION": "bounded specialist expansion after foundations"
+    },
+    {
+      "COVERAGE-ID": "PV-008",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Family, marriage and divorce",
+      "CURRENT-OWNER": "Family specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "08-FAMILY-INHERITANCE-PERSONAL-STATUS.md",
+        "06-CIVIL-ROUTER-AND-PROCEDURE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current procedure/forms",
+        "local practice",
+        "Human acceptance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "irreversible family harm",
+      "RECOMMENDED-ACTION": "mandatory family reviewer and Live cases"
+    },
+    {
+      "COVERAGE-ID": "PV-009",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Child, custody and guardianship",
+      "CURRENT-OWNER": "Family/Child specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "08-FAMILY-INHERITANCE-PERSONAL-STATUS.md",
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "best-interest oracle",
+        "current protective procedures",
+        "specialist Live review"
+      ],
+      "RISK-IF-MISCLASSIFIED": "child safety and rights harm",
+      "RECOMMENDED-ACTION": "P0 human gate in implementation"
+    },
+    {
+      "COVERAGE-ID": "PV-010",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Inheritance and estate",
+      "CURRENT-OWNER": "Inheritance specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "08-FAMILY-INHERITANCE-PERSONAL-STATUS.md",
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "VALUATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "current estate process",
+        "tax/registration intersection",
+        "Live calculations"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong heirs/shares or asset transfer",
+      "RECOMMENDED-ACTION": "cross-domain benchmark with tax/registration"
+    },
+    {
+      "COVERAGE-ID": "PV-011",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Waqf",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "substantive owner",
+        "Oghaf procedure",
+        "specialized remedies"
+      ],
+      "RISK-IF-MISCLASSIFIED": "loss of protected endowed rights",
+      "RECOMMENDED-ACTION": "specialist candidate; use oghaf.ir adapter evidence"
+    },
+    {
+      "COVERAGE-ID": "PV-012",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Insurance contract and claims",
+      "CURRENT-OWNER": "Contract/Damages specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1-D2",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "policy/regulator rule depth",
+        "claims procedure",
+        "current circulars"
+      ],
+      "RISK-IF-MISCLASSIFIED": "coverage or limitation error",
+      "RECOMMENDED-ACTION": "insurance specialist expansion and Central Insurance adapter"
+    },
+    {
+      "COVERAGE-ID": "PV-013",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Intellectual property",
+      "CURRENT-OWNER": "Cyber/Document/Privacy specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1-D2",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "registration practice",
+        "special remedies",
+        "international instruments"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid ownership or remedy analysis",
+      "RECOMMENDED-ACTION": "gap-driven specialist after registration adapter"
+    },
+    {
+      "COVERAGE-ID": "PV-014",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Private international law and conflict of laws",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "ROUTE-ONLY",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "choice-of-law owner",
+        "foreign-law proof",
+        "recognition/enforcement"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong governing law or unenforceable result",
+      "RECOMMENDED-ACTION": "specialist owner and cross-border benchmark"
+    },
+    {
+      "COVERAGE-ID": "PV-015",
+      "DOMAIN": "Private law",
+      "SUBDOMAIN": "Nationality and immigration with private-law effects",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "08-FAMILY-INHERITANCE-PERSONAL-STATUS.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "nationality owner",
+        "immigration procedures",
+        "family/property effects"
+      ],
+      "RISK-IF-MISCLASSIFIED": "status, capacity or venue error",
+      "RECOMMENDED-ACTION": "high-risk specialist handoff; later bounded expansion"
+    },
+    {
+      "COVERAGE-ID": "CE-001",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Companies and corporate governance",
+      "CURRENT-OWNER": "Commercial/Company specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "ACCOUNTING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current registration rules",
+        "sector governance",
+        "Live corporate records"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid authority or company action",
+      "RECOMMENDED-ACTION": "registration adapter and corporate gold cases"
+    },
+    {
+      "COVERAGE-ID": "CE-002",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Directors, authority and representation",
+      "CURRENT-OWNER": "Commercial/Company specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current registry state",
+        "beneficial/actual authority evidence",
+        "sector exceptions"
+      ],
+      "RISK-IF-MISCLASSIFIED": "binding wrong entity/person",
+      "RECOMMENDED-ACTION": "Entity graph and registry verification"
+    },
+    {
+      "COVERAGE-ID": "CE-003",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Commercial instruments and checks",
+      "CURRENT-OWNER": "Commercial/Check specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "HANDWRITING/ACCOUNTING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current banking system rules",
+        "deadlines/forms",
+        "Live verification"
+      ],
+      "RISK-IF-MISCLASSIFIED": "lost deadline or remedy",
+      "RECOMMENDED-ACTION": "CBI adapter and deadline workflow"
+    },
+    {
+      "COVERAGE-ID": "CE-004",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Banking and payments",
+      "CURRENT-OWNER": "Commercial/Banking specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "ACCOUNTING/DIGITAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current circulars",
+        "payment rails",
+        "regulatory sanctions"
+      ],
+      "RISK-IF-MISCLASSIFIED": "stale regulatory or payment conclusion",
+      "RECOMMENDED-ACTION": "CBI official adapter before substantive expansion"
+    },
+    {
+      "COVERAGE-ID": "CE-005",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Insolvency and bankruptcy",
+      "CURRENT-OWNER": "Commercial/Insolvency specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "ACCOUNTING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "current procedural practice",
+        "priority data",
+        "Live/Human cases"
+      ],
+      "RISK-IF-MISCLASSIFIED": "priority or recovery failure",
+      "RECOMMENDED-ACTION": "longitudinal enforcement benchmarks"
+    },
+    {
+      "COVERAGE-ID": "CE-006",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Securities and capital markets",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "FINANCIAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "capital-market owner",
+        "SEO rule graph",
+        "tribunal/discipline routes"
+      ],
+      "RISK-IF-MISCLASSIFIED": "regulatory and investor harm",
+      "RECOMMENDED-ACTION": "high-priority specialist after SEO adapter"
+    },
+    {
+      "COVERAGE-ID": "CE-007",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Competition and antitrust",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "ECONOMIC-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "competition owner",
+        "market definition methodology",
+        "Council procedure"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong regulator or economic test",
+      "RECOMMENDED-ACTION": "specialist candidate using NICC adapter"
+    },
+    {
+      "COVERAGE-ID": "CE-008",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Commercial contracts, agency, brokerage and commission",
+      "CURRENT-OWNER": "Contract/Commercial specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "sector exceptions",
+        "current licensing",
+        "actual-model workflows"
+      ],
+      "RISK-IF-MISCLASSIFIED": "authority/commission liability error",
+      "RECOMMENDED-ACTION": "contract workflow suite after Live"
+    },
+    {
+      "COVERAGE-ID": "CE-009",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Cooperatives",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "cooperative owner",
+        "registry/governance rules",
+        "ministry procedure"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid governance or member remedy",
+      "RECOMMENDED-ACTION": "backlog specialist; first verify official source"
+    },
+    {
+      "COVERAGE-ID": "CE-010",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Domestic arbitration",
+      "CURRENT-OWNER": "ADR/Enforcement specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "institutional rules",
+        "set-aside/enforcement depth",
+        "Live awards"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid clause or award route",
+      "RECOMMENDED-ACTION": "arbitration gold cases and institution adapters"
+    },
+    {
+      "COVERAGE-ID": "CE-011",
+      "DOMAIN": "Commercial and economic law",
+      "SUBDOMAIN": "Cross-border arbitration and commercial enforcement",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "ROUTE-ONLY",
+      "EXPERT-COVERAGE": "FOREIGN-LAW-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "treaty/current-status proof",
+        "recognition procedure",
+        "sanctions/currency barriers"
+      ],
+      "RISK-IF-MISCLASSIFIED": "unrecognizable or unrecoverable award",
+      "RECOMMENDED-ACTION": "P1 specialist handoff; later cross-border owner"
+    },
+    {
+      "COVERAGE-ID": "LA-001",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Labor relationship, wages, benefits and termination",
+      "CURRENT-OWNER": "Labor specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "PAYROLL/SAFETY-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current circulars/minimums",
+        "board practice",
+        "Live/Human acceptance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "lost employment remedy or incorrect amount",
+      "RECOMMENDED-ACTION": "labor procedure adapter and gold cases"
+    },
+    {
+      "COVERAGE-ID": "LA-002",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Occupational injury",
+      "CURRENT-OWNER": "Labor + Medical/Damages owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 cross-domain static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "safety standards",
+        "medical causation",
+        "benefit/compensation coordination"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong forum or causation",
+      "RECOMMENDED-ACTION": "cross-domain compiler and expert benchmarks"
+    },
+    {
+      "COVERAGE-ID": "LA-003",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Social Security",
+      "CURRENT-OWNER": "Social-Security specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "MEDICAL/ACCOUNTING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current circulars",
+        "new official law portal integration",
+        "Live procedure"
+      ],
+      "RISK-IF-MISCLASSIFIED": "benefit or contribution error",
+      "RECOMMENDED-ACTION": "Tamin adapter first"
+    },
+    {
+      "COVERAGE-ID": "LA-004",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Public employment",
+      "CURRENT-OWNER": "Administrative/Public-Official specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "employment regime variants",
+        "disciplinary routes",
+        "current regulations"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong employment regime/forum",
+      "RECOMMENDED-ACTION": "procedure registry with regime discriminator"
+    },
+    {
+      "COVERAGE-ID": "LA-005",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Administrative decisions and Administrative Justice",
+      "CURRENT-OWNER": "Administrative specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current competence/procedure",
+        "official decision corpus adapter",
+        "Live filing"
+      ],
+      "RISK-IF-MISCLASSIFIED": "inadmissible or late petition",
+      "RECOMMENDED-ACTION": "verify Administrative Justice source and venue registry"
+    },
+    {
+      "COVERAGE-ID": "LA-006",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Tax",
+      "CURRENT-OWNER": "Tax specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "03-STAGE-JURISDICTION-DEADLINES-REMEDIES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "ACCOUNTING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current circulars/rates/forms",
+        "tribunal details",
+        "official adapter unverified"
+      ],
+      "RISK-IF-MISCLASSIFIED": "stale liability/deadline",
+      "RECOMMENDED-ACTION": "official tax adapter before Live use"
+    },
+    {
+      "COVERAGE-ID": "LA-007",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Customs",
+      "CURRENT-OWNER": "Customs specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "03-STAGE-JURISDICTION-DEADLINES-REMEDIES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "VALUATION/CLASSIFICATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current tariffs/circulars",
+        "commission routes",
+        "official adapter unverified"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong classification, amount or forum",
+      "RECOMMENDED-ACTION": "official customs adapter and specialist oracle"
+    },
+    {
+      "COVERAGE-ID": "LA-008",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Public procurement and tenders",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "PROCUREMENT/TECHNICAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "procurement owner",
+        "Setad identity/behavior verification",
+        "protest route"
+      ],
+      "RISK-IF-MISCLASSIFIED": "lost bid/protest or invalid process",
+      "RECOMMENDED-ACTION": "high-priority source verification and specialist"
+    },
+    {
+      "COVERAGE-ID": "LA-009",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Public contracts and concessions",
+      "CURRENT-OWNER": "Router + Contract specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "GENERIC-ONLY",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "FINANCIAL/TECHNICAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "public-law owner",
+        "concession regimes",
+        "special remedies"
+      ],
+      "RISK-IF-MISCLASSIFIED": "private-law analysis applied to public power",
+      "RECOMMENDED-ACTION": "dedicated public-contract specialist"
+    },
+    {
+      "COVERAGE-ID": "LA-010",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Regulated and professional licenses",
+      "CURRENT-OWNER": "Administrative + Legal-Professions owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1-D2",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "regulator-specific procedure",
+        "current discipline rules",
+        "venue collisions"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong regulator or appeal route",
+      "RECOMMENDED-ACTION": "adapter-driven regulator records"
+    },
+    {
+      "COVERAGE-ID": "LA-011",
+      "DOMAIN": "Labor, social and administrative law",
+      "SUBDOMAIN": "Education and university administrative disputes",
+      "CURRENT-OWNER": "Administrative specialist with handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "ACADEMIC-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "institution-specific rules",
+        "discipline/admission routes",
+        "official adapter"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong internal/external remedy",
+      "RECOMMENDED-ACTION": "keep Partial; source and venue audit"
+    },
+    {
+      "COVERAGE-ID": "CR-001",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Criminal procedure",
+      "CURRENT-OWNER": "Criminal specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "11-CRIMINAL-ROUTER-AND-PROCEDURE.md",
+        "03-STAGE-JURISDICTION-DEADLINES-REMEDIES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current competence/forms",
+        "local practice",
+        "Live/Human acceptance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "liberty and due-process harm",
+      "RECOMMENDED-ACTION": "mandatory criminal reviewer and Live suite"
+    },
+    {
+      "COVERAGE-ID": "CR-002",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Crimes against persons",
+      "CURRENT-OWNER": "Criminal specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "12-CRIMINAL-PERSONS-PROPERTY-ECONOMIC-OFFENCES.md",
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current sentencing/compensation rules",
+        "forensic Live evidence",
+        "Human oracle"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong charge, defense or remedy",
+      "RECOMMENDED-ACTION": "criminal-medical cross-domain gold cases"
+    },
+    {
+      "COVERAGE-ID": "CR-003",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Property and economic crime; fraud and breach-of-trust allegations",
+      "CURRENT-OWNER": "Criminal/Economic specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "12-CRIMINAL-PERSONS-PROPERTY-ECONOMIC-OFFENCES.md",
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "ACCOUNTING/DIGITAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "civil/criminal boundary Live tests",
+        "current authorities",
+        "financial tracing"
+      ],
+      "RISK-IF-MISCLASSIFIED": "criminalization of civil dispute or missed offense",
+      "RECOMMENDED-ACTION": "compiler adversarial cases and Human review"
+    },
+    {
+      "COVERAGE-ID": "CR-004",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Forgery and document offences",
+      "CURRENT-OWNER": "Cyber/Document specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md",
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "DOCUMENT/FORENSIC-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "lab method governance",
+        "current authorities",
+        "Live chain of custody"
+      ],
+      "RISK-IF-MISCLASSIFIED": "false attribution or authenticity finding",
+      "RECOMMENDED-ACTION": "Expert Engine and document benchmark"
+    },
+    {
+      "COVERAGE-ID": "CR-005",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Cybercrime and Police FATA incident handling",
+      "CURRENT-OWNER": "Cyber/Document/Privacy specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md",
+        "11-CRIMINAL-ROUTER-AND-PROCEDURE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "urgent preservation workflow",
+        "FATA interface verification",
+        "platform/payment attribution depth"
+      ],
+      "RISK-IF-MISCLASSIFIED": "lost evidence, false actor attribution or privacy harm",
+      "RECOMMENDED-ACTION": "expand current specialist plus dedicated workflow after Live"
+    },
+    {
+      "COVERAGE-ID": "CR-006",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Privacy and media offences",
+      "CURRENT-OWNER": "Cyber/Document/Privacy specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md",
+        "12-CRIMINAL-PERSONS-PROPERTY-ECONOMIC-OFFENCES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "DIGITAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current platform/regulator rules",
+        "public-interest defenses",
+        "removal/preservation balance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "speech/privacy and evidence harm",
+      "RECOMMENDED-ACTION": "specialist Human review and current-law retrieval"
+    },
+    {
+      "COVERAGE-ID": "CR-007",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Public-official and professional offences",
+      "CURRENT-OWNER": "Public-Official/Legal-Professions + Criminal owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md",
+        "12-CRIMINAL-PERSONS-PROPERTY-ECONOMIC-OFFENCES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "PROFESSIONAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "disciplinary/criminal coordination",
+        "immunity/competence variants",
+        "current rules"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong forum or protected-role treatment",
+      "RECOMMENDED-ACTION": "procedure registry and role-specific reviewers"
+    },
+    {
+      "COVERAGE-ID": "CR-008",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Military, police, clergy and special-status offences/jurisdiction",
+      "CURRENT-OWNER": "Military/Police/Special-Status specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "15-MILITARY-POLICE-SECURITY-CLERGY-SPECIAL-STATUS.md",
+        "11-CRIMINAL-ROUTER-AND-PROCEDURE.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current special competence",
+        "nonpublic procedure",
+        "specialist Live review"
+      ],
+      "RISK-IF-MISCLASSIFIED": "severe jurisdiction/liberty harm",
+      "RECOMMENDED-ACTION": "mandatory military reviewer; fail closed"
+    },
+    {
+      "COVERAGE-ID": "CR-009",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Evidence, attribution and intent",
+      "CURRENT-OWNER": "Criminal + Evidence owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md",
+        "11-CRIMINAL-ROUTER-AND-PROCEDURE.md",
+        "12-CRIMINAL-PERSONS-PROPERTY-ECONOMIC-OFFENCES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "Live factual ambiguity",
+        "special evidence rules",
+        "Human oracle"
+      ],
+      "RISK-IF-MISCLASSIFIED": "unsupported guilt or defense conclusion",
+      "RECOMMENDED-ACTION": "adversarial and counter-evidence gold cases"
+    },
+    {
+      "COVERAGE-ID": "CR-010",
+      "DOMAIN": "Criminal law",
+      "SUBDOMAIN": "Digital evidence",
+      "CURRENT-OWNER": "Evidence + Cyber specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md",
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "device/platform-specific acquisition",
+        "tool validation",
+        "Live chain of custody"
+      ],
+      "RISK-IF-MISCLASSIFIED": "authenticity/meaning/actor conflation",
+      "RECOMMENDED-ACTION": "dedicated workflow and forensic method tests"
+    },
+    {
+      "COVERAGE-ID": "SE-001",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Medical and forensic medicine",
+      "CURRENT-OWNER": "Medical/Forensic specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md",
+        "references/expert-medical-traffic.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static methodology",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "STRONG-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current medical regulations",
+        "actual report/raw-data review",
+        "specialist Human acceptance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "health, causation or compensation harm",
+      "RECOMMENDED-ACTION": "Expert Engine plus medical reviewer"
+    },
+    {
+      "COVERAGE-ID": "SE-002",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Diyat, arsh and injury valuation",
+      "CURRENT-OWNER": "Medical/Diyat specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md",
+        "05-LEGAL-DRAFTING-OUTPUT-CITATION-AUDIT.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static constraints",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "STRONG-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current annual rates",
+        "verified medical percentage",
+        "Live calculations"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invented percentage or amount",
+      "RECOMMENDED-ACTION": "rate adapter, calculation workflow, mandatory review"
+    },
+    {
+      "COVERAGE-ID": "SE-003",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Disability and service-related medical status",
+      "CURRENT-OWNER": "Medical + Social-Security/Military owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md",
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "15-MILITARY-POLICE-SECURITY-CLERGY-SPECIAL-STATUS.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 cross-domain",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "STRONG-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "regime-specific criteria",
+        "commission procedure",
+        "current tables"
+      ],
+      "RISK-IF-MISCLASSIFIED": "benefit/status denial",
+      "RECOMMENDED-ACTION": "regime discriminator and specialist review"
+    },
+    {
+      "COVERAGE-ID": "SE-004",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Traffic and accident reconstruction",
+      "CURRENT-OWNER": "Medical/Traffic specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md",
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "PARTIAL-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "reconstruction method registry",
+        "raw vehicle/scene data",
+        "road/vehicle dynamics specialty"
+      ],
+      "RISK-IF-MISCLASSIFIED": "false technical causation or legal attribution",
+      "RECOMMENDED-ACTION": "CREATE-WORKFLOW-ONLY now; specialist owner after evidence"
+    },
+    {
+      "COVERAGE-ID": "SE-005",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Cross-domain expert evidence",
+      "CURRENT-OWNER": "Expert evidence controls embedded in v1.2.2",
+      "CURRENT-SOURCE/REFERENCE": [
+        "16-MEDICAL-FORENSIC-DIYAT-TRAFFIC-EXPERTISE.md",
+        "04-CASE-FACT-EVIDENCE-DIGITAL.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static controls",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "STRONG-STATIC",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "independent method registry",
+        "qualification verification",
+        "specialist Human oracles"
+      ],
+      "RISK-IF-MISCLASSIFIED": "expert conclusion substitutes legal analysis",
+      "RECOMMENDED-ACTION": "promote to cross-domain governance engine"
+    },
+    {
+      "COVERAGE-ID": "SE-006",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Construction, municipal, urban planning and land use",
+      "CURRENT-OWNER": "Civil/Property + Administrative owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "ENGINEERING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "municipal commissions",
+        "local plans/bylaws",
+        "engineering standards"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong commission, permit or property remedy",
+      "RECOMMENDED-ACTION": "top specialist priority after venue/source foundations"
+    },
+    {
+      "COVERAGE-ID": "SE-007",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Agriculture",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "AGRONOMY-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "agriculture owner",
+        "licensing/land interfaces",
+        "official source adapter"
+      ],
+      "RISK-IF-MISCLASSIFIED": "land, production or license harm",
+      "RECOMMENDED-ACTION": "combine with land/water/natural-resources specialist program"
+    },
+    {
+      "COVERAGE-ID": "SE-008",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Natural resources",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "LAND/FORESTRY-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "specialist owner",
+        "Article 56/commission routes",
+        "maps and technical evidence"
+      ],
+      "RISK-IF-MISCLASSIFIED": "land loss or wrong administrative route",
+      "RECOMMENDED-ACTION": "high-priority specialist using FRW adapter"
+    },
+    {
+      "COVERAGE-ID": "SE-009",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Water",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "HYDROLOGY-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "water rights owner",
+        "Ministry procedure",
+        "well/allocation evidence"
+      ],
+      "RISK-IF-MISCLASSIFIED": "resource/right and penalty harm",
+      "RECOMMENDED-ACTION": "land-water-natural-resources owner plus MOE adapter"
+    },
+    {
+      "COVERAGE-ID": "SE-010",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Environment",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "ENVIRONMENTAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "environment owner",
+        "EIA/permit rules",
+        "technical standards"
+      ],
+      "RISK-IF-MISCLASSIFIED": "irreversible environmental or project harm",
+      "RECOMMENDED-ACTION": "high-priority specialist using DOE adapter"
+    },
+    {
+      "COVERAGE-ID": "SE-011",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Energy and electricity",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "ENGINEERING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "energy owner",
+        "tariff/license rules",
+        "regulatory dispute routes"
+      ],
+      "RISK-IF-MISCLASSIFIED": "stale tariff or regulator conclusion",
+      "RECOMMENDED-ACTION": "sector cluster after MOE adapter"
+    },
+    {
+      "COVERAGE-ID": "SE-012",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Oil and gas",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "PETROLEUM/ENGINEERING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "sector owner",
+        "contract/regulatory regimes",
+        "restricted/access-limited materials"
+      ],
+      "RISK-IF-MISCLASSIFIED": "high-value regulatory/contract harm",
+      "RECOMMENDED-ACTION": "specialist program using MOP adapter evidence"
+    },
+    {
+      "COVERAGE-ID": "SE-013",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Mining",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "GEOLOGY/MINING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "mining owner",
+        "license/royalty rules",
+        "official adapter"
+      ],
+      "RISK-IF-MISCLASSIFIED": "license, land or royalty harm",
+      "RECOMMENDED-ACTION": "sector cluster; verify MIMT source"
+    },
+    {
+      "COVERAGE-ID": "SE-014",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Telecommunications",
+      "CURRENT-OWNER": "Router + Cyber specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "13-FORGERY-CYBER-DOCUMENT-PRIVACY-MEDIA-IP.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "TELECOM-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "telecom owner",
+        "CRA resolutions/licenses",
+        "consumer/privacy intersections"
+      ],
+      "RISK-IF-MISCLASSIFIED": "regulatory/privacy/service harm",
+      "RECOMMENDED-ACTION": "CRA adapter then specialist decision"
+    },
+    {
+      "COVERAGE-ID": "SE-015",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Aviation",
+      "CURRENT-OWNER": "Civil/Contract Router with handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "AVIATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "aviation owner",
+        "CAA rules/versioning",
+        "international/domestic boundaries"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong liability, forum or safety rule",
+      "RECOMMENDED-ACTION": "CAA adapter and transport specialist cluster"
+    },
+    {
+      "COVERAGE-ID": "SE-016",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Maritime",
+      "CURRENT-OWNER": "Civil/Commercial Router with handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "MARITIME-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "maritime owner",
+        "convention status/version",
+        "special claims/limits"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong convention, limit or forum",
+      "RECOMMENDED-ACTION": "PMO adapter and transport specialist cluster"
+    },
+    {
+      "COVERAGE-ID": "SE-017",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Logistics and road transport",
+      "CURRENT-OWNER": "Contract/Commercial Router with handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "TRANSPORT-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "road regulator rules",
+        "carrier licenses/liability",
+        "official adapter unverified"
+      ],
+      "RISK-IF-MISCLASSIFIED": "carrier liability or licensing error",
+      "RECOMMENDED-ACTION": "transport cluster and RMTO verification"
+    },
+    {
+      "COVERAGE-ID": "SE-018",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Cultural heritage",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "ARCHAEOLOGY/CONSERVATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "heritage owner",
+        "listing/protection procedure",
+        "technical conservation evidence"
+      ],
+      "RISK-IF-MISCLASSIFIED": "irreversible heritage/property harm",
+      "RECOMMENDED-ACTION": "specialist candidate using MCTH adapter"
+    },
+    {
+      "COVERAGE-ID": "SE-019",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Sports",
+      "CURRENT-OWNER": "Administrative/Contract Router with handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md",
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "SPORT/MEDICAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "federation rules",
+        "disciplinary/arbitration route",
+        "official source"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong internal remedy or eligibility result",
+      "RECOMMENDED-ACTION": "keep Partial; specialist/source audit backlog"
+    },
+    {
+      "COVERAGE-ID": "SE-020",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Insurance regulation",
+      "CURRENT-OWNER": "Router + Banking/Contract owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "ACTUARIAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "Council regulations",
+        "licensing/sanction procedure",
+        "actuarial method governance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "regulatory/coverage harm",
+      "RECOMMENDED-ACTION": "high-priority insurance owner plus adapter"
+    },
+    {
+      "COVERAGE-ID": "SE-021",
+      "DOMAIN": "Specialist regulated and sectoral law",
+      "SUBDOMAIN": "Capital-market regulation",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md",
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "OFFICIAL-SOURCE-IDENTIFIED-NOT-INTEGRATED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "FINANCIAL-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "regulatory owner",
+        "rule-version graph",
+        "disciplinary/enforcement forums"
+      ],
+      "RISK-IF-MISCLASSIFIED": "market/investor and sanction harm",
+      "RECOMMENDED-ACTION": "top regulated-sector priority"
+    },
+    {
+      "COVERAGE-ID": "EN-001",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "Civil enforcement",
+      "CURRENT-OWNER": "Enforcement specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "03-STAGE-JURISDICTION-DEADLINES-REMEDIES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "VALUATION/ACCOUNTING-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current channels/forms",
+        "Live asset data",
+        "Human acceptance"
+      ],
+      "RISK-IF-MISCLASSIFIED": "unexecutable judgment or wrongful seizure",
+      "RECOMMENDED-ACTION": "enforcement preflight workflow and Live cases"
+    },
+    {
+      "COVERAGE-ID": "EN-002",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "Registration enforcement",
+      "CURRENT-OWNER": "Registration/Enforcement specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "03-STAGE-JURISDICTION-DEADLINES-REMEDIES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "VALUATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current SSAA procedure",
+        "portal behavior",
+        "special objections"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrong enforcement route or asset action",
+      "RECOMMENDED-ACTION": "SSAA adapter and venue records"
+    },
+    {
+      "COVERAGE-ID": "EN-003",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "Third-party debt attachment, asset tracing and priority",
+      "CURRENT-OWNER": "Enforcement specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "09-COMMERCIAL-COMPANY-CHECK-BANKING-INSOLVENCY.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "ACCOUNTING/VALUATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "live asset ownership",
+        "priority collisions",
+        "third-party data access"
+      ],
+      "RISK-IF-MISCLASSIFIED": "wrongful attachment or lost priority",
+      "RECOMMENDED-ACTION": "Matter graph ownership controls and gold cases"
+    },
+    {
+      "COVERAGE-ID": "EN-004",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "Exempt assets, settlement and payment state",
+      "CURRENT-OWNER": "Enforcement/Settlement specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "STRONG-STATIC",
+      "EXPERT-COVERAGE": "VALUATION-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current exemptions",
+        "payment verification",
+        "longitudinal settlement state"
+      ],
+      "RISK-IF-MISCLASSIFIED": "unlawful seizure or duplicate recovery",
+      "RECOMMENDED-ACTION": "longitudinal state implementation"
+    },
+    {
+      "COVERAGE-ID": "EN-005",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "ADR and settlement",
+      "CURRENT-OWNER": "ADR/Contract specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "07-CONTRACTS-PROPERTY-OBLIGATIONS-DAMAGES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2-D3 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "REQUIRED",
+      "KNOWN-GAPS": [
+        "authority/consent verification",
+        "performance monitoring",
+        "tax/regulatory effects"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid or unenforceable settlement",
+      "RECOMMENDED-ACTION": "settlement workflow and execution-state graph"
+    },
+    {
+      "COVERAGE-ID": "EN-006",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "Urgent relief and protective/interim measures",
+      "CURRENT-OWNER": "Civil/Criminal/Enforcement owners",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "03-STAGE-JURISDICTION-DEADLINES-REMEDIES.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D3 static",
+      "PROCEDURAL-COVERAGE": "STRONG-STATIC",
+      "EVIDENCE-COVERAGE": "STRONG-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "STRONG-STATIC",
+      "ENFORCEMENT-COVERAGE": "PARTIAL-STATIC",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current venue/channel",
+        "security/tariff requirements",
+        "Live emergency behavior"
+      ],
+      "RISK-IF-MISCLASSIFIED": "irreversible loss or abusive restraint",
+      "RECOMMENDED-ACTION": "urgent workflow with mandatory Human gate"
+    },
+    {
+      "COVERAGE-ID": "EN-007",
+      "DOMAIN": "Enforcement, post-judgment and ADR",
+      "SUBDOMAIN": "Cross-border enforcement",
+      "CURRENT-OWNER": "Router / professional handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "17-ENFORCEMENT-REGISTRATION-ADR-URGENT-RELIEF.md",
+        "02-LEGAL-ONTOLOGY-ROUTER-PIPELINE-DEPTH.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "ROUTE-ONLY",
+      "EXPERT-COVERAGE": "FOREIGN-LAW-AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "recognition/treaty owner",
+        "foreign process",
+        "currency/sanctions/asset barriers"
+      ],
+      "RISK-IF-MISCLASSIFIED": "illusory enforcement strategy",
+      "RECOMMENDED-ACTION": "specialist handoff and dedicated benchmark"
+    },
+    {
+      "COVERAGE-ID": "CP-001",
+      "DOMAIN": "Constitutional and public-law foundations",
+      "SUBDOMAIN": "Constitutional structure",
+      "CURRENT-OWNER": "Router / public-law handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "00-IRAN-LEGAL-DIRECTOR-CORE.md",
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "constitutional owner",
+        "institutional remedy limits",
+        "Human rights/public law oracle"
+      ],
+      "RISK-IF-MISCLASSIFIED": "false remedy or institutional claim",
+      "RECOMMENDED-ACTION": "public-law specialist; conservative handoff"
+    },
+    {
+      "COVERAGE-ID": "CP-002",
+      "DOMAIN": "Constitutional and public-law foundations",
+      "SUBDOMAIN": "Public rights and freedoms",
+      "CURRENT-OWNER": "Router / public-law handoff",
+      "CURRENT-SOURCE/REFERENCE": [
+        "00-IRAN-LEGAL-DIRECTOR-CORE.md",
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md"
+      ],
+      "STATUS": "ROUTE-ONLY",
+      "DEPTH": "D0-D1",
+      "PROCEDURAL-COVERAGE": "ROUTE-ONLY",
+      "EVIDENCE-COVERAGE": "GENERIC-ONLY",
+      "SOURCE-AUTHORITY-COVERAGE": "LIMITED",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "rights owner",
+        "remedy/justiciability analysis",
+        "sensitive-context safeguards"
+      ],
+      "RISK-IF-MISCLASSIFIED": "fundamental-rights or safety harm",
+      "RECOMMENDED-ACTION": "mandatory Human handoff; later specialist"
+    },
+    {
+      "COVERAGE-ID": "CP-003",
+      "DOMAIN": "Constitutional and public-law foundations",
+      "SUBDOMAIN": "Administrative legality and institutional competence",
+      "CURRENT-OWNER": "Administrative/Public-Official specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md",
+        "14-PUBLIC-OFFICIAL-JUDICIARY-LEGAL-PROFESSIONS.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D2 static",
+      "PROCEDURAL-COVERAGE": "PARTIAL-STATIC",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "GENERIC-GATED",
+      "DRAFTING-COVERAGE": "PARTIAL-STATIC",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "AS-NEEDED",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "current institutional structure",
+        "delegation chain",
+        "special forums"
+      ],
+      "RISK-IF-MISCLASSIFIED": "challenge to wrong act/body",
+      "RECOMMENDED-ACTION": "authority graph for issuer/competence"
+    },
+    {
+      "COVERAGE-ID": "CP-004",
+      "DOMAIN": "Constitutional and public-law foundations",
+      "SUBDOMAIN": "Delegated rulemaking and public-authority limits",
+      "CURRENT-OWNER": "Administrative specialist",
+      "CURRENT-SOURCE/REFERENCE": [
+        "01-SOURCE-AUTHORITY-TEMPORAL-VALIDITY.md",
+        "10-LABOR-SOCIAL-SECURITY-ADMIN-TAX-CUSTOMS.md"
+      ],
+      "STATUS": "PARTIAL",
+      "DEPTH": "D1-D2",
+      "PROCEDURAL-COVERAGE": "LIMITED",
+      "EVIDENCE-COVERAGE": "PARTIAL-STATIC",
+      "SOURCE-AUTHORITY-COVERAGE": "PARTIAL-STATIC",
+      "DRAFTING-COVERAGE": "LIMITED",
+      "ENFORCEMENT-COVERAGE": "LIMITED",
+      "EXPERT-COVERAGE": "NONE-PROVEN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "delegation-chain graph",
+        "legal-effect research by authority family",
+        "current issuer competence"
+      ],
+      "RISK-IF-MISCLASSIFIED": "invalid hierarchy or ultra-vires conclusion",
+      "RECOMMENDED-ACTION": "authority/citator graph and Human public-law review"
+    },
+    {
+      "COVERAGE-ID": "CP-005",
+      "DOMAIN": "Constitutional and public-law foundations",
+      "SUBDOMAIN": "Special bodies and commissions not otherwise enumerated",
+      "CURRENT-OWNER": "No proven complete owner",
+      "CURRENT-SOURCE/REFERENCE": [
+        "18-LEGAL-COVERAGE-SOURCE-MANIFEST.md"
+      ],
+      "STATUS": "UNKNOWN-NEEDS-AUDIT",
+      "DEPTH": "UNKNOWN",
+      "PROCEDURAL-COVERAGE": "NONE-PROVEN",
+      "EVIDENCE-COVERAGE": "NONE-PROVEN",
+      "SOURCE-AUTHORITY-COVERAGE": "NONE-PROVEN",
+      "DRAFTING-COVERAGE": "NONE-PROVEN",
+      "ENFORCEMENT-COVERAGE": "NONE-PROVEN",
+      "EXPERT-COVERAGE": "UNKNOWN",
+      "LIVE-SOURCE-DEPENDENCY": "CRITICAL",
+      "KNOWN-GAPS": [
+        "finite institution inventory",
+        "competence and appeal routes",
+        "official publication paths"
+      ],
+      "RISK-IF-MISCLASSIFIED": "silent venue omission",
+      "RECOMMENDED-ACTION": "normalized backlog item; expand only when a matter identifies a material commission"
+    }
+  ],
+  "runtimeVersion": "2.0.0-rc2",
+  "priorArchitectureSchemaVersion": "2.0-spec-1",
+  "runtimeNote": "The stale ARCHITECTURE-SPECIFICATION-ONLY package status was corrected. No FULL-SPECIALIST status was manufactured; 57 Partial, 22 Route-only and 1 Unknown remain evidence-bounded."
+}

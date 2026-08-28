@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/docket-event.schema.json",
+  "title": "Iran Legal docket-event record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "docket_event_id": {
+      "type": "string",
+      "pattern": "^DOCKET-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MATTER-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "Filing",
+        "Service",
+        "Hearing",
+        "DeadlineTrigger",
+        "Decision",
+        "Payment",
+        "Other"
+      ]
+    },
+    "event_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "source_document_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "source_status": {
+      "type": "string",
+      "enum": [
+        "Verified",
+        "Pending",
+        "Conflicted"
+      ]
+    },
+    "deadline_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9-]{2,63}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "owner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Open",
+        "Verified",
+        "Superseded",
+        "Blocked"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "docket_event_id",
+    "case_id",
+    "matter_id",
+    "event_type",
+    "event_date",
+    "source_document_ids",
+    "source_status",
+    "deadline_ids",
+    "owner_id",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Open->Verified|Blocked|Superseded",
+    "changed service evidence supersedes dependent deadline state"
+  ],
+  "x-cross-reference-rules": [
+    "matter/documents/deadlines share case_id",
+    "a deadline trigger requires verified source and applicable current rule"
+  ],
+  "x-failure-codes": [
+    "DOCKET-SOURCE-PENDING",
+    "DOCKET-DATE-CONFLICT",
+    "DOCKET-DEADLINE-STALE"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "docket_event_id": "DOCKET-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "matter_id": "MATTER-DEMO-001",
+      "event_type": "Service",
+      "event_date": null,
+      "source_document_ids": [
+        "DOC-DEMO-001"
+      ],
+      "source_status": "Pending",
+      "deadline_ids": [],
+      "owner_id": "OWNER-PROCEDURE",
+      "status": "Open"
+    }
+  ]
+}

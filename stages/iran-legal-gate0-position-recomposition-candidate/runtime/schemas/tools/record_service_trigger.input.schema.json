@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "properties": {
+    "trigger_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "trigger_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "source_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "trigger_date",
+    "trigger_type",
+    "description",
+    "source_record_ids",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

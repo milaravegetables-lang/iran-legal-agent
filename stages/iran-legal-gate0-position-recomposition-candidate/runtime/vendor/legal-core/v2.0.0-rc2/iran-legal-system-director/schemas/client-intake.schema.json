@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/client-intake.schema.json",
+  "title": "Iran Legal client-intake record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "client_intake_id": {
+      "type": "string",
+      "pattern": "^INTAKE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "requesting_entity_id": {
+      "type": "string",
+      "pattern": "^ENTITY-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "requested_scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "adverse_entity_labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "urgency_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "identity_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Verified",
+        "Conflicted"
+      ]
+    },
+    "capacity_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Verified",
+        "Conflicted"
+      ]
+    },
+    "consent_status": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Recorded",
+        "Withdrawn"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Open",
+        "Blocked",
+        "ReadyForConflictCheck",
+        "Closed"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "client_intake_id",
+    "case_id",
+    "requesting_entity_id",
+    "requested_scope",
+    "adverse_entity_labels",
+    "urgency_flags",
+    "identity_status",
+    "capacity_status",
+    "consent_status",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Open->Blocked|ReadyForConflictCheck|Closed",
+    "ReadyForConflictCheck requires identity, capacity and consent review"
+  ],
+  "x-cross-reference-rules": [
+    "requesting_entity_id shares case_id",
+    "adverse labels are search inputs, not verified identity"
+  ],
+  "x-failure-codes": [
+    "INTAKE-IDENTITY-PENDING",
+    "INTAKE-CAPACITY-PENDING",
+    "INTAKE-CONSENT-PENDING"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "client_intake_id": "INTAKE-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "requesting_entity_id": "ENTITY-DEMO-001",
+      "requested_scope": [
+        "initial legal assessment"
+      ],
+      "adverse_entity_labels": [
+        "طرف مقابل نمونه"
+      ],
+      "urgency_flags": [],
+      "identity_status": "Pending",
+      "capacity_status": "Pending",
+      "consent_status": "Pending",
+      "status": "Open"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "STAGE": "IRAN-LEGAL-GATE0-POSITION-RECOMPOSITION-001",
+  "CORRECTIVE_SUCCESSOR": "IRAN-LEGAL-GATE0-POSITION-RECOMPOSITION-001-CS1",
+  "PRIOR_STAGE": "IRAN-LEGAL-HERMETIC-CANDIDATE-VERIFICATION-001",
+  "MODE": "Apply",
+  "generated_at": "2026-08-27T22:50:19+02:00",
+  "RECONCILIATION_ARCHITECTURE": "C - bounded Position recomposition onto accepted Routing semantic baseline with hermetic Git verification",
+  "EXECUTION_BASELINE": {
+    "name": "Iran Legal Agent Runtime",
+    "version": "0.3.0-rc2",
+    "identity_verified_from": "actual archive content and registry counts, not filename",
+    "archive_path": "C:\\Users\\milad\\Downloads\\iran-legal-agent-runtime-v0.3.0-rc2-source.zip",
+    "archive_sha256": "530dfcb86117ac9f7fb2c863e11b84a242edae4cb70821416e2eb1f8fa1015e6",
+    "archive_member_count": 256,
+    "runtime_tree_sha256": "8d0c9a17a8e67eb4d4d868d2237be0456670b031a68489048323f73f92da14fc",
+    "runtime_file_count": 256,
+    "preservation": "BYTE_IDENTICAL",
+    "legal_core_version": "2.0.0-rc2",
+    "legal_core_hash": "2db96ab460d14944b1f05e4c07e4290a1fe62bc36d8d559a1ef07254b1ad2053"
+  },
+  "PROTOTYPE_STATUS": {
+    "path": "runtime/engine (Cursor workspace)",
+    "role": "historical prototype and defect source only",
+    "is_execution_baseline": false,
+    "replaced_full_runtime": false
+  },
+  "CANDIDATE": {
+    "root": "stages/iran-legal-gate0-position-recomposition-candidate",
+    "tree_sha256": "61b045244b609c55d27524bd53a5e05b66042b4198f3aa3508e847315f0f985e",
+    "file_count": 292,
+    "file_count_rule": {
+      "description": "regular files under the candidate root, excluding caches, runtime data, compiled/database artifacts, and the manifest itself",
+      "excluded_path_parts": [
+        ".pytest_cache",
+        "__pycache__",
+        "private-data"
+      ],
+      "excluded_suffixes": [
+        ".pyc",
+        ".pyo",
+        ".sqlite3",
+        ".sqlite3-journal"
+      ],
+      "self_excluded_names": [
+        "RECONCILIATION-MANIFEST.json",
+        "ROUTING-MANIFEST.json"
+      ],
+      "self_exclusion_reason": "the manifest declares the hash and count of the tree it describes; including itself would never converge",
+      "hash_algorithm": "sha256 over sorted '<relative-posix-path>:<file-sha256>' lines joined by newline"
+    },
+    "isolated": true,
+    "mutations_applied": 1,
+    "mutation_input": "accepted-main@b759e8a2c43b22936056bf280256854919f4ca59 + six semantic donor blobs@997cc5b6e72148f9e55a255a134a8de4deacc4f0"
+  },
+  "REGISTRY_IDENTITY": {
+    "tool_contract_count": 58,
+    "tool_contract_records": 58,
+    "tool_ids_sha256": "c1ef63af4b7942e225b2c3b3eaff84154c879e46f40b4d48be1278584dd91f50",
+    "interface_freeze_runtime_tool_count": 58,
+    "workflow_registry_count": 48,
+    "runtime_source_adapter_count": 38,
+    "runtime_source_adapter_records": 38,
+    "runtime_live_adapter_count": 0,
+    "core_source_adapter_count": 38,
+    "core_source_adapter_records": 38
+  },
+  "PERSISTENCE": {
+    "architecture": "SQLite (versioned migrations)",
+    "migrations": [
+      "001_initial.sql",
+      "002_source_watch_identity.sql"
+    ],
+    "json_backport_performed": false
+  },
+  "SOURCE_BASELINE_BINDING": {
+    "BINDING_STATUS": "BOUND",
+    "project_instructions_sha256": "41415241ba690b359a2b28b8839f27cdb0f7258501ec382539b8ae833048b08d",
+    "sources_verified": "20/20",
+    "manifest_sha256": "cbe4a3d47b6087b406c643ad496fd4e4d1e13de96dc95a65ce9f945acd850e40",
+    "workflow_evidence_map_sha256": "39a527357649fb29fc608f04018996ef0db05e1cd327ca633dd7da3793dd0b56",
+    "conflicts_recorded": [],
+    "sources_replaced_with_older_copies": 0
+  },
+  "WORKFLOW_REGISTRY": {
+    "count": 48,
+    "registry_sha256": "39402c8b806d03449cf900d5cdd5ba072e902665b06d9c4c1e0c091fb719c41b",
+    "classification_counts": {
+      "PARTIALLY_SUPPORTED": 17,
+      "SUPPORTED": 31
+    },
+    "rewritten": 0,
+    "generated_to_reach_count": 0
+  },
+  "ADAPTER_AUTHORIZATION": {
+    "adapter_records": 38,
+    "runtime_verified_live": 0,
+    "policy": "adapter existence is not authorization and not live acceptance; all fail closed"
+  },
+  "CONTROLLED_LEGAL_INFERENCE": {
+    "transplanted": true,
+    "scope": "gap-only: counter-hypothesis requirement, confidence calibration, explicit INFERENCE/NOT_ASSESSED labelling",
+    "mechanism": "governed path: proposal -> policy -> audited execution -> audit event -> result",
+    "adds_tool_to_frozen_surface": false,
+    "can_promote_inference_to_fact": false,
+    "consequentiality_decided_by": "runtime policy (consequentiality.py); caller input is a hint that cannot weaken safeguards",
+    "confidence_decided_by": "runtime calibration (calibration.py); caller input is never authoritative and can only lower",
+    "emits_run_id": true,
+    "emits_audit_event": true,
+    "gate_reachable_without_audit": false
+  },
+  "CURSOR_INTEGRATION": {
+    "skill_path": ".cursor/skills/iran-legal-system-director/SKILL.md",
+    "skill_modified": false,
+    "agent_path": ".cursor/agents/iran-legal-agent.md",
+    "agent_modified": true,
+    "agent_change": "CS1: removed the obsolete prototype-era 'no 58 tools' claim that contradicted the verified full-runtime binding; retargeted candidate root to CS1; documented that consequentiality and confidence are runtime-decided",
+    "self_contradictory_runtime_claims": 0,
+    "duplicate_skills": 0,
+    "duplicate_agents": 0,
+    "targets_full_runtime": true,
+    "retains_read_only_fallback": true,
+    "references_prototype_cli": false,
+    "agent_sha256": "e5e3864fb0a082181be74f6776a9d2405562705ee76dde1b35da19a2f5c03089"
+  },
+  "UNTOUCHED_AUTHORITATIVE_LAYERS": {
+    "iran-legal-project-instructions-v2.0.0-rc2.md": "41415241ba690b359a2b28b8839f27cdb0f7258501ec382539b8ae833048b08d",
+    "runtime/current-source-manifest.json": "cbe4a3d47b6087b406c643ad496fd4e4d1e13de96dc95a65ce9f945acd850e40",
+    "runtime/workflow-evidence-map.json": "39a527357649fb29fc608f04018996ef0db05e1cd327ca633dd7da3793dd0b56",
+    ".cursor/skills/iran-legal-system-director/SKILL.md": "a6961d3d667fa2376b268c3513796601e6c6eec79e141a6003a226da4ee69e4b"
+  },
+  "WORKFLOW_ROUTING": {
+    "policy_version": "1.1.0",
+    "stage": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
+    "index_path": "reconciliation/routing-index.json",
+    "adds_workflow_records": false,
+    "uses_baseline_keyword_matcher_for_auto": false,
+    "explicit_ids_submitted_to_select_workflows": true,
+    "generic_action_establishes_contract_domain": false,
+    "positive_contract_domain_required": true
+  },
+  "BOUNDARIES_NOT_CROSSED": [
+    "no MCP built",
+    "no ChatGPT plugin built",
+    "no new source adapter",
+    "no new workflow record",
+    "no Legal Reasoning Engine expansion",
+    "no Client Registry",
+    "no litigation operations",
+    "no cloud infrastructure",
+    "no JSON backport of SQLite persistence",
+    "no external/high-impact action reachable"
+  ],
+  "PENDING": [
+    "actual-model acceptance (Model Provider default is none)",
+    "official Iranian source live access (all 38 adapters fail closed)",
+    "human legal acceptance",
+    "live Cursor workspace subagent acceptance"
+  ],
+  "generated_at_policy": "deterministic accepted-parent commit timestamp; no time-dependent manifest builder",
+  "ROUTING_BASELINE_PROVENANCE": {
+    "STAGE": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001",
+    "CORRECTIVE_SUCCESSOR": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
+    "FAILED_PREDECESSOR": "14994a690a703666a952030b7993e696ac95cb4f91db58e0745c446592673918",
+    "FROZEN_CS1_INPUT": "b65c87607ce556ed7b39b24eec25797c5abf329aaaeb67905d172968d2335e3b",
+    "PRIOR_STAGE": "IRAN-LEGAL-BASELINE-RECONCILIATION-001-CS1"
+  },
+  "PARENT_ACCEPTED_MAIN_COMMIT": "b759e8a2c43b22936056bf280256854919f4ca59",
+  "VERIFICATION_SUBSTRATE": {
+    "stage": "IRAN-LEGAL-HERMETIC-CANDIDATE-VERIFICATION-001",
+    "commit": "b759e8a2c43b22936056bf280256854919f4ca59",
+    "status": "PASS_FROZEN"
+  },
+  "SEMANTIC_BASELINE": {
+    "stage": "IRAN-LEGAL-WORKFLOW-ROUTING-COMPLETENESS-001-CS1",
+    "tree_sha256": "2fc1662d928c5d248025ea409a9e135da8251b2556808188f625bd5f0d43cd13",
+    "file_count": 287
+  },
+  "FAILED_POSITION_DONOR": {
+    "family": "IRAN-LEGAL-ELEMENT-BURDEN-POSITION-KERNEL-001",
+    "commit": "997cc5b6e72148f9e55a255a134a8de4deacc4f0",
+    "status": "FAIL_CLOSED_ATTEMPT_CEILING_EXHAUSTED",
+    "role": "READ_ONLY_SIX_FILE_SEMANTIC_DONOR_ONLY",
+    "promotion_allowed": false
+  },
+  "ATTEMPT": "Corrective Successor",
+  "ORIGINAL_FAILURE": "Inherited Routing manifest candidate identity remained 287-file Routing identity after valid six-file Position recomposition",
+  "POSITION_RECOMPOSITION": {
+    "semantic_file_count": 6,
+    "semantic_files": [
+      {
+        "path": "reconciliation/src/iran_legal_reconciliation/position_kernel/__init__.py",
+        "git_blob_oid": "3cd047c42fd1b4d560a27ac99dafbb9818a859dc",
+        "sha256": "f57ed07189bfaa493a8e60c376d92412f8bca75705a802e3fea96ccf94c062ab"
+      },
+      {
+        "path": "reconciliation/src/iran_legal_reconciliation/position_kernel/contracts.py",
+        "git_blob_oid": "7d4fd0920653cc94f38fa18ab6cc084a427596dd",
+        "sha256": "dbc208f34a376b585dbca99085c2155efc57ecbeeb4d97a2190e5129eac149b7"
+      },
+      {
+        "path": "reconciliation/src/iran_legal_reconciliation/position_kernel/engine.py",
+        "git_blob_oid": "d2ca7a424f3c94d4d7c2d9d116ca6a69bc682ca0",
+        "sha256": "226d81e1eee86c1b2624bdd5378d2b76978c9c1f83ee1b344db7d6e1e954928a"
+      },
+      {
+        "path": "reconciliation/src/iran_legal_reconciliation/position_kernel/state.py",
+        "git_blob_oid": "58a155a456163b66ce7344f3ea2c4ee9f4185889",
+        "sha256": "ff13838b71255bd445fa999ae4d6053c576e43337220fa4a57e947bb1d137c19"
+      },
+      {
+        "path": "reconciliation/src/iran_legal_reconciliation/runtime_entry.py",
+        "git_blob_oid": "9a41209f961c799600e1f35b050a24d94ea1b651",
+        "sha256": "f70f35daa0f6e62640010c09791fffe6ad2ee833b55dc0f21636374e6666924f"
+      },
+      {
+        "path": "reconciliation/tests/test_position_kernel.py",
+        "git_blob_oid": "2e6bfad3a683d2d9061dda6194692631249a3abe",
+        "sha256": "be106831e445760605a6086ce77868576b09be2dbd7b5318ca53cff1b79bcc7b"
+      }
+    ],
+    "runtime_tool_contract_delta": 0,
+    "schema_migration_delta": 0,
+    "model_provider_calls": 0,
+    "external_actions": 0,
+    "failed_manifest_builder_copied": false
+  }
+}

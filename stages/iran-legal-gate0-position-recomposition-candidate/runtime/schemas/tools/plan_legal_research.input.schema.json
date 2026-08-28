@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "question_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "jurisdiction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "authority_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "question_id",
+    "proposition",
+    "jurisdiction",
+    "as_of_date",
+    "authority_classes"
+  ],
+  "additionalProperties": false
+}

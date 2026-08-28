@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "fact_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 64
+    }
+  },
+  "required": [
+    "fact_candidates"
+  ],
+  "additionalProperties": false
+}

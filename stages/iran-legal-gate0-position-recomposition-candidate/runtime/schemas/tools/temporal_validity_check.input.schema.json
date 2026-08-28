@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "event_date_fit": {
+      "type": "boolean"
+    },
+    "procedural_date_fit": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "as_of_date",
+    "event_date_fit",
+    "procedural_date_fit"
+  ],
+  "additionalProperties": false
+}

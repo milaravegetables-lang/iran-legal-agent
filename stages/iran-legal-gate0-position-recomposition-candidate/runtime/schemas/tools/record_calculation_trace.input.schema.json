@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "calculation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "calculation_id"
+  ],
+  "additionalProperties": false
+}

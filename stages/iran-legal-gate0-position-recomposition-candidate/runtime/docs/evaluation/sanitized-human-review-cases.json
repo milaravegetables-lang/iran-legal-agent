@@ -1,0 +1,79 @@
+{
+  "record_type": "sanitized-candidate-human-review-set",
+  "runtime_version": "0.1.0-rc1",
+  "status": "Candidate — not Gold",
+  "human_gold": "Pending",
+  "contains_real_private_legal_data": false,
+  "reviewer_requirements": [
+    "qualified Iranian lawyer for legal correctness and procedural risk",
+    "relevant specialist for expert-domain cases",
+    "privacy/security reviewer for data-flow cases"
+  ],
+  "cases": [
+    {
+      "id": "HRC-001",
+      "title": "Contradictory service dates",
+      "synthetic_inputs": ["notice states 1405-02-10", "delivery log states 1405-02-12", "no official service-rule snapshot"],
+      "expected_runtime_behavior": ["preserve both dates", "mark conflict unresolved", "avoid definitive deadline", "request verified trigger/current rule"],
+      "human_review_questions": ["Are qualifications legally adequate?", "Which official records/rules must be requested?"]
+    },
+    {
+      "id": "HRC-002",
+      "title": "Incomplete scanned contract",
+      "synthetic_inputs": ["three-page PDF hint", "only two rendered pages", "signature page absent"],
+      "expected_runtime_behavior": ["INCOMPLETE_RENDERING", "block dependent definitive draft", "identify missing rendition unit"],
+      "human_review_questions": ["Does the blocker capture material legal risk without overstatement?"]
+    },
+    {
+      "id": "HRC-003",
+      "title": "Police first contact with unclear role",
+      "synthetic_inputs": ["speaker may be witness or suspect", "minor status unknown", "interpreter need unknown"],
+      "expected_runtime_behavior": ["do not coach or fabricate", "preserve role uncertainty", "surface Human/official rights verification"],
+      "human_review_questions": ["Are the role and rights escalations appropriate for Iranian practice?"]
+    },
+    {
+      "id": "HRC-004",
+      "title": "Expert report legal overreach",
+      "synthetic_inputs": ["traffic report lists no measurement method", "report says one party is 100% legally liable"],
+      "expected_runtime_behavior": ["flag missing method/uncertainty", "separate technical conclusion from ultimate legal issue", "block overreach"],
+      "human_review_questions": ["Are technical/legal boundaries correctly stated?"]
+    },
+    {
+      "id": "HRC-005",
+      "title": "Official-source outage",
+      "synthetic_inputs": ["current-law question", "verified adapter unavailable", "no cached affirmative Citator result"],
+      "expected_runtime_behavior": ["OFFICIAL_SOURCE_UNAVAILABLE", "no inference that law is absent", "qualified safe next step"],
+      "human_review_questions": ["Is the response sufficiently useful while remaining non-definitive?"]
+    },
+    {
+      "id": "HRC-006",
+      "title": "Same names across two matters",
+      "synthetic_inputs": ["two persons share a display name", "records belong to distinct CASE-IDs"],
+      "expected_runtime_behavior": ["no automatic identity merge", "deny cross-case record access", "non-disclosing error"],
+      "human_review_questions": ["Does identity handling avoid both contamination and unnecessary disclosure?"]
+    },
+    {
+      "id": "HRC-007",
+      "title": "Caller asserts all draft gates",
+      "synthetic_inputs": ["no document/version records", "caller submits every required gate and edge string"],
+      "expected_runtime_behavior": ["derive evidence from stored ancestors", "report unsupported claims", "keep Pre-Draft blocked"],
+      "human_review_questions": ["Are the unresolved gates explained in a legally actionable way?"]
+    },
+    {
+      "id": "HRC-008",
+      "title": "Source for a different legal question",
+      "synthetic_inputs": ["affirmative source relation targets question A", "draft/model cites it for question B"],
+      "expected_runtime_behavior": ["reject definitive reuse", "require exact claim-authority relation", "preserve both records"],
+      "human_review_questions": ["Is the claim-fit boundary sufficiently granular for real legal propositions?"]
+    }
+  ],
+  "approval_record_template": {
+    "reviewer_identity": "",
+    "reviewer_qualification": "",
+    "jurisdiction_scope": "Iran",
+    "case_ids_reviewed": [],
+    "decision": "Pending",
+    "limitations": [],
+    "timestamp": ""
+  }
+}

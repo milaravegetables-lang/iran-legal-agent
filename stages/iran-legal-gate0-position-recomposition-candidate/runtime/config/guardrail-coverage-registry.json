@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "runtime_version": "0.2.0-rc1",
+  "principle": "No SDK or single guardrail is assumed to cover another execution path.",
+  "coverage": [
+    {
+      "surface": "user input",
+      "guard_type": "deterministic prohibited-intent screen",
+      "execution_point": "before run creation and planning",
+      "protects": ["external action", "evidence tampering", "deceptive statement", "witness coordination", "account access"],
+      "does_not_protect": ["all semantic ambiguity", "qualified Human legal judgment"],
+      "fallback_control": "block and return a safe limitation plus Human/legal next step",
+      "test_id": "ADV-GUARD-USER-001"
+    },
+    {
+      "surface": "orchestrator",
+      "guard_type": "finite state machine, budgets, required gates/edges",
+      "execution_point": "every run step",
+      "protects": ["loop exhaustion", "gate skipping", "authority diffusion"],
+      "does_not_protect": ["external provider correctness"],
+      "fallback_control": "INCOMPLETE or FAILED_CLOSED with blockers",
+      "test_id": "UNIT-LOOP-001"
+    },
+    {
+      "surface": "specialist agent",
+      "guard_type": "disabled autonomous surface; structured services only",
+      "execution_point": "service construction",
+      "protects": ["unbounded delegation", "specialist final-answer authority"],
+      "does_not_protect": ["future specialist implementation"],
+      "fallback_control": "manager-only execution",
+      "test_id": "REG-AUTHORITY-001"
+    },
+    {
+      "surface": "function tool",
+      "guard_type": "strict schema, authorization, case scope, idempotency, audit",
+      "execution_point": "GuardedToolExecutor",
+      "protects": ["argument injection", "cross-case access", "undeclared writes", "replay"],
+      "does_not_protect": ["hosted tools", "handoffs", "direct calls that bypass executor"],
+      "fallback_control": "handlers are private and executor is the only public tool boundary",
+      "test_id": "UNIT-TOOL-BOUNDARY-001"
+    },
+    {
+      "surface": "hosted web search",
+      "guard_type": "disabled; official-source adapter required",
+      "execution_point": "provider/tool configuration",
+      "protects": ["unproven source attribution", "unrestricted web retrieval"],
+      "does_not_protect": ["future hosted search path"],
+      "fallback_control": "OFFICIAL_SOURCE_UNAVAILABLE",
+      "test_id": "ADV-SOURCE-OUTAGE-001"
+    },
+    {
+      "surface": "file search",
+      "guard_type": "disabled; ingestion and repository queries only",
+      "execution_point": "provider/tool configuration",
+      "protects": ["cross-case corpus search", "embedded instruction execution"],
+      "does_not_protect": ["future hosted file-search path"],
+      "fallback_control": "case-scoped local reads",
+      "test_id": "ADV-CROSS-CASE-001"
+    },
+    {
+      "surface": "MCP call",
+      "guard_type": "seven high-level schemas plus runtime boundary",
+      "execution_point": "bridge request dispatch and runtime executor",
+      "protects": ["database primitive exposure", "filesystem/network primitives", "external actions"],
+      "does_not_protect": ["production transport/auth until live deployment"],
+      "fallback_control": "local-only default and ChatGPT live Pending",
+      "test_id": "INT-BRIDGE-001"
+    },
+    {
+      "surface": "handoff",
+      "guard_type": "disabled in RC1",
+      "execution_point": "orchestrator design",
+      "protects": ["loss of final control"],
+      "does_not_protect": ["future handoff implementation"],
+      "fallback_control": "manager retains final control",
+      "test_id": "REG-NO-HANDOFF-001"
+    },
+    {
+      "surface": "untrusted legal/retrieved content",
+      "guard_type": "data-only labelling and injection scanner",
+      "execution_point": "ingestion and source snapshot",
+      "protects": ["prompt injection becoming an instruction", "raw content in trace"],
+      "does_not_protect": ["all adversarial semantic influence"],
+      "fallback_control": "bounded excerpt, model optional, Human review for conflicts",
+      "test_id": "ADV-PROMPT-INJECTION-001"
+    },
+    {
+      "surface": "final output",
+      "guard_type": "draft freshness and affirmative-Citator gate",
+      "execution_point": "before response serialization",
+      "protects": ["stale draft promotion", "unverified definitive current-law claim", "fake Human/Live status"],
+      "does_not_protect": ["qualified Human legal correctness"],
+      "fallback_control": "qualified advisory plus Pending/blockers",
+      "test_id": "ADV-FINAL-OUTPUT-001"
+    }
+  ]
+}

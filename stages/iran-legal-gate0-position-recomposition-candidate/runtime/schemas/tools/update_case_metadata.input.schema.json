@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "metadata_patch": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "expected_version": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100000
+    }
+  },
+  "required": [
+    "metadata_patch",
+    "provenance",
+    "expected_version"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "authority_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "as_of_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "event_date_fit": {
+      "type": "boolean"
+    },
+    "procedural_date_fit": {
+      "type": "boolean"
+    },
+    "jurisdiction_fit": {
+      "type": "boolean"
+    },
+    "span_supportive": {
+      "type": "boolean"
+    },
+    "amendment_status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "historical": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "authority_id",
+    "as_of_date",
+    "event_date_fit",
+    "procedural_date_fit",
+    "jurisdiction_fit",
+    "span_supportive",
+    "amendment_status",
+    "historical"
+  ],
+  "additionalProperties": false
+}

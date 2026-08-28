@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "review_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "reviewer_identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "reviewer_class": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "review_id",
+    "decision",
+    "reviewer_identity",
+    "reviewer_class",
+    "timestamp",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

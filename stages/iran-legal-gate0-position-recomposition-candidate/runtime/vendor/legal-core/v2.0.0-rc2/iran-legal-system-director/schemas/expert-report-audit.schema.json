@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iran-legal.example.invalid/schemas/2.0.0-rc2/expert-report-audit.schema.json",
+  "title": "Iran Legal expert-report-audit record",
+  "description": "Runtime contract schema; product persistence and live acceptance are not implied.",
+  "$comment": "Cross-record rules require the deterministic integrity validator; unknown fields are rejected.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-rc2"
+    },
+    "expert_report_audit_id": {
+      "type": "string",
+      "pattern": "^EXPAUDIT-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^CASE-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^DOC-[A-Z0-9][A-Z0-9-]{1,62}$"
+    },
+    "mission_fit": {
+      "type": "boolean"
+    },
+    "raw_data_complete": {
+      "type": "boolean"
+    },
+    "methodology_status": {
+      "type": "string",
+      "enum": [
+        "Explained",
+        "Partial",
+        "Missing",
+        "Conflicted"
+      ]
+    },
+    "uncertainty_disclosed": {
+      "type": "boolean"
+    },
+    "legal_conclusion_detected": {
+      "type": "boolean"
+    },
+    "unsupported_percentage_detected": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Ready",
+        "Qualified",
+        "Blocked"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "expert_report_audit_id",
+    "case_id",
+    "document_id",
+    "mission_fit",
+    "raw_data_complete",
+    "methodology_status",
+    "uncertainty_disclosed",
+    "legal_conclusion_detected",
+    "unsupported_percentage_detected",
+    "status"
+  ],
+  "additionalProperties": false,
+  "x-transition-rules": [
+    "Qualified->Ready|Blocked",
+    "missing method/raw data and invented percentage block reliance"
+  ],
+  "x-cross-reference-rules": [
+    "document and raw data belong to case; mission maps to expert questions"
+  ],
+  "x-failure-codes": [
+    "EXPERT-METHOD-MISSING",
+    "EXPERT-PERCENTAGE-UNSUPPORTED",
+    "EXPERT-SCOPE-EXCEEDED"
+  ],
+  "examples": [
+    {
+      "schema_version": "2.0.0-rc2",
+      "expert_report_audit_id": "EXPAUDIT-DEMO-001",
+      "case_id": "CASE-DEMO-001",
+      "document_id": "DOC-DEMO-001",
+      "mission_fit": true,
+      "raw_data_complete": false,
+      "methodology_status": "Partial",
+      "uncertainty_disclosed": true,
+      "legal_conclusion_detected": false,
+      "unsupported_percentage_detected": false,
+      "status": "Qualified"
+    }
+  ]
+}

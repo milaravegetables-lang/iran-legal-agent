@@ -1,0 +1,27 @@
+{
+  "runtime_version": "v0.3.0-rc1",
+  "baseline_runtime_version": "v0.2.0-rc1",
+  "protected_core": {
+    "identity": "IRAN LEGAL SYSTEM DIRECTOR v2.0.0-rc2",
+    "immutable": true,
+    "expected_sha256": "2db96ab460d14944b1f05e4c07e4290a1fe62bc36d8d559a1ef07254b1ad2053"
+  },
+  "runtime_tool_count": 58,
+  "planner_visible_tool_count_max": 3,
+  "planner_source_refresh_exposure": "DENIED",
+  "chatgpt_bridge": {
+    "changed": false,
+    "reason": "Source freshness is a local operator boundary and no live bridge acceptance is claimed."
+  },
+  "new_local_interfaces": [
+    "LegalAgentService.register_source_watch",
+    "LegalAgentService.observe_source_snapshot",
+    "LegalAgentService.get_source_freshness",
+    "legal-agent source-freshness status|register|observe"
+  ],
+  "new_record_types": ["SOURCE_WATCH", "SOURCE_CHANGE"],
+  "network_fetch_enabled": false,
+  "embedded_scheduler_enabled": false,
+  "automatic_legal_effect_promotion": false,
+  "automatic_conclusion_rewrite": false
+}
