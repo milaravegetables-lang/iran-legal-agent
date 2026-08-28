@@ -1,0 +1,56 @@
+{
+    "schema_version":  1,
+    "router_id":  "IRAN-LEGAL-LOCAL-AGENT-ROUTER-001",
+    "domain":  "IRANIAN_LAW",
+    "entrypoint":  "%LOCALAPPDATA%\\IranLegalProject\\agent-current\\integration\\desktop-commander\\run-agent.ps1",
+    "binding":  "%LOCALAPPDATA%\\IranLegalProject\\LOCAL-AGENT-BINDING.json",
+    "routing_rule":  "When a request materially concerns Iranian law and Desktop Commander is available, invoke the stable local Iran Legal Agent before giving the substantive legal answer.",
+    "explicit_trigger_examples":  [
+                                      "طبق ایجنت حقوقی بررسی کن",
+                                      "این رای دادگاه را بررسی کن",
+                                      "برای این پرونده حقوق ایران تحلیل بده",
+                                      "این لایحه یا قرارداد را طبق حقوق ایران بررسی کن"
+                                  ],
+    "fallback_rule":  "If Desktop Commander or the local runtime is unavailable, do not fabricate execution. Use only legal Sources/Skill actually loaded in the chat and state RUNTIME: UNAVAILABLE with the concrete error when known.",
+    "response_rule":  "Treat local-agent output as structured specialist evidence, not unquestionable truth. Preserve Pending, NOT_ASSESSED, source-currentness, blocker, and Human/Live limitations.",
+    "cross_project_rule":  "Do not invoke this Agent for accounting, generic coding, Skill authoring, agriculture, device/network, or unrelated domains.",
+    "external_action_policy":  "The launcher adds no filing, payment, signing, sending, contact, credential, account, browser, network-adapter, or publishing capability.",
+    "auto_route_requires":  [
+                                "request domain is Iranian law",
+                                "Desktop Commander is available in the current chat",
+                                "stable local binding verifies exact approved Git commit",
+                                "legal baseline manifest verifies",
+                                "requested operation is in the bounded allowlist"
+                            ],
+    "allowed_operations":  [
+                               "verify",
+                               "binding_check",
+                               "case_create",
+                               "case_read",
+                               "document_register",
+                               "evidence_register",
+                               "workflow_select",
+                               "case_analyze",
+                               "inference_assess",
+                               "position_assess",
+                               "predraft_check",
+                               "ai_query"
+                           ],
+    "preferred_read_only_operations":  [
+                                           "verify",
+                                           "binding_check",
+                                           "case_read",
+                                           "workflow_select",
+                                           "case_analyze",
+                                           "inference_assess",
+                                           "position_assess",
+                                           "predraft_check",
+                                           "ai_query"
+                                       ],
+    "write_operations_require_user_intent":  [
+                                                 "case_create",
+                                                 "document_register",
+                                                 "evidence_register"
+                                             ],
+    "live_acceptance":  "pending"
+}

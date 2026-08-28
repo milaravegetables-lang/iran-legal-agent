@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "expected_commit": "<EXACT_REVIEWED_COMMIT>",
+  "agent_root": "%LOCALAPPDATA%\\IranLegalProject\\agent-current",
+  "data_root": "%LOCALAPPDATA%\\IranLegalProject\\data",
+  "python_exe": "%LOCALAPPDATA%\\IranLegalProject\\venv\\Scripts\\python.exe",
+  "deployment_mode": "detached-clean-worktree",
+  "legal_baseline_relative_path": "stages/iran-legal-gate0-position-recomposition-candidate/workspace",
+  "manifest_relative_path": "stages/iran-legal-gate0-position-recomposition-candidate/workspace/runtime/current-source-manifest.json",
+  "entrypoint_relative_path": "integration/desktop-commander/run-agent.ps1",
+  "external_actions_enabled": false,
+  "live_acceptance": "pending"
+}
