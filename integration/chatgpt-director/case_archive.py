@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import unicodedata
 import uuid
 import io
@@ -16,6 +17,7 @@ from typing import Any
 from functools import wraps
 
 CASE_ID_RE = re.compile(r"^CASE-[0-9]{8}-[A-F0-9]{8}$")
+LEGACY_CASE_ID_RE = re.compile(r"^CASE-(?:CIV|CRIM)-[0-9]{18}$")
 SAFE_EXTENSIONS = {".pdf", ".docx", ".doc", ".txt", ".md", ".rtf", ".png", ".jpg", ".jpeg", ".webp", ".xlsx", ".xls", ".csv", ".eml", ".msg", ".zip"}
 MAX_CASES = 10_000
 MAX_DOCUMENTS_PER_CASE = 1_000
@@ -66,6 +68,24 @@ def normalize_fa(value: str) -> str:
     text = re.sub(r"[\u064b-\u065f\u0670\u200c\u200d]", "", text)
     text = re.sub(r"[^\w\u0600-\u06FF]+", " ", text, flags=re.UNICODE)
     return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+def is_case_id(value: str) -> bool:
+    return bool(CASE_ID_RE.fullmatch(value or "") or LEGACY_CASE_ID_RE.fullmatch(value or ""))
+
+
+def is_legacy_case_id(value: str) -> bool:
+    return bool(LEGACY_CASE_ID_RE.fullmatch(value or ""))
+
+
+def is_reparse_point(path: Path) -> bool:
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    attrs = getattr(info, "st_file_attributes", 0)
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+    return stat.S_ISLNK(info.st_mode) or bool(attrs & reparse)
 
 
 def atomic_json(path: Path, data: Any) -> None:
@@ -140,6 +160,7 @@ class CaseArchive:
             atomic_json(self.observations_path, {"schema_version": 1, "updated_at": now_iso(), "observations": []})
         if not self.retrievals_path.exists():
             atomic_json(self.retrievals_path, {"schema_version": 1, "updated_at": now_iso(), "retrievals": []})
+        self.rebuild_index()
 
     @contextmanager
     def _write_lock(self):
@@ -190,12 +211,23 @@ class CaseArchive:
         return json.loads(self.retrievals_path.read_text(encoding="utf-8"))
 
     def _resolve_inbox_path(self, relative_path: str):
-        fp=(self.inbox_root / relative_path).resolve()
+        root = self.inbox_root.resolve()
+        raw = Path(os.path.abspath(str(self.inbox_root / relative_path)))
         try:
-            fp.relative_to(self.inbox_root.resolve())
+            rel = raw.relative_to(root)
         except ValueError as exc:
             raise ValueError("INBOX_PATH_ESCAPE") from exc
-        if fp.is_symlink() or not fp.is_file():
+        current = root
+        for part in rel.parts:
+            current = current / part
+            if is_reparse_point(current):
+                raise ValueError("INBOX_PATH_REPARSE_POINT")
+        try:
+            fp = raw.resolve(strict=True)
+            fp.relative_to(root)
+        except (OSError, ValueError) as exc:
+            raise ValueError("INBOX_PATH_ESCAPE") from exc
+        if not fp.is_file():
             raise ValueError("INBOX_SOURCE_NOT_REGULAR_FILE")
         return fp
 
@@ -207,6 +239,69 @@ class CaseArchive:
     def _latest_observation(self, snapshot_id: str):
         rows=[x for x in self._observation_store().get("observations",[]) if x.get("snapshot_id")==snapshot_id]
         return rows[-1] if rows else None
+
+    def _resolved_regular_file(self, raw_path: Path, allowed_root: Path) -> Path | None:
+        try:
+            raw = raw_path.expanduser()
+            root = allowed_root.resolve(strict=True)
+            raw_abs = Path(os.path.abspath(str(raw)))
+            if is_reparse_point(raw_abs):
+                return None
+            try:
+                lexical_rel = raw_abs.relative_to(root)
+            except ValueError:
+                lexical_rel = None
+            if lexical_rel is not None:
+                current = root
+                for part in lexical_rel.parts:
+                    current = current / part
+                    if is_reparse_point(current):
+                        return None
+            resolved = raw_abs.resolve(strict=True)
+            rel = resolved.relative_to(root)
+            current = root
+            for part in rel.parts:
+                current = current / part
+                if is_reparse_point(current):
+                    return None
+            if not resolved.is_file():
+                return None
+            return resolved
+        except (OSError, RuntimeError, ValueError):
+            return None
+
+    def _snapshot_candidates(self, rec: dict[str, Any], sha: str, source_relative: str) -> list[Path]:
+        candidates: list[Path] = []
+        relative = rec.get("snapshot_relative_path")
+        if isinstance(relative, str) and relative:
+            candidates.append(self.snapshots_root / Path(relative))
+        raw = rec.get("snapshot_path")
+        if isinstance(raw, str) and raw:
+            candidates.append(Path(raw))
+        candidates.append(self.snapshots_root / sha[:2] / (sha + "__" + safe_filename(Path(source_relative).name)))
+        return candidates
+
+    def _snapshot_file_status(self, rec: dict[str, Any]) -> tuple[Path | None, str]:
+        sha = str(rec.get("snapshot_sha256") or "").casefold()
+        source_sha = str(rec.get("source_sha256") or "").casefold()
+        source_relative = str(rec.get("source_relative_path") or "")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha) or source_sha != sha or not source_relative:
+            return None, "INVALID_METADATA"
+        unauthenticated_regular_file = False
+        for candidate in self._snapshot_candidates(rec, sha, source_relative):
+            resolved = self._resolved_regular_file(candidate, self.snapshots_root)
+            if resolved is None:
+                continue
+            unauthenticated_regular_file = True
+            if rec.get("size_bytes") is not None and resolved.stat().st_size != int(rec["size_bytes"]):
+                continue
+            if sha256_file(resolved).casefold() != sha:
+                continue
+            return resolved, "OK"
+        return None, "HASH_MISMATCH" if unauthenticated_regular_file else "MISSING"
+
+    def _snapshot_file(self, rec: dict[str, Any]) -> Path | None:
+        return self._snapshot_file_status(rec)[0]
 
     def _stable_capture(self, src: Path):
         last_error="INBOX_SNAPSHOT_UNSTABLE_SOURCE"
@@ -244,20 +339,26 @@ class CaseArchive:
         current=sha256_file(src); store=self._snapshot_store()
         for row in reversed(store.get("snapshots",[])):
             if row.get("source_relative_path")==relative_path.replace("\\","/") and row.get("source_sha256")==current:
-                fp=Path(row.get("snapshot_path",""))
-                if fp.is_file() and sha256_file(fp)==row.get("snapshot_sha256")==current:
+                fp=self._snapshot_file(row)
+                if fp is not None and sha256_file(fp)==row.get("snapshot_sha256")==current:
+                    resolved=str(fp.resolve())
+                    relative=str(fp.resolve().relative_to(self.snapshots_root.resolve())).replace("\\","/")
+                    if row.get("snapshot_path")!=resolved or row.get("snapshot_relative_path")!=relative:
+                        row["snapshot_path"]=resolved; row["snapshot_relative_path"]=relative
+                        store["updated_at"]=now_iso(); atomic_json(self.snapshot_index_path,store)
                     return {**row,"reused":True}
         target,digest,size,attempts=self._stable_capture(src)
-        row={"snapshot_id":"SNAP-"+uuid.uuid4().hex[:12].upper(),"source_relative_path":relative_path.replace("\\","/"),"source_sha256":digest,"snapshot_sha256":digest,"size_bytes":size,"snapshot_path":str(target.resolve()),"captured_at":now_iso(),"capture_attempts":attempts}
+        relative=str(target.resolve().relative_to(self.snapshots_root.resolve())).replace("\\","/")
+        row={"snapshot_id":"SNAP-"+uuid.uuid4().hex[:12].upper(),"source_relative_path":relative_path.replace("\\","/"),"source_sha256":digest,"snapshot_sha256":digest,"size_bytes":size,"snapshot_path":str(target.resolve()),"snapshot_relative_path":relative,"captured_at":now_iso(),"capture_attempts":attempts}
         store.setdefault("snapshots",[]).append(row); store["updated_at"]=now_iso(); atomic_json(self.snapshot_index_path,store)
         return {**row,"reused":False}
 
     @archive_write_locked
     def observe_snapshot(self, snapshot_id: str):
-        rec=self._snapshot_record(snapshot_id); fp=Path(rec["snapshot_path"])
-        try: fp.resolve().relative_to(self.snapshots_root.resolve())
-        except ValueError as exc: raise ValueError("SNAPSHOT_PATH_ESCAPE") from exc
-        if fp.is_symlink() or not fp.is_file(): raise ValueError("SNAPSHOT_FILE_MISSING")
+        rec=self._snapshot_record(snapshot_id); fp,state=self._snapshot_file_status(rec)
+        if fp is None:
+            if state == "HASH_MISMATCH": raise RuntimeError("SNAPSHOT_HASH_MISMATCH")
+            raise ValueError("SNAPSHOT_FILE_MISSING")
         size=fp.stat().st_size; ext=Path(rec["source_relative_path"]).suffix.casefold()
         observed_text=None; text_sha=None; line_count=None
         if ext in TEXT_OBSERVABLE_EXTENSIONS and size <= MAX_DIRECT_TEXT_BYTES:
@@ -287,7 +388,11 @@ class CaseArchive:
         if not isinstance(plan_hash,str) or not re.fullmatch(r"[0-9a-f]{64}",plan_hash): raise ValueError("TEXT_RETRIEVAL_PLAN_HASH_INVALID")
         rec=self._snapshot_record(snapshot_id); obs=self._latest_observation(snapshot_id)
         if not obs or obs.get("observation_status")!=OBSERVATION_COMPLETE: raise ValueError("SNAPSHOT_TEXT_NOT_COMPLETE")
-        fp=Path(rec["snapshot_path"]); raw=fp.read_bytes()
+        fp,state=self._snapshot_file_status(rec)
+        if fp is None:
+            if state == "HASH_MISMATCH": raise RuntimeError("SNAPSHOT_HASH_MISMATCH")
+            raise ValueError("SNAPSHOT_FILE_MISSING")
+        raw=fp.read_bytes()
         if hashlib.sha256(raw).hexdigest()!=rec["snapshot_sha256"]: raise RuntimeError("SNAPSHOT_HASH_MISMATCH")
         text=None
         for enc in ("utf-8-sig","utf-16","utf-16-le","utf-16-be"):
@@ -314,8 +419,10 @@ class CaseArchive:
         if expected_plan_hash is not None and r.get("plan_hash")!=expected_plan_hash: return {"ok":False,"error":"TEXT_RETRIEVAL_PLAN_HASH_MISMATCH"}
         try: rec=self._snapshot_record(r.get("snapshot_id",""))
         except Exception: return {"ok":False,"error":"TEXT_RETRIEVAL_SNAPSHOT_MISSING"}
-        obs=self._latest_observation(r.get("snapshot_id","")); fp=Path(rec.get("snapshot_path",""))
-        if not fp.is_file(): return {"ok":False,"error":"TEXT_RETRIEVAL_SNAPSHOT_MISSING"}
+        obs=self._latest_observation(r.get("snapshot_id","")); fp,state=self._snapshot_file_status(rec)
+        if fp is None:
+            error = "TEXT_RETRIEVAL_SNAPSHOT_HASH_MISMATCH" if state == "HASH_MISMATCH" else "TEXT_RETRIEVAL_SNAPSHOT_MISSING"
+            return {"ok":False,"error":error}
         raw=fp.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
         if digest!=r.get("snapshot_sha256") or digest!=rec.get("snapshot_sha256"): return {"ok":False,"error":"TEXT_RETRIEVAL_SNAPSHOT_HASH_MISMATCH"}
         if not obs or obs.get("observation_id")!=r.get("observation_id") or obs.get("observation_status")!=OBSERVATION_COMPLETE: return {"ok":False,"error":"TEXT_RETRIEVAL_OBSERVATION_MISMATCH"}
@@ -347,7 +454,7 @@ class CaseArchive:
 
     def inventory(self) -> dict[str, Any]:
         cases=[]
-        for d in sorted((x for x in self.root.iterdir() if x.is_dir() and CASE_ID_RE.fullmatch(x.name)),key=lambda x:x.name):
+        for d in self._case_directories():
             rec={"case_id":d.name}
             for name,key in (("CASE.json","case_json"),("CASE.md","case_md")):
                 fp=d/name; rec[key]={"exists":fp.is_file(),"sha256":sha256_file(fp) if fp.is_file() else None}
@@ -362,7 +469,7 @@ class CaseArchive:
             matches=[x for x in snaps if x.get("source_relative_path")==rp and x.get("source_sha256")==source_sha]
             snap=matches[-1] if matches else None; obs=None; snapshot_current=False
             if snap:
-                sp=Path(snap.get("snapshot_path","")); snapshot_current=sp.is_file() and sha256_file(sp)==snap.get("snapshot_sha256")==source_sha
+                sp=self._snapshot_file(snap); snapshot_current=sp is not None and sha256_file(sp)==snap.get("snapshot_sha256")==source_sha
                 if snapshot_current:
                     obsrows=[x for x in observations if x.get("snapshot_id")==snap.get("snapshot_id") and x.get("snapshot_sha256")==source_sha]
                     obs=obsrows[-1] if obsrows else None
@@ -372,13 +479,18 @@ class CaseArchive:
         return snapshot
 
     def _case_dir(self, case_id: str) -> Path:
-        if not CASE_ID_RE.fullmatch(case_id or ""):
+        if not is_case_id(case_id or ""):
             raise ValueError("CASE_ID_INVALID")
-        path = (self.root / case_id).resolve()
+        raw = self.root / case_id
+        if raw.exists() and is_reparse_point(raw):
+            raise ValueError("CASE_PATH_REPARSE_POINT")
+        path = raw.resolve()
         try:
             path.relative_to(self.root)
         except ValueError as exc:
             raise ValueError("CASE_PATH_ESCAPE") from exc
+        if raw.exists() and path.parent != self.root:
+            raise ValueError("CASE_PATH_NOT_DIRECT_CHILD")
         return path
 
     def _case_json_path(self, case_id: str) -> Path:
@@ -393,25 +505,79 @@ class CaseArchive:
     def _load_index(self) -> dict[str, Any]:
         return json.loads(self.index_path.read_text(encoding="utf-8"))
 
+    def _case_directories(self) -> list[Path]:
+        rows = []
+        for item in self.root.iterdir():
+            if not is_case_id(item.name):
+                continue
+            if is_reparse_point(item):
+                raise RuntimeError(f"CASE_DIRECTORY_REPARSE_POINT:{item.name}")
+            if not item.is_dir():
+                continue
+            resolved = item.resolve()
+            if resolved.parent != self.root:
+                raise RuntimeError(f"CASE_DIRECTORY_ESCAPE:{item.name}")
+            rows.append(item)
+        return sorted(rows, key=lambda x: x.name)
+
+    def _is_legacy_case(self, case: dict[str, Any]) -> bool:
+        return is_legacy_case_id(str(case.get("case_id", "")))
+
+    def _require_writable_case(self, case: dict[str, Any]) -> None:
+        if self._is_legacy_case(case):
+            raise RuntimeError("LEGACY_CASE_READ_ONLY_REQUIRES_MIGRATION")
+
     def _search_blob(self, case: dict[str, Any]) -> str:
-        values = [case.get("case_id", ""), case.get("display_name", ""), case.get("summary", "")]
-        values.extend(case.get("aliases", []))
+        values = [case.get("case_id", ""), case.get("display_name", ""), case.get("summary", ""), case.get("subject", ""), case.get("stage", ""), case.get("case_number", ""), case.get("source_status", "")]
+        values.extend(case.get("aliases", []) if isinstance(case.get("aliases"), list) else [])
+        values.extend(case.get("primary_persons", []) if isinstance(case.get("primary_persons"), list) else [])
+        values.extend(case.get("cross_case_ids", []) if isinstance(case.get("cross_case_ids"), list) else [])
+        values.extend(case.get("open_questions", []) if isinstance(case.get("open_questions"), list) else [])
         for p in case.get("parties", []):
             if isinstance(p, dict):
                 values.extend([p.get("name", ""), p.get("role", "")])
                 values.extend(p.get("aliases", []) if isinstance(p.get("aliases"), list) else [])
+        for d in case.get("documents", []):
+            if isinstance(d, dict):
+                values.extend(d.get(k, "") for k in ("title", "original_filename", "description", "external_reference", "filename", "document_type", "authority", "relationship", "date"))
+                values.extend(d.get("tags", []) if isinstance(d.get("tags"), list) else [])
         return normalize_fa(" ".join(str(x) for x in values if x))
 
     def _index_record(self, case: dict[str, Any]) -> dict[str, Any]:
+        legacy = self._is_legacy_case(case)
+        aliases = list(case.get("aliases", [])) if isinstance(case.get("aliases"), list) else []
+        if case.get("case_number"): aliases.append(str(case["case_number"]))
+        party_names = [p.get("name") for p in case.get("parties", []) if isinstance(p, dict) and p.get("name")]
+        party_names.extend(str(x) for x in case.get("primary_persons", []) if x)
         return {
             "case_id": case["case_id"],
-            "display_name": case["display_name"],
-            "aliases": case.get("aliases", []),
-            "party_names": [p.get("name") for p in case.get("parties", []) if isinstance(p, dict) and p.get("name")],
-            "status": case.get("status"),
+            "display_name": case.get("display_name") or case.get("subject") or case["case_id"],
+            "aliases": sorted(set(aliases)),
+            "party_names": sorted(set(party_names)),
+            "status": case.get("status") or case.get("stage"),
             "updated_at": case.get("updated_at"),
+            "schema_kind": "legacy-v0" if legacy else "v1",
+            "read_only": legacy,
             "search_blob": self._search_blob(case),
         }
+
+    @archive_write_locked
+    def rebuild_index(self) -> dict[str, Any]:
+        rows = []
+        for d in self._case_directories():
+            fp = d / "CASE.json"
+            if not fp.is_file():
+                continue
+            case = json.loads(fp.read_text(encoding="utf-8"))
+            if case.get("case_id") != d.name:
+                raise ValueError(f"CASE_ID_DIRECTORY_MISMATCH:{d.name}")
+            rows.append(self._index_record(case))
+        rows.sort(key=lambda x: (x.get("display_name", ""), x.get("case_id", "")))
+        current = self._load_index()
+        if current.get("cases") != rows:
+            current = {"schema_version": 1, "updated_at": now_iso(), "cases": rows}
+            atomic_json(self.index_path, current)
+        return {"case_count": len(rows), "legacy_count": sum(1 for x in rows if x.get("read_only")), "index_path": str(self.index_path)}
 
     def _update_index(self, case: dict[str, Any]) -> None:
         index = self._load_index()
@@ -422,6 +588,7 @@ class CaseArchive:
         atomic_json(self.index_path, index)
 
     def _save_case(self, case: dict[str, Any]) -> None:
+        self._require_writable_case(case)
         case["updated_at"] = now_iso()
         path = self._case_json_path(case["case_id"])
         atomic_json(path, case)
@@ -459,22 +626,32 @@ class CaseArchive:
         needle = normalize_fa(query)
         if not needle:
             raise ValueError("SEARCH_QUERY_REQUIRED")
-        results = []
+        ranked = []
         for row in self._load_index().get("cases", []):
-            if needle in row.get("search_blob", "") or normalize_fa(row.get("case_id", "")) == needle:
-                results.append({k: v for k, v in row.items() if k != "search_blob"})
+            exact_case = normalize_fa(row.get("case_id", "")) == needle
+            exact_alias = any(normalize_fa(str(x)) == needle for x in row.get("aliases", []))
+            exact_name = normalize_fa(row.get("display_name", "")) == needle or any(normalize_fa(str(x)) == needle for x in row.get("party_names", []))
+            if exact_case or exact_alias or exact_name or needle in row.get("search_blob", ""):
+                rank = 0 if exact_case else 1 if exact_alias else 2 if exact_name else 3
+                ranked.append((rank, row.get("display_name", ""), row.get("case_id", ""), row))
+        ranked.sort(key=lambda x: (x[0], x[1], x[2]))
+        results = [{k: v for k, v in row.items() if k != "search_blob"} for _, _, _, row in ranked]
         return results[: max(1, min(int(limit), 100))]
 
     def get(self, case_id: str) -> dict[str, Any]:
         case = self._load_case(case_id)
         md_path = self._case_json_path(case_id).with_name("CASE.md")
-        return {"case": case, "case_md_path": str(md_path), "case_md": md_path.read_text(encoding="utf-8")}
+        if not md_path.is_file():
+            raise FileNotFoundError("CASE_MD_NOT_FOUND")
+        legacy = self._is_legacy_case(case)
+        return {"case": case, "case_md_path": str(md_path), "case_md": md_path.read_text(encoding="utf-8"), "schema_kind": "legacy-v0" if legacy else "v1", "read_only": legacy}
 
     @archive_write_locked
     def append(self, case_id: str, entry_type: str, payload: dict[str, Any]) -> dict[str, Any]:
         if entry_type not in ENTRY_TYPES or not isinstance(payload, dict):
             raise ValueError("ARCHIVE_ENTRY_INVALID")
         case = self._load_case(case_id)
+        self._require_writable_case(case)
         mapping = {"statement": "statements", "event": "events", "note": "notes", "decision": "decisions", "claim": "claims", "defense": "defenses", "open_question": "open_questions", "contradiction": "contradictions", "currentness": "currentness"}
         field = mapping[entry_type]
         entry = dict(payload)
@@ -487,6 +664,7 @@ class CaseArchive:
     @archive_write_locked
     def add_document(self, case_id: str, source_path: str, title: str | None = None, description: str = "", tags: list[str] | None = None) -> dict[str, Any]:
         case = self._load_case(case_id)
+        self._require_writable_case(case)
         if len(case.get("documents", [])) >= MAX_DOCUMENTS_PER_CASE:
             raise RuntimeError("CASE_DOCUMENT_LIMIT_REACHED")
         src = Path(source_path)
@@ -527,6 +705,7 @@ class CaseArchive:
     @archive_write_locked
     def register_document(self, case_id: str, title: str, external_reference: str, sha256: str | None = None, notes: str = "") -> dict[str, Any]:
         case = self._load_case(case_id)
+        self._require_writable_case(case)
         if len(case.get("documents", [])) >= MAX_DOCUMENTS_PER_CASE:
             raise RuntimeError("CASE_DOCUMENT_LIMIT_REACHED")
         if not title.strip() or not external_reference.strip():
@@ -541,23 +720,58 @@ class CaseArchive:
 
     def verify(self, case_id: str) -> dict[str, Any]:
         case = self._load_case(case_id)
+        legacy = self._is_legacy_case(case)
         errors = []
+        warnings = []
+        case_doc_root = (self._case_dir(case_id) / "documents").resolve()
         for item in case.get("documents", []):
-            if item.get("storage_status") == "LOCAL_IMMUTABLE_COPY":
-                p = Path(item.get("local_path", ""))
-                try:
-                    p.resolve().relative_to(self._case_dir(case_id) / "documents")
-                except Exception:
-                    errors.append(f"DOCUMENT_PATH_INVALID:{item.get('document_id')}"); continue
-                if p.is_symlink() or not p.is_file():
-                    errors.append(f"DOCUMENT_MISSING:{item.get('document_id')}")
-                elif sha256_file(p) != item.get("sha256"):
-                    errors.append(f"DOCUMENT_HASH_MISMATCH:{item.get('document_id')}")
+            if not isinstance(item, dict):
+                errors.append("DOCUMENT_RECORD_INVALID")
+                continue
+            storage = item.get("storage_status") or item.get("storage_class")
+            if storage != "LOCAL_IMMUTABLE_COPY":
+                continue
+            label = item.get("document_id") or item.get("filename") or "UNKNOWN"
+            raw_path = item.get("local_path") or item.get("archive_path")
+            if not raw_path:
+                errors.append(f"DOCUMENT_PATH_MISSING:{label}")
+                continue
+            p = self._resolved_regular_file(Path(raw_path), case_doc_root)
+            if p is None:
+                errors.append(f"DOCUMENT_PATH_INVALID:{label}")
+                continue
+            expected_sha = str(item.get("sha256") or "").casefold()
+            if not expected_sha or sha256_file(p).casefold() != expected_sha:
+                errors.append(f"DOCUMENT_HASH_MISMATCH:{label}")
+            if item.get("size_bytes") is not None and p.stat().st_size != int(item["size_bytes"]):
+                errors.append(f"DOCUMENT_SIZE_MISMATCH:{label}")
+            if legacy and item.get("source_path"):
+                source = self._resolved_regular_file(Path(item["source_path"]), self.inbox_root)
+                if source is None:
+                    errors.append(f"LEGACY_SOURCE_PATH_INVALID:{label}")
+                elif expected_sha and sha256_file(source).casefold() != expected_sha:
+                    errors.append(f"LEGACY_SOURCE_HASH_MISMATCH:{label}")
         md_path = self._case_json_path(case_id).with_name("CASE.md")
-        expected = self.render_markdown(case)
-        if not md_path.is_file() or md_path.read_text(encoding="utf-8") != expected:
-            errors.append("CASE_MD_STALE_OR_MISSING")
-        return {"ok": not errors, "errors": errors, "case_id": case_id, "document_count": len(case.get("documents", [])), "case_md": str(md_path)}
+        if legacy:
+            if not md_path.is_file():
+                errors.append("CASE_MD_MISSING")
+            manifest_path = self._case_dir(case_id) / "DOCUMENT-MANIFEST.json"
+            if manifest_path.is_file():
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if manifest != case.get("documents", []):
+                    errors.append("LEGACY_DOCUMENT_MANIFEST_MISMATCH")
+            else:
+                warnings.append("LEGACY_DOCUMENT_MANIFEST_MISSING")
+            for linked in case.get("cross_case_ids", []):
+                if not is_case_id(str(linked)):
+                    errors.append(f"CROSS_CASE_ID_INVALID:{linked}")
+                elif not self._case_json_path(str(linked)).is_file():
+                    errors.append(f"CROSS_CASE_MISSING:{linked}")
+        else:
+            expected = self.render_markdown(case)
+            if not md_path.is_file() or md_path.read_text(encoding="utf-8") != expected:
+                errors.append("CASE_MD_STALE_OR_MISSING")
+        return {"ok": not errors, "errors": errors, "warnings": warnings, "case_id": case_id, "document_count": len(case.get("documents", [])), "case_md": str(md_path), "schema_kind": "legacy-v0" if legacy else "v1", "read_only": legacy}
 
     def render_markdown(self, case: dict[str, Any]) -> str:
         out = [f"# پرونده: {case.get('display_name','')}", "", f"- شناسه: `{case.get('case_id','')}`", f"- وضعیت: {case.get('status','')}", f"- آخرین بروزرسانی: {case.get('updated_at','')}", "- منبع ساختاریافته حقیقت: `CASE.json` (این فایل مشتق‌شده است).", ""]
