@@ -35,6 +35,7 @@ OBSERVATION_UNREADABLE = "DIRECTOR_TEXT_UNREADABLE"
 SNAPSHOT_CAPTURE_ATTEMPTS = 3
 REVIEW_UNIT_CHARS = 1000
 DURABLE_INGEST_OPERATION = "CASE_INGEST_CATEGORIZED_DOCUMENT_V1"
+DURABLE_INGEST_RECEIPT_VERSION = 1
 
 # Implements REQ-ARCHIVE as a deterministic runtime requirement and fail-closed validation control.
 # Implements REQ-DOCUMENT-INGEST as a deterministic runtime requirement and fail-closed validation control.
@@ -1029,8 +1030,18 @@ class CaseArchive:
         if pending and pending.get("decision_sha256") != decision_sha:
             raise RuntimeError("INGEST_RECEIPT_ID_COLLISION")
         if pending and pending.get("state") == "COMMITTED":
+            expected_tx = self._durable_ingest_tx_id(ingest_id)
             durable_tx = pending.get("durable_transaction_id")
-            if durable_tx:
+            durable_required = (
+                pending.get("durable_ingest_version") == DURABLE_INGEST_RECEIPT_VERSION
+                or bool(durable_tx)
+                or self._durable.transaction_exists(expected_tx)
+            )
+            if durable_required:
+                if pending.get("durable_ingest_version") != DURABLE_INGEST_RECEIPT_VERSION:
+                    raise RuntimeError("DURABLE_INGEST_RECEIPT_DOWNGRADE_DETECTED")
+                if durable_tx != expected_tx or not pending.get("case_id") or not pending.get("document_id"):
+                    raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
                 self._verify_committed_ingest_mutation(
                     durable_tx,
                     expected_ingest_id=ingest_id,
@@ -1063,6 +1074,8 @@ class CaseArchive:
                 "source_relative_path": decision["source_relative_path"], "snapshot_id": decision["snapshot_id"],
                 "snapshot_sha256": decision["snapshot_sha256"], "pending_at": now_iso(),
             }
+            if disposition in {"NEW_CASE", "EXISTING_CASE"}:
+                pending["durable_ingest_version"] = DURABLE_INGEST_RECEIPT_VERSION
             self._persist_ingest_receipt(store, pending)
         else:
             raw_candidate = self.inbox_root / decision["source_relative_path"]
@@ -1116,6 +1129,7 @@ class CaseArchive:
         receipt = {**pending, "state": "COMMITTED", "case_id": case["case_id"],
             "archive_number": case.get("archive_number"), "workspace_folder": case.get("workspace_folder"),
             "document_id": document["document_id"], "document_category": decision["document_category"],
+            "durable_ingest_version": DURABLE_INGEST_RECEIPT_VERSION,
             "durable_transaction_id": durable_tx, "queue_path": str(moved),
             "statement_count": len(decision.get("statements", [])), "committed_at": now_iso()}
         self._persist_ingest_receipt(store, receipt)

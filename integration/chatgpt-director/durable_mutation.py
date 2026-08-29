@@ -10,18 +10,21 @@ guesses or deletes caller-owned data.
 from __future__ import annotations
 
 import copy
+import ctypes
 import hashlib
 import json
 import os
 import re
 import stat
+import time
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 
-JOURNAL_SCHEMA_VERSION = 1
+JOURNAL_SCHEMA_VERSION = 2
 MANIFEST_SCHEMA_VERSION = 1
 STATE_PLANNED = "PLANNED"
 STATE_MATERIALIZED = "MATERIALIZED"
@@ -100,12 +103,17 @@ class DurableMutationStore:
     ) -> None:
         self.control_root = self._absolute_path(control_root)
         self._ensure_directory(self.control_root, "CONTROL_ROOT")
+        self._flush_directory_strict(self.control_root.parent)
         self.transactions_root = self.control_root / "transactions"
         self._ensure_directory(self.transactions_root, "JOURNAL_ROOT")
+        self._flush_directory_strict(self.control_root)
         self.managed_roots = self._normalise_roots(managed_roots, "managed")
         self.source_roots = self._normalise_roots(source_roots or {}, "source")
         if not self.managed_roots:
             raise ValueError("DURABLE_MUTATION_MANAGED_ROOT_REQUIRED")
+        self.root_bindings = self._root_bindings()
+        self.root_bindings_sha256 = canonical_sha256(self.root_bindings)
+        self._validate_reserved_root_relationships()
         if recover_on_init:
             self.recover()
 
@@ -187,6 +195,7 @@ class DurableMutationStore:
 
         journal_path = self._journal_path(transaction_id)
         if journal_path.exists() or is_reparse_point(journal_path):
+            self._flush_directory_strict(journal_path.parent)
             record = self._read_record(transaction_id)
             self._assert_replay_identity(record, request, request_sha, resolved_context, context_sha, manifest, manifest_sha)
             return copy.deepcopy(record)
@@ -198,6 +207,8 @@ class DurableMutationStore:
             "request_sha256": request_sha,
             "resolved_context": copy.deepcopy(resolved_context),
             "resolved_context_sha256": context_sha,
+            "root_bindings": copy.deepcopy(self.root_bindings),
+            "root_bindings_sha256": self.root_bindings_sha256,
             "state": STATE_PLANNED,
             "manifest": manifest,
             "manifest_sha256": manifest_sha,
@@ -217,6 +228,7 @@ class DurableMutationStore:
     ) -> dict[str, Any]:
         """Complete every planned file effect, accepting only exact retries."""
 
+        self._flush_directory_strict(self.transactions_root)
         record = self._read_record(transaction_id)
         self._assert_optional_identity(record, request, resolved_context)
         if record["state"] == STATE_COMMITTED:
@@ -290,6 +302,7 @@ class DurableMutationStore:
         """
 
         self._ensure_directory(self.transactions_root, "JOURNAL_ROOT")
+        self._flush_directory_strict(self.transactions_root)
         recovered: list[str] = []
         committed: list[str] = []
         for entry in sorted(self.transactions_root.iterdir(), key=lambda value: value.name):
@@ -313,6 +326,13 @@ class DurableMutationStore:
 
         return copy.deepcopy(self._read_record(transaction_id))
 
+    def transaction_exists(self, transaction_id: str) -> bool:
+        transaction_id = self._validate_transaction_id(transaction_id)
+        path = self._journal_path(transaction_id)
+        if is_reparse_point(path):
+            raise DurableMutationError("DURABLE_MUTATION_JOURNAL_REPARSE_POINT")
+        return path.is_file()
+
     def transaction_ids(self) -> list[str]:
         """Return validated transaction IDs without exposing raw journal bytes."""
         self._ensure_directory(self.transactions_root, "JOURNAL_ROOT")
@@ -333,10 +353,54 @@ class DurableMutationStore:
     # unvalidated journal bytes.
     transaction = get_transaction
 
+    @contextmanager
+    def _transaction_guard(self, transaction_id: str):
+        transaction_id = self._validate_transaction_id(transaction_id)
+        if os.name == "nt":
+            from ctypes import wintypes
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            create_mutex = kernel32.CreateMutexW
+            create_mutex.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+            create_mutex.restype = wintypes.HANDLE
+            wait = kernel32.WaitForSingleObject
+            wait.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+            wait.restype = wintypes.DWORD
+            name_material = os.path.normcase(str(self.control_root)) + "|" + transaction_id
+            name = "Local\\IranLegalDurableMutation-" + hashlib.sha256(name_material.encode("utf-8")).hexdigest()
+            handle = create_mutex(None, False, name)
+            if not handle:
+                raise DurableMutationError(f"DURABLE_MUTATION_TRANSACTION_MUTEX_CREATE_FAILED:{ctypes.get_last_error()}")
+            result = wait(handle, 15000)
+            if result not in {0x00000000, 0x00000080}:  # OBJECT_0 or ABANDONED
+                kernel32.CloseHandle(handle)
+                raise DurableMutationError("DURABLE_MUTATION_TRANSACTION_LOCK_TIMEOUT")
+            try:
+                yield
+            finally:
+                kernel32.ReleaseMutex(handle)
+                kernel32.CloseHandle(handle)
+            return
+
+        lock_path = self.transactions_root / ("." + transaction_id + ".lock")
+        self._ensure_directory(self.transactions_root, "JOURNAL_ROOT")
+        with self._pin_directory_chain(self.control_root, self.transactions_root):
+            flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(str(lock_path), flags, 0o600)
+        try:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            finally:
+                os.close(fd)
+
     # ---- Record validation and persistence -------------------------
 
     def _read_record(self, transaction_id: str) -> dict[str, Any]:
         transaction_id = self._validate_transaction_id(transaction_id)
+        self._flush_directory_strict(self.transactions_root)
         journal_path = self._journal_path(transaction_id)
         self._assert_regular_file(journal_path, "JOURNAL")
         try:
@@ -349,11 +413,33 @@ class DurableMutationStore:
         return value
 
     def _write_record(self, record: dict[str, Any]) -> None:
-        self._validate_record(record, str(record.get("transaction_id") or ""))
-        path = self._journal_path(record["transaction_id"])
-        self._atomic_json(path, record, "JOURNAL")
+        transaction_id = self._validate_transaction_id(str(record.get("transaction_id") or ""))
+        self._validate_record(record, transaction_id)
+        rank = {STATE_PLANNED: 0, STATE_MATERIALIZED: 1, STATE_COMMITTED: 2}
+        with self._transaction_guard(transaction_id):
+            path = self._journal_path(transaction_id)
+            if path.exists() or is_reparse_point(path):
+                current = self._read_record(transaction_id)
+                self._assert_replay_identity(
+                    current, record["request"], record["request_sha256"],
+                    record["resolved_context"], record["resolved_context_sha256"],
+                    record["manifest"], record["manifest_sha256"],
+                )
+                if current.get("root_bindings_sha256") != record.get("root_bindings_sha256"):
+                    raise DurableMutationError("DURABLE_MUTATION_ROOT_BINDING_MISMATCH")
+                current_rank = rank[current["state"]]
+                proposed_rank = rank[record["state"]]
+                if proposed_rank <= current_rank:
+                    return
+                if proposed_rank != current_rank + 1:
+                    raise DurableMutationError("DURABLE_MUTATION_STATE_TRANSITION_INVALID")
+                self._atomic_json(path, record, "JOURNAL")
+                return
+            self._atomic_json_create(path, record, "JOURNAL")
 
     def _validate_record(self, record: dict[str, Any], expected_transaction_id: str) -> None:
+        if self._root_bindings() != self.root_bindings:
+            raise DurableMutationError("DURABLE_MUTATION_CURRENT_ROOT_BINDING_MISMATCH")
         if record.get("schema_version") != JOURNAL_SCHEMA_VERSION:
             raise DurableMutationError("DURABLE_MUTATION_JOURNAL_SCHEMA_INVALID")
         transaction_id = self._validate_transaction_id(record.get("transaction_id"))
@@ -363,6 +449,10 @@ class DurableMutationStore:
             raise DurableMutationError("DURABLE_MUTATION_STATE_INVALID")
         if "request" not in record or "resolved_context" not in record or "manifest" not in record:
             raise DurableMutationError("DURABLE_MUTATION_JOURNAL_FIELDS_MISSING")
+        if canonical_sha256(record.get("root_bindings")) != self._normalise_sha(record.get("root_bindings_sha256")):
+            raise DurableMutationError("DURABLE_MUTATION_ROOT_BINDING_HASH_MISMATCH")
+        if record.get("root_bindings_sha256") != self.root_bindings_sha256 or record.get("root_bindings") != self.root_bindings:
+            raise DurableMutationError("DURABLE_MUTATION_ROOT_BINDING_MISMATCH")
         if canonical_sha256(record["request"]) != self._normalise_sha(record.get("request_sha256")):
             raise DurableMutationError("DURABLE_MUTATION_REQUEST_HASH_MISMATCH")
         if canonical_sha256(record["resolved_context"]) != self._normalise_sha(record.get("resolved_context_sha256")):
@@ -477,56 +567,211 @@ class DurableMutationStore:
 
     def _copy_to_destination(self, source: Path, destination: Path, expected_sha: str, expected_size: int) -> None:
         parent = destination.parent
-        self._ensure_directory(parent, "DESTINATION_PARENT")
-        self._validate_destination_path(destination, create_parent=False)
-        self._assert_regular_file(source, "SOURCE")
+        destination_root = self._containing_root(destination, self.managed_roots)
+        source_root = self._containing_root(source, self.source_roots)
+        self._ensure_directory_under_root_safe(destination_root, parent)
         temp = parent / ("." + destination.name + ".durable-tmp-" + uuid.uuid4().hex)
-        if is_reparse_point(temp):
-            raise DurableMutationError("DURABLE_MUTATION_DESTINATION_REPARSE_POINT")
         digest = hashlib.sha256()
         total = 0
         fd: int | None = None
-        try:
-            fd = os.open(str(temp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with source.open("rb") as source_file, os.fdopen(fd, "wb", closefd=True) as destination_file:
-                fd = None
-                while True:
-                    chunk = source_file.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    total += len(chunk)
-                    digest.update(chunk)
-                    destination_file.write(chunk)
-                destination_file.flush()
-                os.fsync(destination_file.fileno())
-            if total != expected_size or digest.hexdigest() != expected_sha:
-                raise DurableMutationError("DURABLE_MUTATION_SOURCE_AUTHENTICATION_FAILED")
-            self._verify_file(temp, expected_sha, expected_size, "DESTINATION_TEMP")
-            # The leaf is rechecked immediately before publication.  A conflict
-            # is never overwritten; a matching pre-existing leaf is simply an
-            # idempotent replay.
-            if self._validate_destination_path(destination, create_parent=False):
-                self._verify_existing_destination(destination, expected_sha, expected_size)
-                return
+        with self._pin_directory_chain(source_root, source.parent), self._pin_directory_chain(destination_root, parent):
+            self._validate_destination_path(destination, create_parent=False)
+            self._assert_regular_file(source, "SOURCE")
+            if is_reparse_point(temp):
+                raise DurableMutationError("DURABLE_MUTATION_DESTINATION_REPARSE_POINT")
             try:
-                # A same-directory hard link publishes an already-fsynced
-                # temporary inode without replacing a leaf created by somebody
-                # else between the final check and publication.  It is
-                # supported on the local filesystems this substrate targets.
-                os.link(temp, destination)
-            except FileExistsError:
-                self._verify_existing_destination(destination, expected_sha, expected_size)
-                return
-            except OSError as exc:
-                raise DurableMutationError("DURABLE_MUTATION_DESTINATION_PUBLISH_FAILED") from exc
-            self._fsync_directory(parent)
-        finally:
-            if fd is not None:
+                fd = os.open(str(temp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with source.open("rb") as source_file, os.fdopen(fd, "wb", closefd=True) as destination_file:
+                    fd = None
+                    while True:
+                        chunk = source_file.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        digest.update(chunk)
+                        destination_file.write(chunk)
+                    destination_file.flush()
+                    os.fsync(destination_file.fileno())
+                if total != expected_size or digest.hexdigest() != expected_sha:
+                    raise DurableMutationError("DURABLE_MUTATION_SOURCE_AUTHENTICATION_FAILED")
+                self._verify_file(temp, expected_sha, expected_size, "DESTINATION_TEMP")
+                if self._validate_destination_path(destination, create_parent=False):
+                    self._verify_existing_destination(destination, expected_sha, expected_size)
+                    return
                 try:
-                    os.close(fd)
-                except OSError:
-                    pass
-            self._remove_own_temp(temp)
+                    os.link(temp, destination)
+                except FileExistsError:
+                    self._verify_existing_destination(destination, expected_sha, expected_size)
+                    return
+                except OSError as exc:
+                    raise DurableMutationError("DURABLE_MUTATION_DESTINATION_PUBLISH_FAILED") from exc
+                self._flush_directory_strict(parent)
+            finally:
+                if fd is not None:
+                    try:
+                        os.close(fd)
+                    except OSError:
+                        pass
+                self._remove_own_temp(temp)
+
+    @staticmethod
+    def _same_or_below(path: Path, root: Path) -> bool:
+        try:
+            path.relative_to(root)
+            return True
+        except ValueError:
+            return False
+
+    def _root_descriptor(self, path: Path) -> dict[str, Any]:
+        self._assert_existing_directory(path, "ROOT_BINDING")
+        info = os.stat(path, follow_symlinks=False)
+        return {
+            "path": os.path.normcase(str(self._absolute_path(path))),
+            "st_dev": int(info.st_dev),
+            "st_ino": int(info.st_ino),
+        }
+
+    def _root_bindings(self) -> dict[str, Any]:
+        return {
+            "control": self._root_descriptor(self.control_root),
+            "managed": {key: self._root_descriptor(value) for key, value in sorted(self.managed_roots.items())},
+            "source": {key: self._root_descriptor(value) for key, value in sorted(self.source_roots.items())},
+        }
+
+    def _validate_reserved_root_relationships(self) -> None:
+        for root in self.source_roots.values():
+            if self._same_or_below(root, self.control_root) or self._same_or_below(self.control_root, root):
+                raise DurableMutationError("DURABLE_MUTATION_CONTROL_SOURCE_ROOT_OVERLAP")
+
+    def _assert_destination_not_reserved(self, path: Path) -> None:
+        candidate = self._absolute_path(path)
+        if self._same_or_below(candidate, self.control_root):
+            raise DurableMutationError("DURABLE_MUTATION_DESTINATION_CONTROL_PATH")
+        for source_root in self.source_roots.values():
+            if self._same_or_below(candidate, source_root):
+                raise DurableMutationError("DURABLE_MUTATION_DESTINATION_SOURCE_PATH")
+
+    def _containing_root(self, path: Path, roots: Mapping[str, Path]) -> Path:
+        candidate = self._absolute_path(path)
+        matches = [root for root in roots.values() if self._same_or_below(candidate, root)]
+        if not matches:
+            raise DurableMutationError("DURABLE_MUTATION_CONFIGURED_ROOT_NOT_FOUND")
+        return max(matches, key=lambda value: len(value.parts))
+
+    def _ensure_directory_under_root_safe(self, root: Path, directory: Path) -> None:
+        root = self._absolute_path(root)
+        directory = self._absolute_path(directory)
+        try:
+            relative = directory.relative_to(root)
+        except ValueError as exc:
+            raise DurableMutationError("DURABLE_MUTATION_DIRECTORY_PATH_ESCAPE") from exc
+        handles: list[Any] = []
+        current = root
+        try:
+            self._assert_existing_directory(root, "DIRECTORY_ROOT")
+            if os.name == "nt":
+                handles.append(self._open_windows_directory_handle(root, for_flush=False))
+            else:
+                flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+                handles.append(os.open(str(root), flags))
+            for part in relative.parts:
+                child = current / part
+                if not child.exists() and not is_reparse_point(child):
+                    try:
+                        os.mkdir(child)
+                    except FileExistsError:
+                        pass
+                    except OSError as exc:
+                        raise DurableMutationError("DURABLE_MUTATION_DESTINATION_PARENT_CREATE_FAILED") from exc
+                    self._flush_directory_strict(current)
+                self._assert_existing_directory(child, "DESTINATION_PARENT")
+                if os.name == "nt":
+                    handles.append(self._open_windows_directory_handle(child, for_flush=False))
+                else:
+                    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+                    handles.append(os.open(str(child), flags))
+                current = child
+        finally:
+            for handle in reversed(handles):
+                if os.name == "nt":
+                    ctypes.windll.kernel32.CloseHandle(handle)
+                else:
+                    os.close(handle)
+
+    @contextmanager
+    def _pin_directory_chain(self, root: Path, directory: Path):
+        root = self._absolute_path(root)
+        directory = self._absolute_path(directory)
+        try:
+            relative = directory.relative_to(root)
+        except ValueError as exc:
+            raise DurableMutationError("DURABLE_MUTATION_PIN_PATH_ESCAPE") from exc
+        paths = [root]
+        current = root
+        for part in relative.parts:
+            current = current / part
+            paths.append(current)
+        handles: list[Any] = []
+        try:
+            for path in paths:
+                self._assert_existing_directory(path, "PIN_DIRECTORY")
+                if os.name == "nt":
+                    handles.append(self._open_windows_directory_handle(path, for_flush=False))
+                else:
+                    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+                    fd = os.open(str(path), flags)
+                    if not stat.S_ISDIR(os.fstat(fd).st_mode):
+                        os.close(fd)
+                        raise DurableMutationError("DURABLE_MUTATION_PIN_NOT_DIRECTORY")
+                    handles.append(fd)
+            yield
+        finally:
+            for handle in reversed(handles):
+                if os.name == "nt":
+                    ctypes.windll.kernel32.CloseHandle(handle)
+                else:
+                    os.close(handle)
+
+    @staticmethod
+    def _open_windows_directory_handle(path: Path, *, for_flush: bool):
+        from ctypes import wintypes
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        create = kernel32.CreateFileW
+        create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+        create.restype = wintypes.HANDLE
+        access = 0x80000000 | (0x40000000 if for_flush else 0)
+        share = 0x00000001 | 0x00000002  # deliberately excludes FILE_SHARE_DELETE
+        flags = 0x02000000 | 0x00200000  # BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+        handle = create(str(path), access, share, None, 3, flags, None)
+        invalid = ctypes.c_void_p(-1).value
+        if handle == invalid:
+            raise DurableMutationError(f"DURABLE_MUTATION_DIRECTORY_HANDLE_FAILED:{ctypes.get_last_error()}")
+        attrs = os.lstat(path).st_file_attributes if hasattr(os.lstat(path), "st_file_attributes") else 0
+        if attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+            kernel32.CloseHandle(handle)
+            raise DurableMutationError("DURABLE_MUTATION_PIN_REPARSE_POINT")
+        return handle
+
+    def _flush_directory_strict(self, path: Path) -> None:
+        path = self._absolute_path(path)
+        self._assert_existing_directory(path, "DURABILITY_DIRECTORY")
+        if os.name == "nt":
+            handle = self._open_windows_directory_handle(path, for_flush=True)
+            try:
+                kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+                if not kernel32.FlushFileBuffers(handle):
+                    raise DurableMutationError(f"DURABLE_MUTATION_DIRECTORY_FLUSH_FAILED:{ctypes.get_last_error()}")
+            finally:
+                kernel32.CloseHandle(handle)
+            return
+        flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(path), flags)
+        try:
+            os.fsync(fd)
+        except OSError as exc:
+            raise DurableMutationError("DURABLE_MUTATION_DIRECTORY_FLUSH_FAILED") from exc
+        finally:
+            os.close(fd)
 
     # ---- Secure path and filesystem helpers ------------------------
 
@@ -602,6 +847,8 @@ class DurableMutationStore:
         except ValueError as exc:
             raise DurableMutationError(f"DURABLE_MUTATION_{kind}_PATH_ESCAPE") from exc
         self._assert_no_reparse_traversal(candidate, f"{kind}_PATH")
+        if kind == "DESTINATION":
+            self._assert_destination_not_reserved(candidate)
         return candidate
 
     @staticmethod
@@ -610,7 +857,10 @@ class DurableMutationStore:
             path = Path(value)
         except (TypeError, ValueError) as exc:
             raise ValueError(f"DURABLE_MUTATION_{kind}_PATH_INVALID") from exc
-        if path.is_absolute() or not path.parts:
+        if path.is_absolute() or path.drive or path.root or not path.parts:
+            raise ValueError(f"DURABLE_MUTATION_{kind}_PATH_ESCAPE")
+        raw = str(value).replace("\\", "/")
+        if raw.startswith("/") or raw.startswith("//") or re.match(r"^[A-Za-z]:", raw):
             raise ValueError(f"DURABLE_MUTATION_{kind}_PATH_ESCAPE")
         if any(part in {"", ".", ".."} for part in path.parts):
             raise ValueError(f"DURABLE_MUTATION_{kind}_PATH_ESCAPE")
@@ -687,7 +937,8 @@ class DurableMutationStore:
 
     def _validate_destination_path(self, path: Path, *, create_parent: bool) -> bool:
         if create_parent:
-            self._ensure_directory(path.parent, "DESTINATION_PARENT")
+            root = self._containing_root(path, self.managed_roots)
+            self._ensure_directory_under_root_safe(root, path.parent)
         else:
             self._assert_no_reparse_traversal(path, "DESTINATION")
         if is_reparse_point(path):
@@ -741,48 +992,53 @@ class DurableMutationStore:
             raise DurableMutationError("DURABLE_MUTATION_JOURNAL_REPARSE_POINT")
         return path
 
+    def _atomic_json_create(self, path: Path, data: Any, label: str) -> None:
+        payload = canonical_json_bytes(data) + b"\n"
+        with self._pin_directory_chain(self.control_root, path.parent):
+            self._assert_no_reparse_traversal(path, label)
+            if path.exists() or is_reparse_point(path):
+                raise DurableMutationError(f"DURABLE_MUTATION_{label}_CREATE_CONFLICT")
+            fd: int | None = None
+            try:
+                fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb", closefd=True) as handle:
+                    fd = None
+                    handle.write(payload)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                self._flush_directory_strict(path.parent)
+            except Exception:
+                if fd is not None:
+                    os.close(fd)
+                raise
+
     def _atomic_json(self, path: Path, data: Any, label: str) -> None:
         self._ensure_directory(path.parent, label + "_PARENT")
-        self._assert_no_reparse_traversal(path, label)
-        if is_reparse_point(path):
-            raise DurableMutationError(f"DURABLE_MUTATION_{label}_REPARSE_POINT")
         payload = canonical_json_bytes(data) + b"\n"
         temp = path.parent / ("." + path.name + ".tmp-" + uuid.uuid4().hex)
         fd: int | None = None
-        try:
-            fd = os.open(str(temp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "wb", closefd=True) as handle:
-                fd = None
-                handle.write(payload)
-                handle.flush()
-                os.fsync(handle.fileno())
+        with self._pin_directory_chain(self.control_root, path.parent):
+            self._assert_no_reparse_traversal(path, label)
             if is_reparse_point(path):
                 raise DurableMutationError(f"DURABLE_MUTATION_{label}_REPARSE_POINT")
-            os.replace(temp, path)
-            self._fsync_directory(path.parent)
-        finally:
-            if fd is not None:
-                try:
-                    os.close(fd)
-                except OSError:
-                    pass
-            self._remove_own_temp(temp)
-
-    @staticmethod
-    def _fsync_directory(path: Path) -> None:
-        # Directory fsync is not available on every Windows filesystem.  The
-        # journal file itself is always fsync'd; this is an additional best
-        # effort durability barrier where the platform supports it.
-        try:
-            fd = os.open(str(path), os.O_RDONLY)
-        except OSError:
-            return
-        try:
-            os.fsync(fd)
-        except OSError:
-            pass
-        finally:
-            os.close(fd)
+            try:
+                fd = os.open(str(temp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(fd, "wb", closefd=True) as handle:
+                    fd = None
+                    handle.write(payload)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                if is_reparse_point(path):
+                    raise DurableMutationError(f"DURABLE_MUTATION_{label}_REPARSE_POINT")
+                os.replace(temp, path)
+                self._flush_directory_strict(path.parent)
+            finally:
+                if fd is not None:
+                    try:
+                        os.close(fd)
+                    except OSError:
+                        pass
+                self._remove_own_temp(temp)
 
     @staticmethod
     def _remove_own_temp(path: Path) -> None:
