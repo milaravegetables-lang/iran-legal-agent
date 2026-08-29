@@ -12,6 +12,8 @@ sys.path.insert(0, str(DIRECTOR_DIR))
 from case_archive import CaseArchive
 from case_ingest import PROTOCOL as INGEST_PROTOCOL
 from matter_topology import PROTOCOL as TOPOLOGY_PROTOCOL
+from tests.test_case_archive_security_cs1 import make_dir_link
+import matter_store as matter_store_module
 
 
 class MatterDurableTrustTests(unittest.TestCase):
@@ -98,6 +100,58 @@ class MatterDurableTrustTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "TOPOLOGY_PROJECTION_DURABLE_MISMATCH"):
             self.archive._matter_store.bind_case_unlocked(
                 case, self._topology(), binding_id=self.archive._ingest_id(self._decision) if False else row["binding_id"])
+
+    def _assert_parent_swap_blocked(self, target_leaf: str, name: str):
+        decision = self._decision(name)
+        real_atomic = matter_store_module.atomic_json
+        attempts = []
+        external = pathlib.Path(self.tmp.name) / ("external-" + target_leaf.lower())
+        external.mkdir()
+        def hostile(path, data):
+            p = pathlib.Path(path)
+            if p.name == target_leaf and not attempts:
+                moved = pathlib.Path(self.tmp.name) / ("moved-" + target_leaf.lower())
+                try:
+                    p.parent.rename(moved)
+                    make_dir_link(p.parent, external)
+                    attempts.append("SWAPPED")
+                except OSError:
+                    attempts.append("BLOCKED")
+            return real_atomic(path, data)
+        with mock.patch.object(matter_store_module, "atomic_json", side_effect=hostile):
+            result = self.archive.commit_ingest(decision)
+        self.assertEqual(attempts, ["BLOCKED"])
+        self.assertEqual([x for x in external.rglob("*") if x.is_file()], [])
+        self.assertTrue(self.archive.matter_verify(result["matter_id"])["ok"])
+
+    def test_cs1_matter_directory_swap_during_write_is_blocked(self):
+        self._assert_parent_swap_blocked("MATTER.json", "cs1-matter-swap.txt")
+
+    def test_cs1_proceeding_directory_swap_during_write_is_blocked(self):
+        self._assert_parent_swap_blocked("PROCEEDING.json", "cs1-proceeding-swap.txt")
+
+    def test_cs1_plan_root_swap_during_intent_source_write_is_blocked(self):
+        decision = self._decision("cs1-plan-swap.txt")
+        real_atomic = matter_store_module.atomic_json
+        attempts = []
+        external = pathlib.Path(self.tmp.name) / "external-plan"
+        external.mkdir()
+        def hostile(path, data):
+            p = pathlib.Path(path)
+            if p.parent.name == ".matter-plans" and not attempts:
+                moved = pathlib.Path(self.tmp.name) / "moved-plans"
+                try:
+                    p.parent.rename(moved)
+                    make_dir_link(p.parent, external)
+                    attempts.append("SWAPPED")
+                except OSError:
+                    attempts.append("BLOCKED")
+            return real_atomic(path, data)
+        with mock.patch.object(matter_store_module, "atomic_json", side_effect=hostile):
+            result = self.archive.commit_ingest(decision)
+        self.assertEqual(attempts, ["BLOCKED"])
+        self.assertEqual([x for x in external.rglob("*") if x.is_file()], [])
+        self.assertTrue(self.archive.matter_verify(result["matter_id"])["ok"])
 
 
 if __name__ == "__main__":

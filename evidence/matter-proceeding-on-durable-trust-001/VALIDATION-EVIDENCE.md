@@ -29,3 +29,19 @@
 - Historical committed pre-topology receipts remain replay-compatible through the accepted trust policy.
 
 Final-tree and exact-candidate repeated-run gates are recorded by the release workflow after this evidence-bearing tree is frozen.
+
+## CS1 corrective evidence
+- Original exact candidate `f1979b1390993b1e627f9a53931a62256479520c`: final-tree `5/5 × 239/239 PASS`; exact-candidate `5/5 × 239/239 PASS`; local SHA = remote SHA.
+- External Codex review infrastructure produced no substantive verdict because usage limit interrupted review; Claude OAuth was revoked and Cursor usage limit blocked fallback. These infrastructure failures consumed no review attempt.
+- Tool-free exact-diff fallback reproduced a material TOCTOU: Matter directory swapped to a junction after path validation caused four files to be written outside the Vault before `MATTER_DIRECTORY_REPARSE_POINT` stopped the transaction. Original = FAIL.
+- CS1 original exploit replay: swap blocked by Windows handle sharing; external file count `0`.
+- CS1 Matter-directory race regression: PASS.
+- CS1 Proceeding-directory race regression: PASS.
+- CS1 `.matter-plans` race regression: PASS.
+- CS1 adversarial Matter Durable Trust suite: `7/7 PASS`.
+- CS1 focused Matter + Ingest suite: `49/49 PASS`.
+- CS1 full Director suite: `242/242 PASS`.
+- CS1 Python compile: PASS.
+- CS1 `git diff --check`: PASS before final evidence freeze.
+
+CS1 final-tree/exact-candidate repeated-run results and candidate SHA are recorded after this evidence-bearing tree is frozen.

@@ -20,10 +20,11 @@ class MatterTopologyStore(base.MatterTopologyStore):
     def __init__(self, archive: Any):
         self.archive = archive
         self.root = archive.root
+        self._path_guard = archive._durable
         self.matters_root = self.root / "MATTERS"
         if base.is_reparse(self.matters_root):
             raise RuntimeError("MATTERS_ROOT_REPARSE_POINT")
-        self.matters_root.mkdir(parents=True, exist_ok=True)
+        self._ensure_dir(self.matters_root)
         self.entity_path = self.root / "ENTITY-REGISTRY.json"
         self.index_path = self.root / "MATTER-INDEX.json"
         self.transactions_path = self.root / "MATTER-TRANSACTIONS.json"
@@ -32,20 +33,19 @@ class MatterTopologyStore(base.MatterTopologyStore):
             if base.is_reparse(control):
                 raise RuntimeError("MATTER_CONTROL_REPARSE_POINT")
         if not self.entity_path.exists():
-            base.atomic_json(self.entity_path, {"schema_version": 1, "updated_at": base.now_iso(), "entities": []})
+            self._secure_json(self.entity_path, {"schema_version": 1, "updated_at": base.now_iso(), "entities": []}, "ENTITY_REGISTRY")
         if not self.index_path.exists():
-            base.atomic_json(self.index_path, {"schema_version": 1, "updated_at": base.now_iso(), "matters": []})
+            self._secure_json(self.index_path, {"schema_version": 1, "updated_at": base.now_iso(), "matters": []}, "MATTER_INDEX")
         if not self.transactions_path.exists():
-            base.atomic_json(self.transactions_path, {"schema_version": 2, "authority": "DURABLE_MUTATION", "updated_at": base.now_iso(), "transactions": []})
+            self._secure_json(self.transactions_path, {"schema_version": 2, "authority": "DURABLE_MUTATION", "updated_at": base.now_iso(), "transactions": []}, "MATTER_TRANSACTIONS")
         if not self.legacy_links_path.exists():
-            base.atomic_json(self.legacy_links_path, {"schema_version": 1, "updated_at": base.now_iso(), "links": []})
-
+            self._secure_json(self.legacy_links_path, {"schema_version": 1, "updated_at": base.now_iso(), "links": []}, "LEGACY_TOPOLOGY_LINKS")
         self.plans_root = self.root / ".matter-plans"
         self.intents_root = self.root / ".matter-intents"
         for folder, code in ((self.plans_root, "MATTER_PLANS_ROOT_REPARSE_POINT"), (self.intents_root, "MATTER_INTENTS_ROOT_REPARSE_POINT")):
             if base.is_reparse(folder):
                 raise RuntimeError(code)
-            folder.mkdir(parents=True, exist_ok=True)
+            self._ensure_dir(folder)
             if base.is_reparse(folder):
                 raise RuntimeError(code)
         self._durable = DurableMutationStore(
@@ -55,6 +55,32 @@ class MatterTopologyStore(base.MatterTopologyStore):
             recover_on_init=False,
         )
         self._recover_transactions()
+
+    def _ensure_dir(self, path: Path) -> None:
+        self._path_guard._ensure_directory_under_root_safe(self.root, path)
+
+    def _secure_json(self, path: Path, data: Any, label: str) -> None:
+        self._ensure_dir(path.parent)
+        with self._path_guard._pin_directory_chain(self.root, path.parent):
+            base.safe_leaf(path, label + "_REPARSE_POINT")
+            base.atomic_json(path, data)
+            self._path_guard._flush_directory_strict(path.parent)
+
+    def _secure_text(self, path: Path, text: str, label: str) -> None:
+        self._ensure_dir(path.parent)
+        with self._path_guard._pin_directory_chain(self.root, path.parent):
+            base.safe_leaf(path, label + "_REPARSE_POINT")
+            base.atomic_text(path, text)
+            self._path_guard._flush_directory_strict(path.parent)
+
+    def _save_transactions(self, store: dict[str, Any]) -> None:
+        store["updated_at"] = base.now_iso()
+        self._secure_json(self.transactions_path, store, "MATTER_TRANSACTIONS")
+
+    def _save_legacy_links(self, store: dict[str, Any]) -> None:
+        store["updated_at"] = base.now_iso()
+        self._secure_json(self.legacy_links_path, store, "LEGACY_TOPOLOGY_LINKS")
+
     def _durable_tx_id(self, binding_id: str) -> str:
         digest = hashlib.sha256(binding_id.encode("utf-8")).hexdigest()[:32].upper()
         return self.TX_PREFIX + digest
@@ -123,8 +149,7 @@ class MatterTopologyStore(base.MatterTopologyStore):
             if canonical_sha256(prior) != canonical_sha256(row):
                 raise RuntimeError("MATTER_PLAN_SOURCE_COLLISION")
         else:
-            base.atomic_json(path, row)
-            self._durable._flush_directory_strict(self.plans_root)
+            self._secure_json(path, row, "MATTER_PLAN_SOURCE")
         return path
 
     @staticmethod
@@ -198,6 +223,46 @@ class MatterTopologyStore(base.MatterTopologyStore):
         row["state"] = tx.get("state")
         row["durable_transaction_id"] = tx_id
         return row
+    def _persist_planned_topology(self, row: dict[str, Any], mark_state: bool = True) -> dict[str, Any]:
+        self._validate_transaction_plan(row)
+        matter = row["planned_matter"]
+        self._validate_persist_paths(matter)
+        self._secure_json(self.entity_path, row["planned_entities"], "ENTITY_REGISTRY")
+        self._save_matter(matter)
+        if mark_state:
+            row = dict(row)
+            row["state"] = "TOPOLOGY_APPLIED"
+            row["updated_at"] = base.now_iso()
+            self._store_transaction(row)
+        return row
+
+    def _save_matter(self, matter: dict[str, Any], pending_entity_store: dict[str, Any] | None = None) -> None:
+        if pending_entity_store is not None:
+            raise RuntimeError("TOPOLOGY_ENTITY_PERSISTENCE_MUST_USE_TRANSACTION")
+        self._validate_persist_paths(matter)
+        d = self._matter_dir(matter["matter_id"])
+        self._ensure_dir(d)
+        self._secure_json(d / "MATTER.json", matter, "MATTER_JSON")
+        self._secure_text(d / "MATTER.md", self._render_matter(matter), "MATTER_MD")
+        proceedings_root = d / "03-Proceedings"
+        self._ensure_dir(proceedings_root)
+        for proceeding in matter.get("proceedings", {}).values():
+            if not isinstance(proceeding, dict):
+                continue
+            folder = base.safe_name(proceeding["archive_number"] + " - " + proceeding["proceeding_type"] + " - " + proceeding["title"])
+            pd = proceedings_root / folder
+            self._ensure_dir(pd)
+            self._secure_json(pd / "PROCEEDING.json", proceeding, "PROCEEDING_JSON")
+            self._secure_text(pd / "PROCEEDING.md", self._render_proceeding(proceeding), "PROCEEDING_MD")
+        index = self._index()
+        rows = [x for x in index.get("matters", []) if isinstance(x, dict) and x.get("matter_id") != matter["matter_id"]]
+        rows.append({"matter_id": matter["matter_id"], "archive_number": matter["archive_number"],
+                     "title": matter["title"], "aliases": matter.get("aliases", []),
+                     "entity_ids": matter.get("entity_ids", []), "proceeding_ids": sorted(matter.get("proceedings", {})),
+                     "status": matter.get("status"), "updated_at": matter.get("updated_at")})
+        rows.sort(key=lambda x: (x.get("archive_number", ""), x.get("matter_id", "")))
+        self._secure_json(self.index_path, {"schema_version": 1, "updated_at": base.now_iso(), "matters": rows}, "MATTER_INDEX")
+
     def _store_transaction(self, row: dict[str, Any]) -> None:
         tx_id = self._durable_tx_id(row["binding_id"])
         if not self._durable.transaction_exists(tx_id):

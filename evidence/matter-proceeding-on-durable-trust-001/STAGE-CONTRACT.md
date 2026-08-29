@@ -22,3 +22,13 @@ Option: B — bounded incremental restructure
 - No model/provider/network runtime dependency.
 - No reuse of failed Matter-local transaction journal as authority.
 - No rewrite of unrelated accepted architecture.
+
+## Corrective Successor CS1
+- Original candidate: `f1979b1390993b1e627f9a53931a62256479520c`.
+- Original disposition: FAIL by tool-free exact-diff fallback after external reviewer infrastructure exhausted.
+- Material defect: Matter/Proceeding materialization used static reparse checks plus ordinary atomic writes; a directory swap between validation and write produced `MATTER.json`, `MATTER.md`, and proceeding files outside the Vault before fail-closed detection.
+- CS1 scope: close this Matter write-path TOCTOU only; no feature expansion and no accepted DurableMutation/Trust rewrite.
+- CS1 design: reuse accepted DurableMutation root→parent handle pinning and strict directory flush as a filesystem guard for Matter control files, plan source, entity registry, Matter/Proceeding files, index, projection, and legacy links.
+- CS1 acceptance: original exploit blocked with zero external files; Matter and Proceeding parent-swap probes blocked; plan-root swap blocked; all prior behavioral/security/recovery tests remain green; full regression green; independent/fallback exact-candidate review required.
+- CS1 rollback: discard `stage/matter-proceeding-on-trust-001-cs1`; accepted main remains unchanged.
+- Stop condition: any material CS1 review defect exhausts this Stage family; no CS2.
