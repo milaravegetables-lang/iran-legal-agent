@@ -10,6 +10,7 @@ sys.path.insert(0, str(DIRECTOR_DIR))
 
 from case_archive import CaseArchive
 from case_ingest import PROTOCOL
+from matter_topology import PROTOCOL as TOPOLOGY_PROTOCOL
 from tests.test_case_archive_security_cs1 import make_dir_link, remove_dir_link
 
 
@@ -34,8 +35,9 @@ class IntelligentCaseIngestSecurityTests(unittest.TestCase):
             "protocol": PROTOCOL, "source_relative_path": source,
             "snapshot_id": snap["snapshot_id"], "snapshot_sha256": snap["snapshot_sha256"],
             "disposition": "EXISTING_CASE", "reason": "Synthetic safe assignment.",
-            "case_id": case_id, "document_category": "COURT_JUDGMENT",
-            "document_title": "Synthetic judgment", "statements": [],
+            "case_id": case_id,
+            "topology": {"protocol": TOPOLOGY_PROTOCOL, "matter": {"mode": "NEW", "new_matter": {"title": "SECURITY SYNTHETIC MATTER", "aliases": []}}, "proceeding": {"mode": "NEW", "new_proceeding": {"proceeding_type": "CIVIL", "title": "Security synthetic proceeding", "status": "OPEN", "external_case_numbers": [], "relations": [], "trigger_document_refs": [], "participants": [{"entity": {"mode": "NEW", "new_entity": {"entity_type": "PERSON", "canonical_name": "SECURITY PERSON", "aliases": []}}, "role_code": "PLAINTIFF", "role_label": "plaintiff"}]}}},
+            "document_category": "COURT_JUDGMENT", "document_title": "Synthetic judgment", "statements": [],
         }
 
     def test_processed_queue_cannot_be_recaptured_as_active_inbox(self):

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from matter_topology import matter_topology_contract, validate_topology_binding
 
 PROTOCOL = "intelligent-case-ingest/1"
 DISPOSITIONS = {"EXISTING_CASE", "NEW_CASE", "UNRESOLVED", "NOT_RELEVANT"}
@@ -50,6 +51,8 @@ def case_ingest_contract() -> dict[str, Any]:
         "ambiguous_assignment_must_not_mutate_case": True,
         "snapshot_hash_binding_required": True,
         "established_fact_promotion_allowed": False,
+        "matter_topology_binding_required_for_case_dispositions": True,
+        "matter_topology_contract": matter_topology_contract(),
     }
 
 
@@ -95,6 +98,14 @@ def validate_ingest_decision(decision: Any) -> list[str]:
             errors.append("INGEST_NONCASE_BINDING_FORBIDDEN")
 
     active = disposition in {"EXISTING_CASE", "NEW_CASE"}
+    topology = decision.get("topology")
+    if active:
+        if not isinstance(topology, dict):
+            errors.append("INGEST_TOPOLOGY_BINDING_REQUIRED")
+        else:
+            errors.extend("INGEST_" + x for x in validate_topology_binding(topology))
+    elif topology is not None:
+        errors.append("INGEST_NONCASE_TOPOLOGY_FORBIDDEN")
     category = decision.get("document_category")
     if active and category not in DOCUMENT_CATEGORIES:
         errors.append("INGEST_DOCUMENT_CATEGORY_INVALID")
