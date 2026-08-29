@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 from functools import wraps
 from case_ingest import DOCUMENT_CATEGORIES, PROTOCOL as INGEST_PROTOCOL, STATEMENT_VERIFICATION, validate_ingest_decision
+from durable_mutation import DurableMutationStore, canonical_json_bytes, canonical_sha256
+from persistence_trust_anchor import IngestDurabilityPolicy, PersistenceTrustError
 
 CASE_ID_RE = re.compile(r"^CASE-[0-9]{8}-[A-F0-9]{8}$")
 LEGACY_CASE_ID_RE = re.compile(r"^CASE-(?:CIV|CRIM)-[0-9]{18}$")
@@ -33,6 +35,8 @@ OBSERVATION_BINARY = "DIRECTOR_BINARY_OBSERVED_REQUIRES_SPECIALIZED_AUDIT"
 OBSERVATION_UNREADABLE = "DIRECTOR_TEXT_UNREADABLE"
 SNAPSHOT_CAPTURE_ATTEMPTS = 3
 REVIEW_UNIT_CHARS = 1000
+DURABLE_INGEST_OPERATION = "CASE_INGEST_CATEGORIZED_DOCUMENT_V1"
+DURABLE_INGEST_RECEIPT_VERSION = 1
 
 # Implements REQ-ARCHIVE as a deterministic runtime requirement and fail-closed validation control.
 # Implements REQ-DOCUMENT-INGEST as a deterministic runtime requirement and fail-closed validation control.
@@ -168,6 +172,16 @@ class CaseArchive:
             atomic_json(self.retrievals_path, {"schema_version": 1, "updated_at": now_iso(), "retrievals": []})
         if not self.ingest_receipts_path.exists():
             atomic_json(self.ingest_receipts_path, {"schema_version": 1, "updated_at": now_iso(), "receipts": []})
+        self._durability_policy = IngestDurabilityPolicy(
+            self.root, self.ingest_receipts_path, self.root / ".durable-mutations"
+        )
+        self._durable = DurableMutationStore(
+            self.root / ".durable-mutations",
+            managed_roots={"case": self.root},
+            source_roots={"snapshots": self.snapshots_root},
+            recover_on_init=False,
+        )
+        self._recover_ingest_durable_mutations()
         self.rebuild_index()
 
     @contextmanager
@@ -208,6 +222,84 @@ class CaseArchive:
                     lock_path.unlink(missing_ok=True)
             except FileNotFoundError:
                 pass
+
+    def _durable_ingest_tx_id(self, ingest_id: str) -> str:
+        return "DM-INGDOC-" + ingest_id
+
+    def _ingest_document_id(self, case_id: str, ingest_id: str) -> str:
+        material = (case_id + "|" + ingest_id + "|document").encode("utf-8")
+        return "DOC-" + hashlib.sha256(material).hexdigest()[:12].upper()
+
+    def _durable_ingest_context(self, tx: dict[str, Any]) -> dict[str, Any] | None:
+        context = tx.get("resolved_context")
+        if not isinstance(context, dict) or context.get("application") != "CASE_INGEST_DOCUMENT":
+            return None
+        return context
+
+    def _durable_ingest_transactions(self) -> list[dict[str, Any]]:
+        rows = []
+        for transaction_id in self._durable.transaction_ids():
+            tx = self._durable.get_transaction(transaction_id)
+            if tx is not None and self._durable_ingest_context(tx) is not None:
+                rows.append(tx)
+        return rows
+
+    def _durable_ingest_payload(self, tx: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+        context = self._durable_ingest_context(tx)
+        payload = (context or {}).get("consumer_payload")
+        if not isinstance(payload, dict) or not isinstance(payload.get("document"), dict):
+            raise RuntimeError("DURABLE_INGEST_CONSUMER_PAYLOAD_INVALID")
+        case = self._load_case(payload.get("case_id"))
+        self._require_writable_case(case)
+        expected = payload["document"]
+        matches = [x for x in case.get("documents", []) if isinstance(x, dict) and
+                   (x.get("document_id") == expected.get("document_id") or x.get("ingest_id") == expected.get("ingest_id"))]
+        if len(matches) > 1:
+            raise RuntimeError("DURABLE_INGEST_DOCUMENT_DUPLICATE")
+        return payload, case, matches
+
+    def _verify_committed_ingest_mutation(self, transaction_id: str, *, expected_ingest_id: str | None = None,
+                                          expected_decision_sha: str | None = None, expected_snapshot_id: str | None = None,
+                                          expected_snapshot_sha: str | None = None, expected_case_id: str | None = None,
+                                          expected_document_id: str | None = None) -> None:
+        if expected_ingest_id is not None and transaction_id != self._durable_ingest_tx_id(expected_ingest_id):
+            raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+        self._durable.verify_committed(transaction_id)
+        tx = self._durable.get_transaction(transaction_id)
+        request = tx.get("request") if isinstance(tx, dict) else None
+        context = self._durable_ingest_context(tx) if isinstance(tx, dict) else None
+        if expected_ingest_id is not None:
+            if not isinstance(request, dict) or request.get("ingest_id") != expected_ingest_id:
+                raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+            expected_pairs = (("decision_sha256", expected_decision_sha), ("snapshot_id", expected_snapshot_id),
+                              ("snapshot_sha256", expected_snapshot_sha))
+            if any(value is not None and request.get(key) != value for key, value in expected_pairs):
+                raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+            if not isinstance(context, dict) or context.get("application") != "CASE_INGEST_DOCUMENT":
+                raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+            if expected_case_id is not None and context.get("case_id") != expected_case_id:
+                raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+            if expected_document_id is not None and context.get("document_id") != expected_document_id:
+                raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+        payload, _, matches = self._durable_ingest_payload(tx)
+        if len(matches) != 1 or canonical_sha256(matches[0]) != canonical_sha256(payload["document"]):
+            raise RuntimeError("DURABLE_INGEST_DOCUMENT_RECORD_MISMATCH")
+
+    def _recover_ingest_durable_mutations(self) -> None:
+        with self._write_lock():
+            self._durable.recover()
+            for tx in self._durable_ingest_transactions():
+                if tx["state"] == "COMMITTED":
+                    self._verify_committed_ingest_mutation(tx["transaction_id"])
+                    continue
+                payload, case, matches = self._durable_ingest_payload(tx)
+                expected = payload["document"]
+                if matches and canonical_sha256(matches[0]) != canonical_sha256(expected):
+                    raise RuntimeError("DURABLE_INGEST_DOCUMENT_RECORD_MISMATCH")
+                if not matches:
+                    case.setdefault("documents", []).append(json.loads(json.dumps(expected, ensure_ascii=False)))
+                    self._save_case(case)
+                self._durable.commit(tx["transaction_id"])
 
     def _snapshot_store(self):
         return json.loads(self.snapshot_index_path.read_text(encoding="utf-8"))
@@ -883,34 +975,49 @@ class CaseArchive:
         store["updated_at"] = now_iso()
         atomic_json(self.ingest_receipts_path, store)
 
-    def _categorized_copy_unlocked(self, case: dict[str, Any], snapshot_path: Path, decision: dict[str, Any], ingest_id: str) -> dict[str, Any]:
-        for item in case.get("documents", []):
-            if isinstance(item, dict) and item.get("ingest_id") == ingest_id:
-                return item
+    def _categorized_copy_unlocked(self, case: dict[str, Any], snapshot_path: Path, decision: dict[str, Any],
+                                   ingest_id: str, decision_sha: str, added_at: str) -> tuple[dict[str, Any], str]:
         workspace = self._ensure_case_workspace(case)
         parts = DOCUMENT_CATEGORIES[decision["document_category"]]
-        target_dir = workspace.joinpath(*parts)
-        target_dir.mkdir(parents=True, exist_ok=True)
-        doc_id = "DOC-" + uuid.uuid4().hex[:12].upper()
-        target = target_dir / (doc_id + "__" + safe_filename(Path(decision["source_relative_path"]).name))
-        tmp = target.with_name(target.name + ".tmp-" + uuid.uuid4().hex)
-        shutil.copyfile(snapshot_path, tmp)
-        digest = sha256_file(tmp)
-        if digest != decision["snapshot_sha256"]:
-            tmp.unlink(missing_ok=True)
-            raise RuntimeError("INGEST_CATEGORIZED_COPY_HASH_MISMATCH")
-        os.replace(tmp, target)
+        doc_id = self._ingest_document_id(case["case_id"], ingest_id)
+        filename = doc_id + "__" + safe_filename(Path(decision["source_relative_path"]).name)
+        relative = Path(*parts, filename).as_posix()
+        target = workspace / Path(relative)
         item = {
             "document_id": doc_id, "ingest_id": ingest_id, "title": decision["document_title"].strip(),
             "original_filename": Path(decision["source_relative_path"]).name,
             "document_category": decision["document_category"], "storage_status": "LOCAL_IMMUTABLE_COPY",
-            "storage_layout": "CATEGORIZED_CASE_WORKSPACE_V1", "sha256": digest,
-            "size_bytes": target.stat().st_size, "local_path": str(target),
+            "storage_layout": "CATEGORIZED_CASE_WORKSPACE_V1", "sha256": decision["snapshot_sha256"],
+            "size_bytes": snapshot_path.stat().st_size, "local_path": str(target),
             "source_snapshot_id": decision["snapshot_id"], "source_relative_path": decision["source_relative_path"],
-            "description": decision.get("document_description", ""), "added_at": now_iso(),
+            "description": decision.get("document_description", ""), "added_at": added_at,
         }
-        case.setdefault("documents", []).append(item)
-        return item
+        tx_id = self._durable_ingest_tx_id(ingest_id)
+        request = {"application": "CASE_INGEST_DOCUMENT", "ingest_id": ingest_id,
+                   "decision_sha256": decision_sha, "snapshot_id": decision["snapshot_id"],
+                   "snapshot_sha256": decision["snapshot_sha256"]}
+        destination_relative = target.relative_to(self.root).as_posix()
+        context = {
+            "application": "CASE_INGEST_DOCUMENT", "case_id": case["case_id"],
+            "document_id": doc_id, "destination_relative_path": destination_relative,
+            "snapshot_sha256": decision["snapshot_sha256"],
+            "consumer_payload": {"case_id": case["case_id"], "ingest_id": ingest_id, "document": item},
+        }
+        self._durable.plan_file(
+            tx_id, request, context, source_path=snapshot_path,
+            expected_sha256=decision["snapshot_sha256"], expected_size=item["size_bytes"],
+            destination_path=target,
+        )
+        self._durable.materialize(tx_id, request=request, resolved_context=context)
+        matches = [x for x in case.get("documents", []) if isinstance(x, dict) and
+                   (x.get("ingest_id") == ingest_id or x.get("document_id") == doc_id)]
+        if len(matches) > 1:
+            raise RuntimeError("DURABLE_INGEST_DOCUMENT_DUPLICATE")
+        if matches and canonical_sha256(matches[0]) != canonical_sha256(item):
+            raise RuntimeError("DURABLE_INGEST_DOCUMENT_RECORD_MISMATCH")
+        if not matches:
+            case.setdefault("documents", []).append(item)
+        return item, tx_id
 
     @archive_write_locked
     def commit_ingest(self, decision: dict[str, Any]) -> dict[str, Any]:
@@ -927,6 +1034,25 @@ class CaseArchive:
         if pending and pending.get("decision_sha256") != decision_sha:
             raise RuntimeError("INGEST_RECEIPT_ID_COLLISION")
         if pending and pending.get("state") == "COMMITTED":
+            if pending.get("disposition") in {"NEW_CASE", "EXISTING_CASE"}:
+                expected_tx = self._durable_ingest_tx_id(ingest_id)
+                durable_tx = pending.get("durable_transaction_id")
+                legacy_allowed = self._durability_policy.is_legacy_allowed(ingest_id)
+                has_durable_marker = bool(durable_tx) or pending.get("durable_ingest_version") is not None
+                if not legacy_allowed or has_durable_marker:
+                    if pending.get("durable_ingest_version") != DURABLE_INGEST_RECEIPT_VERSION:
+                        raise RuntimeError("DURABLE_INGEST_RECEIPT_DOWNGRADE_DETECTED")
+                    if durable_tx != expected_tx or not pending.get("case_id") or not pending.get("document_id"):
+                        raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+                    self._verify_committed_ingest_mutation(
+                        durable_tx,
+                        expected_ingest_id=ingest_id,
+                        expected_decision_sha=decision_sha,
+                        expected_snapshot_id=decision.get("snapshot_id"),
+                        expected_snapshot_sha=decision.get("snapshot_sha256"),
+                        expected_case_id=pending.get("case_id"),
+                        expected_document_id=pending.get("document_id"),
+                    )
             return {**pending, "deduplicated": True}
         if pending and pending.get("state") != "PENDING":
             raise RuntimeError("INGEST_RECEIPT_STATE_INVALID")
@@ -950,6 +1076,8 @@ class CaseArchive:
                 "source_relative_path": decision["source_relative_path"], "snapshot_id": decision["snapshot_id"],
                 "snapshot_sha256": decision["snapshot_sha256"], "pending_at": now_iso(),
             }
+            if disposition in {"NEW_CASE", "EXISTING_CASE"}:
+                pending["durable_ingest_version"] = DURABLE_INGEST_RECEIPT_VERSION
             self._persist_ingest_receipt(store, pending)
         else:
             raw_candidate = self.inbox_root / decision["source_relative_path"]
@@ -979,7 +1107,8 @@ class CaseArchive:
                 made = self._create_case_unlocked(nc["display_name"], nc.get("aliases"), nc.get("parties"), nc.get("summary", ""), nc.get("status", "OPEN"), ingest_id)
                 case = self._load_case(made["case_id"])
 
-        document = self._categorized_copy_unlocked(case, snapshot_path, decision, ingest_id)
+        document, durable_tx = self._categorized_copy_unlocked(
+            case, snapshot_path, decision, ingest_id, decision_sha, pending["pending_at"])
         existing_statement_ids = {x.get("ingest_statement_key") for x in case.get("statements", []) if isinstance(x, dict)}
         for idx, statement in enumerate(decision.get("statements", [])):
             key = ingest_id + f":{idx}"
@@ -997,11 +1126,14 @@ class CaseArchive:
                 "ingest_id": ingest_id, "summary": "Intake document categorized and archived from authenticated snapshot.",
                 "recorded_at": now_iso()})
         self._save_case(case)
+        self._durable.commit(durable_tx)
         moved = self._move_raw_to_queue(decision["source_relative_path"], self.processed_root, ingest_id, decision["snapshot_sha256"])
         receipt = {**pending, "state": "COMMITTED", "case_id": case["case_id"],
             "archive_number": case.get("archive_number"), "workspace_folder": case.get("workspace_folder"),
             "document_id": document["document_id"], "document_category": decision["document_category"],
-            "queue_path": str(moved), "statement_count": len(decision.get("statements", [])), "committed_at": now_iso()}
+            "durable_ingest_version": DURABLE_INGEST_RECEIPT_VERSION,
+            "durable_transaction_id": durable_tx, "queue_path": str(moved),
+            "statement_count": len(decision.get("statements", [])), "committed_at": now_iso()}
         self._persist_ingest_receipt(store, receipt)
         return {**receipt, "deduplicated": False}
 
