@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 import json
 import os
 import pathlib
@@ -151,7 +151,7 @@ def _policy_deletion_with_deleted_journal_fails_restart(self):
     tx_path = archive.root / ".durable-mutations" / "transactions" / (result["durable_transaction_id"] + ".json")
     tx_path.unlink()
     archive._durability_policy.path.unlink()
-    with self.assertRaisesRegex(PersistenceTrustError, "POLICY_MISSING_WITH_WITNESS"):
+    with self.assertRaisesRegex(PersistenceTrustError, "POLICY_MISSING_WITH_(WITNESS|EXTERNAL_ANCHOR)"):
         CaseArchive(ROOT, archive.root)
 
 PersistenceTrustAnchorTests.test_policy_deletion_with_deleted_journal_fails_restart = _policy_deletion_with_deleted_journal_fails_restart
@@ -159,3 +159,42 @@ PersistenceTrustAnchorTests.test_policy_deletion_with_deleted_journal_fails_rest
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# CS1: deleting every case-local marker still cannot erase the external trust boundary.
+def _cs1_all_case_local_anchors_deleted_still_fail(self):
+    archive, decision = self._archive_decision("all-local-delete.txt")
+    result = archive.commit_ingest(decision)
+    store = json.loads(archive.ingest_receipts_path.read_text(encoding="utf-8"))
+    row = next(x for x in store["receipts"] if x["ingest_id"] == result["ingest_id"])
+    row.pop("durable_transaction_id", None); row.pop("durable_ingest_version", None)
+    store.pop("durability_policy_version", None); store.pop("durability_policy_sha256", None)
+    archive.ingest_receipts_path.write_text(json.dumps(store), encoding="utf-8")
+    (archive.root / ".durable-mutations" / "transactions" / (result["durable_transaction_id"] + ".json")).unlink()
+    archive._durability_policy.path.unlink()
+    self.assertFalse(archive._durability_policy.anchor_path.is_relative_to(archive.root))
+    with self.assertRaisesRegex(PersistenceTrustError, "POLICY_MISSING_WITH_EXTERNAL_ANCHOR"):
+        CaseArchive(ROOT, archive.root)
+
+# CS1: the external anchor is authoritative and may not disappear silently.
+def _cs1_external_anchor_deletion_fails_closed(self):
+    archive, _ = self._archive_decision("external-anchor-delete.txt")
+    archive._durability_policy.anchor_path.unlink()
+    with self.assertRaisesRegex(PersistenceTrustError, "EXTERNAL_ANCHOR_MISSING"):
+        CaseArchive(ROOT, archive.root)
+
+PersistenceTrustAnchorTests.test_cs1_all_case_local_anchors_deleted_still_fail = _cs1_all_case_local_anchors_deleted_still_fail
+PersistenceTrustAnchorTests.test_cs1_external_anchor_deletion_fails_closed = _cs1_external_anchor_deletion_fails_closed
+
+# CS1: a copied live vault is not a relocation and must not share one trust identity.
+def _cs1_live_vault_clone_is_rejected(self):
+    import shutil
+    source_root = self.base / "clone-a" / "cases"
+    source = CaseArchive(ROOT, source_root)
+    clone_root = self.base / "clone-b" / "cases"
+    clone_root.parent.mkdir(parents=True)
+    shutil.copytree(source_root, clone_root)
+    with self.assertRaisesRegex(PersistenceTrustError, "ARCHIVE_CLONE_DETECTED"):
+        CaseArchive(ROOT, clone_root)
+
+PersistenceTrustAnchorTests.test_cs1_live_vault_clone_is_rejected = _cs1_live_vault_clone_is_rejected
