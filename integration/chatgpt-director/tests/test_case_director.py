@@ -7,6 +7,7 @@ MOD_PATH = DIRECTOR_DIR / "case_director.py"
 spec = importlib.util.spec_from_file_location("case_director", MOD_PATH)
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 import case_graph
+import civil_enforcement
 
 class DirectorTests(unittest.TestCase):
     def setUp(self):
@@ -34,7 +35,8 @@ class DirectorTests(unittest.TestCase):
     def _semantic_v2_fixture(self, plan, analysis, coverage_id):
         case_bytes = analysis["case_text"].encode("utf-8")
         claim_ids = sorted(analysis["claim_registry"])
-        context = {"coverage_ids":[coverage_id],"workflow_ids":["WF-RESEARCH-CURRENT-LAW"]}
+        selected_workflows = [wid for wid,item in analysis.get("workflow_screen", {}).items() if isinstance(item,dict) and item.get("disposition") in {"APPLICABLE","UNCERTAIN"}]
+        context = {"coverage_ids":[coverage_id],"workflow_ids":selected_workflows}
         span_token = None
         catalog = self.d.source_handle_catalog(context)
         if catalog["handles"]:
@@ -75,8 +77,9 @@ class DirectorTests(unittest.TestCase):
             ])
         return {"protocol":"semantic-evidence-graph-v2/1","plan_hash":plan["plan_hash"],"claim_elements":claim_elements,"elements":elements,"facts":facts,"evidence":evidence,"authorities":authorities,"edges":edges}
 
-    def complete_analysis(self, case_text=None, coverage_id="CR-003"):
+    def complete_analysis(self, case_text=None, coverage_id="CR-003", workflow_ids=None):
         case_text = case_text or self.case_text
+        workflow_ids = list(workflow_ids or ["WF-RESEARCH-CURRENT-LAW"])
         plan = self.d.case_review_plan(case_text)
         cs = {}
         for cid in self.d.coverage_by_id:
@@ -86,10 +89,10 @@ class DirectorTests(unittest.TestCase):
                 cs[cid] = {"disposition":"NOT_APPLICABLE","reason":"Screened and not materially triggered by this synthetic case."}
         ws = {}
         for wid in self.d.workflow_by_id:
-            if wid == "WF-RESEARCH-CURRENT-LAW": ws[wid] = {"disposition":"APPLICABLE","reason":"Currentness and authority verification are material."}
+            if wid in workflow_ids: ws[wid] = {"disposition":"APPLICABLE","reason":"Selected for the synthetic integration control."}
             else: ws[wid] = {"disposition":"NOT_APPLICABLE","reason":"Screened; this workflow is not required for the synthetic unit control."}
         lr = {lid:{"status":"ADDRESSED","analysis":"Addressed explicitly for this test."} for lid,_ in mod.UNIVERSAL_LENSES}
-        packet = self.d.source_packet([coverage_id],["WF-RESEARCH-CURRENT-LAW"])
+        packet = self.d.source_packet([coverage_id],workflow_ids)
         usage = {f["reference"]:{"status":"READ","sha256":f["sha256"],"notes":"read in test"} for f in packet["source_files"] if f["exists"]}
         final = {k:"Completed and explicitly traceable." for k in plan["required_final_fields"]}
         parties = {
@@ -479,5 +482,134 @@ class DirectorTests(unittest.TestCase):
         plan,a=self.complete_analysis(); a["semantic_graph_v2"]["elements"]["S2-EL-MAIN"]["fact_ids"]=["S2-FT-NOT-REGISTERED"]
         errors=self.d.analysis_validate(plan,a)["errors"]
         self.assertIn("SEM2_ELEMENT_UNKNOWN_FACT:S2-EL-MAIN:S2-FT-NOT-REGISTERED",errors)
+
+    def _civil_enforcement_fixture(self, plan, analysis):
+        sem = analysis["semantic_graph_v2"]
+        claim_ids = sorted(analysis["claim_registry"])
+        proceeding_ids = sorted({analysis["claim_registry"][cid]["proceeding_id"] for cid in claim_ids})
+        party_ids = sorted(analysis["party_registry"])
+        target_claim = claim_ids[0]
+        element_id = sem["claim_elements"][target_claim][0]
+        fact_id = sem["elements"][element_id]["fact_ids"][0]
+        authority_id = sem["elements"][element_id]["authority_ids"][0]
+        fact = sem["facts"][fact_id]
+        evidence_id = fact["supporting_evidence_ids"][0]
+        topics = {}
+        for topic_id in civil_enforcement.TOPICS:
+            topics[topic_id] = {
+                "status":"ADDRESSED",
+                "analysis":"This specialist topic is explicitly screened; substantive current law remains pending official verification.",
+                "claim_ids":[target_claim],
+                "fact_ids":[fact_id],
+                "evidence_ids":[evidence_id],
+                "authority_ids":[authority_id],
+                "currentness_status":"PENDING_OFFICIAL",
+            }
+        return {
+            "protocol":civil_enforcement.PROTOCOL,
+            "plan_hash":plan["plan_hash"],
+            "coverage_id":"EN-001",
+            "claim_ids":claim_ids,
+            "proceeding_ids":proceeding_ids,
+            "party_ids":party_ids,
+            "topic_records":topics,
+            "overall_status":"STRUCTURALLY_REVIEWED_PENDING_OFFICIAL",
+            "overall_analysis":"Civil enforcement lifecycle screened without treating local sources as current official law.",
+            "safe_next_step":"Obtain the smallest missing official/current evidence before any action-ready conclusion.",
+        }
+
+    def _complete_civil_analysis(self):
+        plan, analysis = self.complete_analysis(
+            coverage_id="EN-001",
+            workflow_ids=["WF-RESEARCH-CURRENT-LAW", "WF-ENFORCEMENT-PREFLIGHT"],
+        )
+        analysis["civil_enforcement"] = self._civil_enforcement_fixture(plan, analysis)
+        return plan, analysis
+
+    def test_plan_exposes_civil_enforcement_contract(self):
+        c=self.plan["civil_enforcement_contract"]
+        self.assertEqual(c["activation_coverage_id"],"EN-001")
+        self.assertEqual(c["required_preflight_workflow_id"],"WF-ENFORCEMENT-PREFLIGHT")
+        self.assertEqual(set(c["topic_ids"]),set(civil_enforcement.TOPICS))
+        self.assertFalse(c["current_official_verification_allowed"])
+
+    def test_civil_enforcement_positive_integration(self):
+        plan,a=self._complete_civil_analysis(); r=self.d.analysis_validate(plan,a)
+        self.assertTrue(r["complete"],r["errors"])
+
+    def test_civil_enforcement_missing_profile_fails(self):
+        plan,a=self._complete_civil_analysis(); a.pop("civil_enforcement")
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_PROFILE_MISSING",r["errors"])
+
+    def test_civil_enforcement_requires_preflight_workflow(self):
+        plan,a=self.complete_analysis(coverage_id="EN-001")
+        a["civil_enforcement"]=self._civil_enforcement_fixture(plan,a)
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_PREFLIGHT_WORKFLOW_REQUIRED",r["errors"])
+
+    def test_civil_enforcement_missing_topic_fails(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["topic_records"].pop("collectability")
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_MISSING:collectability",r["errors"])
+
+    def test_civil_enforcement_extra_topic_fails(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["topic_records"]["invented_topic"]={}
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_EXTRA:invented_topic",r["errors"])
+
+    def test_civil_enforcement_current_official_promotion_fails(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["topic_records"]["writ_and_service"]["currentness_status"]="CURRENT_OFFICIAL_VERIFIED"
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_CURRENT_OFFICIAL_PROMOTION_FORBIDDEN:writ_and_service",r["errors"])
+
+    def test_civil_enforcement_unreachable_semantic_fact_fails(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["asset_discovery"]
+        item["claim_ids"]=["CL-MAIN"]; item["fact_ids"]=["S2-FT-REC"]
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_FACT_UNREACHABLE:asset_discovery:S2-FT-REC",r["errors"])
+
+    def test_civil_enforcement_unknown_semantic_id_fails(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["topic_records"]["valuation_and_appraisal"]["evidence_ids"]=["S2-EV-NOT-REGISTERED"]
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_EVIDENCE:valuation_and_appraisal:UNKNOWN:S2-EV-NOT-REGISTERED",r["errors"])
+
+    def test_civil_enforcement_foundation_cannot_be_not_applicable(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["enforceable_title_or_judgment"]
+        item.update({"status":"NOT_APPLICABLE","claim_ids":[],"fact_ids":[],"evidence_ids":[],"authority_ids":[],"currentness_status":"NOT_APPLICABLE"})
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_FOUNDATION_NOT_APPLICABLE:enforceable_title_or_judgment",r["errors"])
+
+    def test_civil_enforcement_pending_requires_blocking_gap(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["execution_objections"]
+        item["status"]="PENDING"; item.pop("blocking_gap",None)
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_PENDING_GAP_MISSING:execution_objections",r["errors"])
+
+    def test_civil_enforcement_not_applicable_cannot_keep_bindings(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["auction_and_sale"]
+        item["status"]="NOT_APPLICABLE"; item["currentness_status"]="NOT_APPLICABLE"
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_NOT_APPLICABLE_HAS_BINDINGS:auction_and_sale",r["errors"])
+
+    def test_civil_enforcement_unexpected_when_en001_inactive_fails(self):
+        plan,a=self.complete_analysis(); a["civil_enforcement"]={}
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_UNEXPECTED_WITHOUT_EN001",r["errors"])
+
+    def test_civil_enforcement_proceeding_binding_must_cover_claims(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["proceeding_ids"]=["PR-MAIN"]
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_PROCEEDING_BINDING_INCOMPLETE",r["errors"])
+
+    def test_civil_enforcement_party_binding_must_cover_claims(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["party_ids"]=["P-A"]
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_PARTY_BINDING_INCOMPLETE",r["errors"])
+
+    def test_civil_enforcement_duplicate_profile_claim_id_fails(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["claim_ids"]=["CL-MAIN","CL-MAIN"]
+        r=self.d.analysis_validate(plan,a)
+        self.assertIn("CIVIL_ENFORCEMENT_CLAIM_IDS:DUPLICATE",r["errors"])
 
 if __name__ == "__main__": unittest.main()

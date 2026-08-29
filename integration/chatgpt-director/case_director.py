@@ -5,6 +5,7 @@ from case_graph import graph_contract, reciprocal_signal, required_source_famili
 from case_archive import CaseArchive, OBSERVATION_COMPLETE
 from source_handle_evidence import SourceHandleEvidence
 from semantic_graph_v2 import semantic_graph_v2_contract, validate_semantic_graph_v2
+from civil_enforcement import civil_enforcement_contract, validate_civil_enforcement
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -186,6 +187,7 @@ class CaseDirector:
             "reciprocal_signal": reciprocal_signal(case_text),
             "case_graph_contract": graph_contract(),
             "semantic_graph_v2_contract": semantic_graph_v2_contract(),
+            "civil_enforcement_contract": civil_enforcement_contract(),
             "source_family_catalog": self.source_family_overlay.get("source_families", []),
             "required_final_fields": ["facts_vs_allegations", "strongest_position", "strongest_counterposition", "burden_and_evidence", "procedure_and_jurisdiction", "remedies_and_enforcement", "currentness", "source_gaps", "single_blocker", "next_safe_step", "main_claim_summary", "reciprocal_claim_summary", "defense_to_main", "defense_to_reciprocal", "cross_proceeding_risks", "claim_proceeding_map", "source_family_status"],
             "execution_protocol": [
@@ -373,6 +375,7 @@ class CaseDirector:
         def _verify_sem2_span(token):
             return self._source_handles().verify([x for x in applicable if x in self.coverage_by_id], [x for x in selected_wf if x in self.workflow_by_id], packet.get("source_files", []), token)
         errors.extend(validate_semantic_graph_v2(analysis, expected, _verify_sem2_span))
+        errors.extend(validate_civil_enforcement(analysis, expected))
         usage = analysis.get("source_usage", {})
         errors.extend(validate_source_family_usage(packet.get("source_family_requirements", []), analysis.get("source_family_usage")))
         for f in packet["source_files"]:
