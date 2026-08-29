@@ -10,6 +10,7 @@ sys.path.insert(0, str(DIRECTOR_DIR))
 
 from case_director import CaseDirector
 from case_ingest import PROTOCOL
+from matter_topology import PROTOCOL as TOPOLOGY_PROTOCOL
 
 
 class IntelligentCaseIngestDirectorTests(unittest.TestCase):
@@ -46,6 +47,15 @@ class IntelligentCaseIngestDirectorTests(unittest.TestCase):
             "disposition": "NEW_CASE",
             "reason": "Synthetic identifiers support a new case.",
             "new_case": {"display_name": "DIRECTOR SYNTHETIC CASE", "aliases": [], "parties": [], "summary": "synthetic"},
+            "topology": {
+                "protocol": TOPOLOGY_PROTOCOL,
+                "matter": {"mode": "NEW", "new_matter": {"title": "DIRECTOR SYNTHETIC MATTER", "aliases": []}},
+                "proceeding": {"mode": "NEW", "new_proceeding": {
+                    "proceeding_type": "CIVIL", "title": "Director synthetic proceeding", "status": "OPEN",
+                    "external_case_numbers": [], "relations": [], "trigger_document_refs": [],
+                    "participants": [{"entity": {"mode": "NEW", "new_entity": {"entity_type": "PERSON", "canonical_name": "ALPHA PERSON", "aliases": []}}, "role_code": "PLAINTIFF", "role_label": "synthetic plaintiff"}]
+                }}
+            },
             "document_category": "EVIDENCE_DOCUMENT",
             "document_title": "Synthetic evidence",
             "statements": [],

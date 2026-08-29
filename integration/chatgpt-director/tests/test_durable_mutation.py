@@ -15,8 +15,21 @@ sys.path.insert(0, str(DIRECTOR_DIR))
 from durable_mutation import DurableMutationError, DurableMutationStore
 from case_archive import CaseArchive
 from case_ingest import PROTOCOL
+from matter_topology import PROTOCOL as TOPOLOGY_PROTOCOL
 from tests.test_case_archive_security_cs1 import make_dir_link, remove_dir_link
 
+
+
+def synthetic_topology(title: str):
+    return {
+        "protocol": TOPOLOGY_PROTOCOL,
+        "matter": {"mode": "NEW", "new_matter": {"title": title, "aliases": []}},
+        "proceeding": {"mode": "NEW", "new_proceeding": {
+            "proceeding_type": "CIVIL", "title": title + " proceeding", "status": "OPEN",
+            "external_case_numbers": [], "relations": [], "trigger_document_refs": [],
+            "participants": [{"entity": {"mode": "NEW", "new_entity": {
+                "entity_type": "PERSON", "canonical_name": title + " PERSON", "aliases": []}},
+                "role_code": "PLAINTIFF", "role_label": "synthetic role"}]}}}
 
 def sha(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -194,6 +207,7 @@ class DurableIngestRecoveryTests(unittest.TestCase):
             "disposition": "EXISTING_CASE",
             "reason": "Synthetic exact assignment for crash recovery.",
             "case_id": made["case_id"],
+            "topology": synthetic_topology("DURABLE SYNTHETIC MATTER"),
             "document_category": "EVIDENCE_DOCUMENT",
             "document_title": "Durable synthetic evidence",
             "statements": [],

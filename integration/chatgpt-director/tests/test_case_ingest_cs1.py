@@ -10,6 +10,7 @@ sys.path.insert(0, str(DIRECTOR_DIR))
 
 from case_archive import CaseArchive
 from case_ingest import PROTOCOL
+from matter_topology import PROTOCOL as TOPOLOGY_PROTOCOL
 from tests.test_case_archive_security_cs1 import make_dir_link, remove_dir_link
 
 
@@ -49,6 +50,15 @@ class IntelligentCaseIngestCS1Tests(unittest.TestCase):
             "disposition": "NEW_CASE",
             "reason": "Synthetic identifiers support assignment.",
             "new_case": {"display_name": "CS1 SYNTHETIC MATTER", "aliases": [], "parties": []},
+            "topology": {
+                "protocol": TOPOLOGY_PROTOCOL,
+                "matter": {"mode": "NEW", "new_matter": {"title": "CS1 SYNTHETIC MATTER", "aliases": []}},
+                "proceeding": {"mode": "NEW", "new_proceeding": {
+                    "proceeding_type": "CIVIL", "title": "CS1 synthetic proceeding", "status": "OPEN",
+                    "external_case_numbers": [], "relations": [], "trigger_document_refs": [],
+                    "participants": [{"entity": {"mode": "NEW", "new_entity": {"entity_type": "PERSON", "canonical_name": "ALPHA PERSON", "aliases": []}}, "role_code": "PLAINTIFF", "role_label": "synthetic plaintiff"}]
+                }}
+            },
             "document_category": "EVIDENCE_DOCUMENT",
             "document_title": "Synthetic evidence",
         })
@@ -110,6 +120,9 @@ class IntelligentCaseIngestCS1Tests(unittest.TestCase):
         case = self.archive.get(result["case_id"])["case"]
         self.assertEqual(len(case["documents"]), 1)
         self.assertEqual(len(case["events"]), 1)
+        matter = self.archive.matter_get(result["matter_id"])["matter"]
+        self.assertEqual(len(matter["proceedings"]), 1)
+        self.assertTrue(self.archive.matter_verify(result["matter_id"])["ok"])
 
 
 if __name__ == "__main__":

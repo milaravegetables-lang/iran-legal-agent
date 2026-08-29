@@ -7,6 +7,7 @@ from source_handle_evidence import SourceHandleEvidence
 from semantic_graph_v2 import semantic_graph_v2_contract, validate_semantic_graph_v2
 from civil_enforcement import civil_enforcement_contract, validate_civil_enforcement
 from case_ingest import case_ingest_contract
+from matter_topology import matter_topology_contract
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -192,11 +193,13 @@ class CaseDirector:
             "semantic_graph_v2_contract": semantic_graph_v2_contract(),
             "civil_enforcement_contract": civil_enforcement_contract(),
             "intelligent_case_ingest_contract": case_ingest_contract(),
+            "matter_topology_contract": matter_topology_contract(),
             "source_family_catalog": self.source_family_overlay.get("source_families", []),
             "required_final_fields": ["facts_vs_allegations", "strongest_position", "strongest_counterposition", "burden_and_evidence", "procedure_and_jurisdiction", "remedies_and_enforcement", "currentness", "source_gaps", "single_blocker", "next_safe_step", "main_claim_summary", "reciprocal_claim_summary", "defense_to_main", "defense_to_reciprocal", "cross_proceeding_risks", "claim_proceeding_map", "source_family_status"],
             "execution_protocol": [
                 "Before substantive analysis, search the private case archive and screen every active evidence file in INBOX. Do not classify by filename alone.",
                 "After content review, use the Intelligent Case Ingest contract for deterministic assignment, archive numbering, categorized immutable storage and attributed-statement capture. Ambiguous assignment remains UNRESOLVED and must not mutate a case.",
+                "Every case disposition must bind to one proceeding under one Matter. Person/entity identity is stable while party role is proceeding-scoped; related criminal, civil, appeal, enforcement and judge-discipline paths remain separate proceedings connected by explicit relations.",
                 "Before this plan is emitted, the Director captures every INBOX file into a private immutable snapshot and observes that snapshot. Screen only the snapshot/observation IDs bound in this plan; live-file receipts are forbidden.",
                 "For every text-complete snapshot call archive_retrieve_snapshot_text. The Director records a Plan-bound retrieval receipt and returns content-bound review units covering 100% of characters. Each assessment key binds Plan hash, retrieval ID, unit hash and range; assess every returned unit. Missing/replayed units or inconsistent file disposition fail validation.",
                 "For each relevant archived case, bind the exact CASE.json and CASE.md SHA-256 values from this plan. Any later archive/INBOX mutation makes this plan stale.",
@@ -404,6 +407,11 @@ class CaseDirector:
         decision = request.get("decision") if isinstance(request, dict) else None
         return self._archive().commit_ingest(decision)
 
+    def topology_bind_case(self, request): return self._archive().topology_bind_case(request.get("case_id", ""), request.get("binding"), request.get("current_document_id"))
+    def matter_search(self, request): return self._archive().matter_search(request.get("query", ""))
+    def matter_get(self, request): return self._archive().matter_get(request.get("matter_id", ""))
+    def matter_verify(self, request): return self._archive().matter_verify(request.get("matter_id", ""))
+    def entity_search(self, request): return self._archive().entity_search(request.get("query", ""))
     def archive_search(self, request): return self._archive().search(request.get("query", ""), request.get("limit", 50))
     def archive_get(self, request): return self._archive().get(request.get("case_id", ""))
     def archive_append(self, request): return self._archive().append(request.get("case_id", ""), request.get("entry_type", ""), request.get("payload", {}))
@@ -443,6 +451,11 @@ def main():
     elif op=="archive_create": result=d.archive_create(request)
     elif op=="archive_ingest_contract": result=d.archive_ingest_contract(request)
     elif op=="archive_commit_ingest": result=d.archive_commit_ingest(request)
+    elif op=="topology_bind_case": result=d.topology_bind_case(request)
+    elif op=="matter_search": result=d.matter_search(request)
+    elif op=="matter_get": result=d.matter_get(request)
+    elif op=="matter_verify": result=d.matter_verify(request)
+    elif op=="entity_search": result=d.entity_search(request)
     elif op=="archive_search": result=d.archive_search(request)
     elif op=="archive_get": result=d.archive_get(request)
     elif op=="archive_append": result=d.archive_append(request)

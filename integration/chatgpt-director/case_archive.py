@@ -18,6 +18,7 @@ from functools import wraps
 from case_ingest import DOCUMENT_CATEGORIES, PROTOCOL as INGEST_PROTOCOL, STATEMENT_VERIFICATION, validate_ingest_decision
 from durable_mutation import DurableMutationStore, canonical_json_bytes, canonical_sha256
 from persistence_trust_anchor import IngestDurabilityPolicy, PersistenceTrustError
+from matter_durable_store import MatterTopologyStore
 
 CASE_ID_RE = re.compile(r"^CASE-[0-9]{8}-[A-F0-9]{8}$")
 LEGACY_CASE_ID_RE = re.compile(r"^CASE-(?:CIV|CRIM)-[0-9]{18}$")
@@ -182,6 +183,7 @@ class CaseArchive:
             recover_on_init=False,
         )
         self._recover_ingest_durable_mutations()
+        self._matter_store = MatterTopologyStore(self)
         self.rebuild_index()
 
     @contextmanager
@@ -225,6 +227,13 @@ class CaseArchive:
 
     def _durable_ingest_tx_id(self, ingest_id: str) -> str:
         return "DM-INGDOC-" + ingest_id
+
+    def _ingest_case_id(self, ingest_id: str, snapshot_record: dict[str, Any]) -> str:
+        captured = str(snapshot_record.get("captured_at") or "")[:10].replace("-", "")
+        if not re.fullmatch(r"[0-9]{8}", captured):
+            raise RuntimeError("INGEST_SNAPSHOT_CAPTURE_DATE_INVALID")
+        suffix = hashlib.sha256((ingest_id + "|case").encode("utf-8")).hexdigest()[:8].upper()
+        return f"CASE-{captured}-{suffix}"
 
     def _ingest_document_id(self, case_id: str, ingest_id: str) -> str:
         material = (case_id + "|" + ingest_id + "|document").encode("utf-8")
@@ -613,7 +622,7 @@ class CaseArchive:
                     obsrows=[x for x in observations if x.get("snapshot_id")==snap.get("snapshot_id") and x.get("snapshot_sha256")==source_sha]
                     obs=obsrows[-1] if obsrows else None
             inbox.append({"relative_path":rp,"sha256":source_sha,"size_bytes":fp.stat().st_size,"extension":fp.suffix.casefold(),"snapshot_current":snapshot_current,"snapshot_id":snap.get("snapshot_id") if snap else None,"snapshot_sha256":snap.get("snapshot_sha256") if snap else None,"observation_id":obs.get("observation_id") if obs else None,"observation_status":obs.get("observation_status") if obs else None,"text_sha256":obs.get("text_sha256") if obs else None})
-        snapshot={"schema_version":3,"case_archives":cases,"inbox_files":inbox,"control_files":[]}
+        snapshot={"schema_version":4,"case_archives":cases,"inbox_files":inbox,"control_files":[],"matter_topology":self._matter_store.inventory()}
         snapshot["inventory_sha256"]=hashlib.sha256(json.dumps(snapshot,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
         return snapshot
 
@@ -711,7 +720,7 @@ class CaseArchive:
             raise RuntimeError("LEGACY_CASE_READ_ONLY_REQUIRES_MIGRATION")
 
     def _search_blob(self, case: dict[str, Any]) -> str:
-        values = [case.get("case_id", ""), case.get("display_name", ""), case.get("summary", ""), case.get("subject", ""), case.get("stage", ""), case.get("case_number", ""), case.get("source_status", "")]
+        values = [case.get("case_id", ""), case.get("display_name", ""), case.get("summary", ""), case.get("subject", ""), case.get("stage", ""), case.get("case_number", ""), case.get("source_status", ""), case.get("matter_id", ""), case.get("matter_archive_number", ""), case.get("proceeding_id", ""), case.get("proceeding_archive_number", "")]
         values.extend(case.get("aliases", []) if isinstance(case.get("aliases"), list) else [])
         values.extend(case.get("primary_persons", []) if isinstance(case.get("primary_persons"), list) else [])
         values.extend(case.get("cross_case_ids", []) if isinstance(case.get("cross_case_ids"), list) else [])
@@ -740,6 +749,8 @@ class CaseArchive:
             "status": case.get("status") or case.get("stage"),
             "archive_number": case.get("archive_number"),
             "workspace_folder": case.get("workspace_folder"),
+            "matter_id": case.get("matter_id"), "matter_archive_number": case.get("matter_archive_number"),
+            "proceeding_id": case.get("proceeding_id"), "proceeding_archive_number": case.get("proceeding_archive_number"),
             "updated_at": case.get("updated_at"),
             "schema_kind": "legacy-v0" if legacy else "v1",
             "read_only": legacy,
@@ -789,13 +800,15 @@ class CaseArchive:
             })
         self._update_index(case)
 
-    def _create_case_unlocked(self, display_name: str, aliases: list[str] | None = None, parties: list[dict[str, Any]] | None = None, summary: str = "", status: str = "OPEN", created_from_ingest_id: str | None = None) -> dict[str, Any]:
+    def _create_case_unlocked(self, display_name: str, aliases: list[str] | None = None, parties: list[dict[str, Any]] | None = None, summary: str = "", status: str = "OPEN", created_from_ingest_id: str | None = None, case_id_override: str | None = None) -> dict[str, Any]:
         if not isinstance(display_name, str) or not display_name.strip():
             raise ValueError("CASE_DISPLAY_NAME_REQUIRED")
         index = self._load_index()
         if len(index.get("cases", [])) >= MAX_CASES:
             raise RuntimeError("CASE_ARCHIVE_LIMIT_REACHED")
-        case_id = "CASE-" + datetime.now().strftime("%Y%m%d") + "-" + uuid.uuid4().hex[:8].upper()
+        case_id = case_id_override or ("CASE-" + datetime.now().strftime("%Y%m%d") + "-" + uuid.uuid4().hex[:8].upper())
+        if not CASE_ID_RE.fullmatch(case_id):
+            raise ValueError("CASE_ID_OVERRIDE_INVALID")
         archive_number = self._archive_number_for_year(datetime.now().year)
         workspace_folder = self._workspace_name(archive_number, display_name.strip())
         case_dir = self._case_dir(case_id)
@@ -1021,9 +1034,8 @@ class CaseArchive:
 
     @archive_write_locked
     def commit_ingest(self, decision: dict[str, Any]) -> dict[str, Any]:
-        errors = validate_ingest_decision(decision)
-        if errors:
-            raise ValueError("INGEST_DECISION_INVALID:" + "|".join(errors))
+        if not isinstance(decision, dict):
+            raise ValueError("INGEST_DECISION_INVALID:INGEST_DECISION_OBJECT_REQUIRED")
         ingest_id = self._ingest_id(decision)
         decision_sha = hashlib.sha256(json.dumps(decision, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         store = self._ingest_store()
@@ -1053,7 +1065,17 @@ class CaseArchive:
                         expected_case_id=pending.get("case_id"),
                         expected_document_id=pending.get("document_id"),
                     )
+                if pending.get("matter_id"):
+                    case = self._load_case(pending["case_id"])
+                    topology_tx = self._matter_store.finalize_binding_unlocked(ingest_id, case)
+                    for key in ("matter_id", "matter_archive_number", "proceeding_id", "proceeding_archive_number"):
+                        if pending.get(key) != topology_tx.get(key):
+                            raise RuntimeError("INGEST_COMMITTED_TOPOLOGY_RECEIPT_MISMATCH")
             return {**pending, "deduplicated": True}
+
+        errors = validate_ingest_decision(decision)
+        if errors:
+            raise ValueError("INGEST_DECISION_INVALID:" + "|".join(errors))
         if pending and pending.get("state") != "PENDING":
             raise RuntimeError("INGEST_RECEIPT_STATE_INVALID")
 
@@ -1063,9 +1085,30 @@ class CaseArchive:
         snapshot_path, state = self._snapshot_file_status(rec)
         if snapshot_path is None:
             raise RuntimeError("INGEST_SNAPSHOT_NOT_AUTHENTIC:" + state)
-
         disposition = decision["disposition"]
         queue = self.unresolved_root if disposition == "UNRESOLVED" else self.processed_root
+        case = None
+        case_needs_create = False
+        planned_document_id = None
+        if disposition in {"EXISTING_CASE", "NEW_CASE"}:
+            if disposition == "EXISTING_CASE":
+                case = self._load_case(decision["case_id"])
+                self._require_writable_case(case)
+            else:
+                case = self._find_case_created_from_ingest(ingest_id)
+                if case is None:
+                    case_id = self._ingest_case_id(ingest_id, rec)
+                    case = {"case_id": case_id, "matter_id": None, "proceeding_id": None, "documents": []}
+                    case_needs_create = True
+            planned_document_id = self._ingest_document_id(case["case_id"], ingest_id)
+            preview_case = json.loads(json.dumps(case, ensure_ascii=False))
+            self._matter_store.bind_case_unlocked(
+                preview_case, decision["topology"], binding_id=ingest_id,
+                current_document_id=planned_document_id,
+                current_document_sha=decision["snapshot_sha256"],
+                dry_run=True,
+            )
+
         if pending is None:
             source = self._resolve_inbox_path(decision["source_relative_path"])
             if sha256_file(source) != decision["snapshot_sha256"]:
@@ -1096,46 +1139,76 @@ class CaseArchive:
                 "document_id": None, "queue_path": str(moved), "committed_at": now_iso()}
             self._persist_ingest_receipt(store, receipt)
             return {**receipt, "deduplicated": False}
-
-        if disposition == "EXISTING_CASE":
-            case = self._load_case(decision["case_id"])
-            self._require_writable_case(case)
-        else:
-            case = self._find_case_created_from_ingest(ingest_id)
-            if case is None:
-                nc = decision["new_case"]
-                made = self._create_case_unlocked(nc["display_name"], nc.get("aliases"), nc.get("parties"), nc.get("summary", ""), nc.get("status", "OPEN"), ingest_id)
-                case = self._load_case(made["case_id"])
+        if case is None or planned_document_id is None:
+            raise RuntimeError("INGEST_ACTIVE_CASE_PREFLIGHT_MISSING")
+        if case_needs_create:
+            nc = decision["new_case"]
+            made = self._create_case_unlocked(
+                nc["display_name"], nc.get("aliases"), nc.get("parties"),
+                nc.get("summary", ""), nc.get("status", "OPEN"), ingest_id,
+                case_id_override=case["case_id"],
+            )
+            case = self._load_case(made["case_id"])
 
         document, durable_tx = self._categorized_copy_unlocked(
             case, snapshot_path, decision, ingest_id, decision_sha, pending["pending_at"])
+        if document["document_id"] != planned_document_id:
+            raise RuntimeError("INGEST_DOCUMENT_ID_PLAN_MISMATCH")
         existing_statement_ids = {x.get("ingest_statement_key") for x in case.get("statements", []) if isinstance(x, dict)}
         for idx, statement in enumerate(decision.get("statements", [])):
             key = ingest_id + f":{idx}"
             if key in existing_statement_ids:
                 continue
             case.setdefault("statements", []).append({
-                "entry_id": "STATEMENT-" + uuid.uuid4().hex[:10].upper(), "ingest_statement_key": key,
-                "ingest_id": ingest_id, "statement_type": statement["statement_type"],
-                "verification_status": STATEMENT_VERIFICATION, "speaker_name": statement.get("speaker_name"),
-                "party_id": statement.get("party_id"), "role": statement.get("role", ""),
-                "text": statement["text"].strip(), "source_anchor": statement["source_anchor"], "recorded_at": now_iso(),
+                "entry_id": "STATEMENT-" + uuid.uuid4().hex[:10].upper(),
+                "ingest_statement_key": key, "ingest_id": ingest_id,
+                "statement_type": statement["statement_type"],
+                "verification_status": STATEMENT_VERIFICATION,
+                "speaker_name": statement.get("speaker_name"), "party_id": statement.get("party_id"),
+                "role": statement.get("role", ""), "text": statement["text"].strip(),
+                "source_anchor": statement["source_anchor"], "recorded_at": now_iso(),
             })
         if not any(isinstance(x, dict) and x.get("ingest_id") == ingest_id for x in case.get("events", [])):
-            case.setdefault("events", []).append({"entry_id": "EVENT-" + uuid.uuid4().hex[:10].upper(),
-                "ingest_id": ingest_id, "summary": "Intake document categorized and archived from authenticated snapshot.",
-                "recorded_at": now_iso()})
+            case.setdefault("events", []).append({
+                "entry_id": "EVENT-" + uuid.uuid4().hex[:10].upper(), "ingest_id": ingest_id,
+                "summary": "Intake document categorized and archived from authenticated snapshot.",
+                "recorded_at": now_iso(),
+            })
+
+        topology_result = self._matter_store.bind_case_unlocked(
+            case, decision["topology"], binding_id=ingest_id,
+            current_document_id=document["document_id"], current_document_sha=document["sha256"],
+        )
         self._save_case(case)
+        self._matter_store.finalize_binding_unlocked(topology_result["binding_id"], case)
         self._durable.commit(durable_tx)
-        moved = self._move_raw_to_queue(decision["source_relative_path"], self.processed_root, ingest_id, decision["snapshot_sha256"])
+        moved = self._move_raw_to_queue(
+            decision["source_relative_path"], self.processed_root, ingest_id, decision["snapshot_sha256"])
         receipt = {**pending, "state": "COMMITTED", "case_id": case["case_id"],
             "archive_number": case.get("archive_number"), "workspace_folder": case.get("workspace_folder"),
+            "matter_id": topology_result["matter_id"], "matter_archive_number": topology_result["matter_archive_number"],
+            "proceeding_id": topology_result["proceeding_id"], "proceeding_archive_number": topology_result["proceeding_archive_number"],
             "document_id": document["document_id"], "document_category": decision["document_category"],
             "durable_ingest_version": DURABLE_INGEST_RECEIPT_VERSION,
             "durable_transaction_id": durable_tx, "queue_path": str(moved),
-            "statement_count": len(decision.get("statements", [])), "committed_at": now_iso()}
+            "statement_count": len(decision.get("statements", [])), "committed_at": now_iso(),
+        }
         self._persist_ingest_receipt(store, receipt)
         return {**receipt, "deduplicated": False}
+
+    @archive_write_locked
+    def topology_bind_case(self, case_id: str, binding: dict[str, Any], current_document_id: str | None = None):
+        case = self._load_case(case_id)
+        result = self._matter_store.bind_case_unlocked(case, binding, current_document_id=current_document_id)
+        if not self._is_legacy_case(case):
+            self._save_case(case)
+        self._matter_store.finalize_binding_unlocked(result["binding_id"], case)
+        return result
+
+    def matter_search(self, query: str): return self._matter_store.search(query)
+    def matter_get(self, matter_id: str): return self._matter_store.get(matter_id)
+    def matter_verify(self, matter_id: str): return self._matter_store.verify(matter_id)
+    def entity_search(self, query: str): return self._matter_store.entity_search(query)
 
     def verify(self, case_id: str) -> dict[str, Any]:
         case = self._load_case(case_id)
