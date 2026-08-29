@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import unicodedata
 from typing import Any, Callable
 
 PROTOCOL = "semantic-evidence-graph-v2/1"
@@ -17,6 +19,20 @@ EDGE_RELATIONS = {
     "FACT_SUPPORTED_BY_EVIDENCE",
     "FACT_CONTRADICTED_BY_EVIDENCE",
 }
+SEMANTIC_ID_PATTERNS = {
+    "ELEMENT": re.compile(r"S2-EL-[A-Z0-9]+(?:-[A-Z0-9]+)*\Z"),
+    "FACT": re.compile(r"S2-FT-[A-Z0-9]+(?:-[A-Z0-9]+)*\Z"),
+    "EVIDENCE": re.compile(r"S2-EV-[A-Z0-9]+(?:-[A-Z0-9]+)*\Z"),
+    "AUTHORITY": re.compile(r"S2-AU-[A-Z0-9]+(?:-[A-Z0-9]+)*\Z"),
+}
+SEMANTIC_ID_MAX_LENGTH = 128
+EDGE_ENDPOINTS = {
+    "CLAIM_HAS_ELEMENT": ("CLAIM", "ELEMENT"),
+    "ELEMENT_HAS_FACT": ("ELEMENT", "FACT"),
+    "ELEMENT_GOVERNED_BY_AUTHORITY": ("ELEMENT", "AUTHORITY"),
+    "FACT_SUPPORTED_BY_EVIDENCE": ("FACT", "EVIDENCE"),
+    "FACT_CONTRADICTED_BY_EVIDENCE": ("FACT", "EVIDENCE"),
+}
 
 
 def _sha(data: bytes) -> str:
@@ -25,6 +41,18 @@ def _sha(data: bytes) -> str:
 
 def _nonempty(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _canonical_semantic_id(value: Any, node_type: str) -> bool:
+    if not isinstance(value, str) or not value or len(value) > SEMANTIC_ID_MAX_LENGTH:
+        return False
+    if value != value.strip() or unicodedata.normalize("NFKC", value) != value:
+        return False
+    if any(ord(ch) < 0x21 or ord(ch) > 0x7E for ch in value):
+        return False
+    pattern = SEMANTIC_ID_PATTERNS.get(node_type)
+    return pattern is not None and pattern.fullmatch(value) is not None
+
 
 def _safe_map(value: Any, errors: list[str], code: str) -> dict[str, Any]:
     if not isinstance(value, dict):
@@ -39,21 +67,67 @@ def _safe_map(value: Any, errors: list[str], code: str) -> dict[str, Any]:
     return out
 
 
-def _safe_ids(value: Any, errors: list[str], code: str, require_nonempty: bool = False) -> list[str]:
+def _safe_semantic_map(value: Any, errors: list[str], code: str, node_type: str) -> dict[str, Any]:
+    raw = _safe_map(value, errors, code)
+    out: dict[str, Any] = {}
+    for key, item in raw.items():
+        if not _canonical_semantic_id(key, node_type):
+            errors.append(code + ":ID_INVALID")
+            continue
+        out[key] = item
+    return out
+
+
+def _safe_ids(value: Any, errors: list[str], code: str, require_nonempty: bool = False, expected_type: str | None = None) -> list[str]:
     if not isinstance(value, list):
         errors.append(code)
         return []
     out: list[str] = []
+    raw_strings: list[str] = []
     for item in value:
         if not isinstance(item, str) or not item:
-            errors.append(code)
-        else:
-            out.append(item)
-    if len(out) != len(set(out)):
+            errors.append(code + ":TYPE_OR_EMPTY")
+            continue
+        raw_strings.append(item)
+        if expected_type is not None and not _canonical_semantic_id(item, expected_type):
+            errors.append(code + ":ID_INVALID")
+            continue
+        out.append(item)
+    if len(raw_strings) != len(set(raw_strings)):
         errors.append(code + ":DUPLICATE")
     if require_nonempty and not out:
         errors.append(code + ":EMPTY")
     return out
+
+
+def _semantic_identity_collision_errors(graph: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    exact_seen: dict[str, set[str]] = {}
+    representation_seen: dict[str, set[str]] = {}
+    for field in ("elements", "facts", "evidence", "authorities"):
+        registry = graph.get(field)
+        if not isinstance(registry, dict):
+            continue
+        for key in registry:
+            if not isinstance(key, str):
+                continue
+            exact_seen.setdefault(key, set()).add(field)
+            normalized = unicodedata.normalize("NFKC", key.strip()).casefold()
+            representation_seen.setdefault(normalized, set()).add(key)
+    if any(len(fields) > 1 for fields in exact_seen.values()):
+        errors.append("SEM2_NODE_ID_COLLISION")
+    if any(len(keys) > 1 for keys in representation_seen.values()):
+        errors.append("SEM2_NODE_ID_REPRESENTATION_COLLISION")
+    return errors
+
+
+def _edge_endpoint_id_valid(node_type: Any, node_id: Any, claims: dict[str, Any]) -> bool:
+    if node_type == "CLAIM":
+        return isinstance(node_id, str) and node_id in claims
+    if node_type in SEMANTIC_ID_PATTERNS:
+        return _canonical_semantic_id(node_id, node_type)
+    return False
+
 
 def semantic_graph_v2_contract() -> dict[str, Any]:
     return {
@@ -67,6 +141,8 @@ def semantic_graph_v2_contract() -> dict[str, Any]:
         "local_authority_cannot_prove_current_law": True,
         "cross_claim_anchor_reuse_requires_declaration": True,
         "exact_edge_set_required": True,
+        "canonical_semantic_node_ids_required": True,
+        "semantic_node_id_namespaces": {"ELEMENT":"S2-EL-*","FACT":"S2-FT-*","EVIDENCE":"S2-EV-*","AUTHORITY":"S2-AU-*"},
     }
 
 
@@ -207,10 +283,11 @@ def validate_semantic_graph_v2(
 
     claims = _safe_map(analysis.get("claim_registry"), errors, "SEM2_CLAIM_REGISTRY_INVALID")
     claim_map = _safe_map(graph.get("claim_elements"), errors, "SEM2_CLAIM_ELEMENT_MAP_INVALID")
-    elements = _safe_map(graph.get("elements"), errors, "SEM2_ELEMENT_REGISTRY_INVALID")
-    facts = _safe_map(graph.get("facts"), errors, "SEM2_FACT_REGISTRY_INVALID")
-    evidence = _safe_map(graph.get("evidence"), errors, "SEM2_EVIDENCE_REGISTRY_INVALID")
-    authorities = _safe_map(graph.get("authorities"), errors, "SEM2_AUTHORITY_REGISTRY_INVALID")
+    errors.extend(_semantic_identity_collision_errors(graph))
+    elements = _safe_semantic_map(graph.get("elements"), errors, "SEM2_ELEMENT_REGISTRY_INVALID", "ELEMENT")
+    facts = _safe_semantic_map(graph.get("facts"), errors, "SEM2_FACT_REGISTRY_INVALID", "FACT")
+    evidence = _safe_semantic_map(graph.get("evidence"), errors, "SEM2_EVIDENCE_REGISTRY_INVALID", "EVIDENCE")
+    authorities = _safe_semantic_map(graph.get("authorities"), errors, "SEM2_AUTHORITY_REGISTRY_INVALID", "AUTHORITY")
     edges = graph.get("edges")
     if not isinstance(edges, list):
         errors.append("SEM2_EDGE_LIST_INVALID")
@@ -224,7 +301,7 @@ def validate_semantic_graph_v2(
 
     clean_claim_map: dict[str, list[str]] = {}
     for claim_id, raw_element_ids in claim_map.items():
-        element_ids = _safe_ids(raw_element_ids, errors, f"SEM2_CLAIM_ELEMENT_IDS_INVALID:{claim_id}", True)
+        element_ids = _safe_ids(raw_element_ids, errors, f"SEM2_CLAIM_ELEMENT_IDS_INVALID:{claim_id}", True, "ELEMENT")
         clean_claim_map[claim_id] = element_ids
         for element_id in element_ids:
             if element_id not in elements:
@@ -249,8 +326,8 @@ def validate_semantic_graph_v2(
             errors.append(f"SEM2_ELEMENT_ANALYSIS_MISSING:{element_id}")
         if item.get("assessment") not in ELEMENT_ASSESSMENTS:
             errors.append(f"SEM2_ELEMENT_ASSESSMENT_INVALID:{element_id}")
-        fact_ids = _safe_ids(item.get("fact_ids"), errors, f"SEM2_ELEMENT_FACT_IDS_INVALID:{element_id}", True)
-        authority_ids = _safe_ids(item.get("authority_ids"), errors, f"SEM2_ELEMENT_AUTHORITY_IDS_INVALID:{element_id}", True)
+        fact_ids = _safe_ids(item.get("fact_ids"), errors, f"SEM2_ELEMENT_FACT_IDS_INVALID:{element_id}", True, "FACT")
+        authority_ids = _safe_ids(item.get("authority_ids"), errors, f"SEM2_ELEMENT_AUTHORITY_IDS_INVALID:{element_id}", True, "AUTHORITY")
         clean_element_facts[element_id] = fact_ids
         clean_element_authorities[element_id] = authority_ids
         for fact_id in fact_ids:
@@ -274,7 +351,7 @@ def validate_semantic_graph_v2(
         if not isinstance(item, dict):
             errors.append(f"SEM2_FACT_RECORD_INVALID:{fact_id}")
             continue
-        element_ids = _safe_ids(item.get("element_ids"), errors, f"SEM2_FACT_ELEMENT_IDS_INVALID:{fact_id}", True)
+        element_ids = _safe_ids(item.get("element_ids"), errors, f"SEM2_FACT_ELEMENT_IDS_INVALID:{fact_id}", True, "ELEMENT")
         clean_fact_elements[fact_id] = element_ids
         if set(element_ids) != expected_fact_elements.get(fact_id, set()):
             errors.append(f"SEM2_FACT_ELEMENT_BINDING_MISMATCH:{fact_id}")
@@ -289,8 +366,8 @@ def validate_semantic_graph_v2(
             errors.append(f"SEM2_FACT_STATEMENT_MISSING:{fact_id}")
         if not _nonempty(item.get("analysis")):
             errors.append(f"SEM2_FACT_ANALYSIS_MISSING:{fact_id}")
-        support = _safe_ids(item.get("supporting_evidence_ids"), errors, f"SEM2_FACT_SUPPORT_IDS_INVALID:{fact_id}")
-        contra = _safe_ids(item.get("contradicting_evidence_ids"), errors, f"SEM2_FACT_CONTRA_IDS_INVALID:{fact_id}")
+        support = _safe_ids(item.get("supporting_evidence_ids"), errors, f"SEM2_FACT_SUPPORT_IDS_INVALID:{fact_id}", expected_type="EVIDENCE")
+        contra = _safe_ids(item.get("contradicting_evidence_ids"), errors, f"SEM2_FACT_CONTRA_IDS_INVALID:{fact_id}", expected_type="EVIDENCE")
         clean_fact_support[fact_id] = support
         clean_fact_contra[fact_id] = contra
         if status in {"ESTABLISHED", "PARTIALLY_SUPPORTED"} and not support:
@@ -322,8 +399,8 @@ def validate_semantic_graph_v2(
             errors.append(f"SEM2_EVIDENCE_PROVENANCE_MISSING:{evidence_id}")
         if not _nonempty(item.get("analysis")):
             errors.append(f"SEM2_EVIDENCE_ANALYSIS_MISSING:{evidence_id}")
-        support_ids = _safe_ids(item.get("supports_fact_ids"), errors, f"SEM2_EVIDENCE_SUPPORT_IDS_INVALID:{evidence_id}")
-        contra_ids = _safe_ids(item.get("contradicts_fact_ids"), errors, f"SEM2_EVIDENCE_CONTRA_IDS_INVALID:{evidence_id}")
+        support_ids = _safe_ids(item.get("supports_fact_ids"), errors, f"SEM2_EVIDENCE_SUPPORT_IDS_INVALID:{evidence_id}", expected_type="FACT")
+        contra_ids = _safe_ids(item.get("contradicts_fact_ids"), errors, f"SEM2_EVIDENCE_CONTRA_IDS_INVALID:{evidence_id}", expected_type="FACT")
         if set(support_ids) != expected_support.get(evidence_id, set()):
             errors.append(f"SEM2_EVIDENCE_SUPPORT_BINDING_MISMATCH:{evidence_id}")
         if set(contra_ids) != expected_contra.get(evidence_id, set()):
@@ -370,7 +447,7 @@ def validate_semantic_graph_v2(
         if not isinstance(item, dict):
             errors.append(f"SEM2_AUTHORITY_RECORD_INVALID:{authority_id}")
             continue
-        element_ids = _safe_ids(item.get("element_ids"), errors, f"SEM2_AUTHORITY_ELEMENT_IDS_INVALID:{authority_id}", True)
+        element_ids = _safe_ids(item.get("element_ids"), errors, f"SEM2_AUTHORITY_ELEMENT_IDS_INVALID:{authority_id}", True, "ELEMENT")
         if set(element_ids) != expected_authority_elements.get(authority_id, set()):
             errors.append(f"SEM2_AUTHORITY_ELEMENT_BINDING_MISMATCH:{authority_id}")
         if not expected_authority_elements.get(authority_id):
@@ -435,19 +512,19 @@ def validate_semantic_graph_v2(
         if not isinstance(edge, dict):
             errors.append(f"SEM2_EDGE_RECORD_INVALID:{index}")
             continue
-        fields = (
-            edge.get("from_type"),
-            edge.get("from_id"),
-            edge.get("relation"),
-            edge.get("to_type"),
-            edge.get("to_id"),
-        )
-        if not all(_nonempty(value) for value in fields):
-            errors.append(f"SEM2_EDGE_FIELDS_INVALID:{index}")
-            continue
-        if edge.get("relation") not in EDGE_RELATIONS:
+        relation = edge.get("relation")
+        if relation not in EDGE_RELATIONS:
             errors.append(f"SEM2_EDGE_RELATION_INVALID:{index}")
-        actual_edges.append(fields)
+            continue
+        from_type, from_id = edge.get("from_type"), edge.get("from_id")
+        to_type, to_id = edge.get("to_type"), edge.get("to_id")
+        if (from_type, to_type) != EDGE_ENDPOINTS[relation]:
+            errors.append(f"SEM2_EDGE_ENDPOINT_TYPES_INVALID:{index}")
+            continue
+        if not _edge_endpoint_id_valid(from_type, from_id, claims) or not _edge_endpoint_id_valid(to_type, to_id, claims):
+            errors.append(f"SEM2_EDGE_ENDPOINT_ID_INVALID:{index}")
+            continue
+        actual_edges.append((from_type, from_id, relation, to_type, to_id))
     if len(actual_edges) != len(set(actual_edges)):
         errors.append("SEM2_EDGES_DUPLICATE")
     actual_set = set(actual_edges)

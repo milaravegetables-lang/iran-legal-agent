@@ -404,4 +404,80 @@ class DirectorTests(unittest.TestCase):
     def test_sem2_stale_reuse_declaration_is_rejected_after_graph_change(self):
         plan,a=self.complete_analysis(); self._make_main_sem2_unsupported(a); r=self.d.analysis_validate(plan,a); self.assertIn("SEM2_REUSE_CLAIM_SET_MISMATCH:S2-EV-REC",r["errors"])
 
+    def _replace_sem2_id(self, value, old, new):
+        if isinstance(value, dict):
+            return {(new if key == old else key): self._replace_sem2_id(item, old, new) for key, item in value.items()}
+        if isinstance(value, list):
+            return [self._replace_sem2_id(item, old, new) for item in value]
+        return new if value == old else value
+
+    def test_sem2_cs1_contract_declares_canonical_namespaces(self):
+        contract = self.plan["semantic_graph_v2_contract"]
+        self.assertTrue(contract["canonical_semantic_node_ids_required"])
+        self.assertEqual(contract["semantic_node_id_namespaces"]["ELEMENT"], "S2-EL-*")
+
+    def test_sem2_cs1_internally_consistent_fake_element_id_is_rejected(self):
+        plan,a=self.complete_analysis(); g=a["semantic_graph_v2"]
+        a["semantic_graph_v2"]=self._replace_sem2_id(g,"S2-EL-MAIN","ELEMENT-MAIN")
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("SEM2_ELEMENT_REGISTRY_INVALID:ID_INVALID",errors)
+
+    def test_sem2_cs1_noncanonical_element_forms_are_rejected(self):
+        bad_ids=[" S2-EL-MAIN","S2-EL-MAIN ","S2-EL-MAIN\n","s2-el-main","Ｓ２－ＥＬ－ＭＡＩＮ","S2-EL-MAIN_1","S2-EL-","S2-EL-"+"A"*129]
+        for bad in bad_ids:
+            with self.subTest(bad=repr(bad)):
+                plan,a=self.complete_analysis(); a["semantic_graph_v2"]=self._replace_sem2_id(a["semantic_graph_v2"],"S2-EL-MAIN",bad)
+                self.assertIn("SEM2_ELEMENT_REGISTRY_INVALID:ID_INVALID",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_sem2_cs1_reference_type_confusion_is_rejected(self):
+        for bad in [None, {}, [], 1, True]:
+            with self.subTest(bad=repr(bad)):
+                plan,a=self.complete_analysis(); a["semantic_graph_v2"]["claim_elements"]["CL-MAIN"]=[bad]
+                errors=self.d.analysis_validate(plan,a)["errors"]
+                self.assertTrue(any(x.startswith("SEM2_CLAIM_ELEMENT_IDS_INVALID:CL-MAIN") for x in errors))
+
+    def test_sem2_cs1_wrong_namespace_substitution_is_rejected(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]=self._replace_sem2_id(a["semantic_graph_v2"],"S2-FT-MAIN","S2-EV-AS-FACT")
+        self.assertIn("SEM2_FACT_REGISTRY_INVALID:ID_INVALID",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_sem2_cs1_duplicate_reference_ids_are_rejected(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["elements"]["S2-EL-MAIN"]["fact_ids"]=["S2-FT-MAIN","S2-FT-MAIN"]
+        self.assertIn("SEM2_ELEMENT_FACT_IDS_INVALID:S2-EL-MAIN:DUPLICATE",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_sem2_cs1_representation_collision_is_rejected(self):
+        plan,a=self.complete_analysis(); g=a["semantic_graph_v2"]
+        g["elements"]["Ｓ２－ＥＬ－ＭＡＩＮ"] = copy.deepcopy(g["elements"]["S2-EL-MAIN"])
+        self.assertIn("SEM2_NODE_ID_REPRESENTATION_COLLISION",self.d.analysis_validate(plan,a)["errors"])
+
+    def test_sem2_cs1_cross_registry_collision_is_rejected(self):
+        plan,a=self.complete_analysis(); g=a["semantic_graph_v2"]
+        g["facts"]["S2-EL-MAIN"] = copy.deepcopy(g["facts"]["S2-FT-MAIN"])
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("SEM2_NODE_ID_COLLISION",errors)
+        self.assertIn("SEM2_FACT_REGISTRY_INVALID:ID_INVALID",errors)
+
+    def test_sem2_cs1_edge_endpoint_type_substitution_is_rejected(self):
+        plan,a=self.complete_analysis(); edge=a["semantic_graph_v2"]["edges"][1]; edge["to_type"]="EVIDENCE"; edge["to_id"]="S2-EV-MAIN"
+        self.assertTrue(any(x.startswith("SEM2_EDGE_ENDPOINT_TYPES_INVALID:") for x in self.d.analysis_validate(plan,a)["errors"]))
+
+    def test_sem2_cs1_edge_control_character_id_is_rejected(self):
+        plan,a=self.complete_analysis(); edge=a["semantic_graph_v2"]["edges"][1]; edge["to_id"]="S2-FT-MAIN\x00"
+        self.assertTrue(any(x.startswith("SEM2_EDGE_ENDPOINT_ID_INVALID:") for x in self.d.analysis_validate(plan,a)["errors"]))
+
+    def test_sem2_cs1_claim_reference_is_exact_registry_identity(self):
+        plan,a=self.complete_analysis(); g=a["semantic_graph_v2"]; g["claim_elements"]["CL-MAIN "]=g["claim_elements"].pop("CL-MAIN")
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("SEM2_CLAIM_UNTRACED:CL-MAIN",errors)
+        self.assertIn("SEM2_UNKNOWN_CLAIM:CL-MAIN ",errors)
+
+    def test_sem2_cs1_empty_semantic_id_is_rejected(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["claim_elements"]["CL-MAIN"]=[""]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertTrue(any(x.startswith("SEM2_CLAIM_ELEMENT_IDS_INVALID:CL-MAIN") for x in errors))
+
+    def test_sem2_cs1_canonical_but_unregistered_reference_is_rejected(self):
+        plan,a=self.complete_analysis(); a["semantic_graph_v2"]["elements"]["S2-EL-MAIN"]["fact_ids"]=["S2-FT-NOT-REGISTERED"]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("SEM2_ELEMENT_UNKNOWN_FACT:S2-EL-MAIN:S2-FT-NOT-REGISTERED",errors)
+
 if __name__ == "__main__": unittest.main()
