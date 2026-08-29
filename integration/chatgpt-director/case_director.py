@@ -6,6 +6,7 @@ from case_archive import CaseArchive, OBSERVATION_COMPLETE
 from source_handle_evidence import SourceHandleEvidence
 from semantic_graph_v2 import semantic_graph_v2_contract, validate_semantic_graph_v2
 from civil_enforcement import civil_enforcement_contract, validate_civil_enforcement
+from case_ingest import case_ingest_contract
 
 ALLOWED_DISPOSITIONS = {"APPLICABLE", "UNCERTAIN", "NOT_APPLICABLE"}
 MATRIX_FIELDS = ["facts", "elements", "evidence", "burden", "procedure", "jurisdiction", "remedies", "defenses", "currentness", "source_gaps"]
@@ -179,7 +180,9 @@ class CaseDirector:
                 "live_file_receipt_authority_forbidden": True,
                 "unreadable_or_unresolved_material_blocks_final": True,
                 "relevant_archive_case_state_must_be_sha_bound": True,
-                "inbox_originals_must_not_be_deleted_renamed_or_overwritten": True,
+                "raw_intake_bytes_must_remain_preserved": True,
+                "processed_raw_intake_may_move_only_via_hash_bound_ingest_receipt": True,
+                "unresolved_assignment_must_not_mutate_case": True,
             },
             "universal_lenses": [{"lens_id": i, "name": n, "required": True} for i,n in UNIVERSAL_LENSES],
             "coverage_catalog": coverage_catalog, "workflow_catalog": workflow_catalog,
@@ -188,10 +191,12 @@ class CaseDirector:
             "case_graph_contract": graph_contract(),
             "semantic_graph_v2_contract": semantic_graph_v2_contract(),
             "civil_enforcement_contract": civil_enforcement_contract(),
+            "intelligent_case_ingest_contract": case_ingest_contract(),
             "source_family_catalog": self.source_family_overlay.get("source_families", []),
             "required_final_fields": ["facts_vs_allegations", "strongest_position", "strongest_counterposition", "burden_and_evidence", "procedure_and_jurisdiction", "remedies_and_enforcement", "currentness", "source_gaps", "single_blocker", "next_safe_step", "main_claim_summary", "reciprocal_claim_summary", "defense_to_main", "defense_to_reciprocal", "cross_proceeding_risks", "claim_proceeding_map", "source_family_status"],
             "execution_protocol": [
-                "Before substantive analysis, search the private case archive and screen every evidence file in INBOX. Do not classify by filename alone.",
+                "Before substantive analysis, search the private case archive and screen every active evidence file in INBOX. Do not classify by filename alone.",
+                "After content review, use the Intelligent Case Ingest contract for deterministic assignment, archive numbering, categorized immutable storage and attributed-statement capture. Ambiguous assignment remains UNRESOLVED and must not mutate a case.",
                 "Before this plan is emitted, the Director captures every INBOX file into a private immutable snapshot and observes that snapshot. Screen only the snapshot/observation IDs bound in this plan; live-file receipts are forbidden.",
                 "For every text-complete snapshot call archive_retrieve_snapshot_text. The Director records a Plan-bound retrieval receipt and returns content-bound review units covering 100% of characters. Each assessment key binds Plan hash, retrieval ID, unit hash and range; assess every returned unit. Missing/replayed units or inconsistent file disposition fail validation.",
                 "For each relevant archived case, bind the exact CASE.json and CASE.md SHA-256 values from this plan. Any later archive/INBOX mutation makes this plan stale.",
@@ -392,6 +397,13 @@ class CaseDirector:
     def archive_create(self, request):
         return self._archive().create(request.get("display_name", ""), request.get("aliases"), request.get("parties"), request.get("summary", ""), request.get("status", "OPEN"))
 
+    def archive_ingest_contract(self, request):
+        return case_ingest_contract()
+
+    def archive_commit_ingest(self, request):
+        decision = request.get("decision") if isinstance(request, dict) else None
+        return self._archive().commit_ingest(decision)
+
     def archive_search(self, request): return self._archive().search(request.get("query", ""), request.get("limit", 50))
     def archive_get(self, request): return self._archive().get(request.get("case_id", ""))
     def archive_append(self, request): return self._archive().append(request.get("case_id", ""), request.get("entry_type", ""), request.get("payload", {}))
@@ -429,6 +441,8 @@ def main():
     elif op=="source_handle_verify": result=d.source_handle_verify(request)
     elif op=="analysis_validate": result=d.analysis_validate(request.get("plan",{}), request.get("analysis",{}))
     elif op=="archive_create": result=d.archive_create(request)
+    elif op=="archive_ingest_contract": result=d.archive_ingest_contract(request)
+    elif op=="archive_commit_ingest": result=d.archive_commit_ingest(request)
     elif op=="archive_search": result=d.archive_search(request)
     elif op=="archive_get": result=d.archive_get(request)
     elif op=="archive_append": result=d.archive_append(request)

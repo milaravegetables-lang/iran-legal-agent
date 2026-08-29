@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from functools import wraps
+from case_ingest import DOCUMENT_CATEGORIES, PROTOCOL as INGEST_PROTOCOL, STATEMENT_VERIFICATION, validate_ingest_decision
 
 CASE_ID_RE = re.compile(r"^CASE-[0-9]{8}-[A-F0-9]{8}$")
 LEGACY_CASE_ID_RE = re.compile(r"^CASE-(?:CIV|CRIM)-[0-9]{18}$")
@@ -146,6 +147,11 @@ class CaseArchive:
         self.root.mkdir(parents=True, exist_ok=True)
         self.inbox_root = self.root / "INBOX"
         self.inbox_root.mkdir(parents=True, exist_ok=True)
+        self.processed_root = self.inbox_root / "PROCESSED"
+        self.unresolved_root = self.inbox_root / "UNRESOLVED"
+        self.processed_root.mkdir(parents=True, exist_ok=True)
+        self.unresolved_root.mkdir(parents=True, exist_ok=True)
+        self.ingest_receipts_path = self.root / "INGEST-RECEIPTS.json"
         self.index_path = self.root / "INDEX.json"
         self.snapshots_root = self.root / ".evidence-snapshots"
         self.snapshots_root.mkdir(parents=True, exist_ok=True)
@@ -160,6 +166,8 @@ class CaseArchive:
             atomic_json(self.observations_path, {"schema_version": 1, "updated_at": now_iso(), "observations": []})
         if not self.retrievals_path.exists():
             atomic_json(self.retrievals_path, {"schema_version": 1, "updated_at": now_iso(), "retrievals": []})
+        if not self.ingest_receipts_path.exists():
+            atomic_json(self.ingest_receipts_path, {"schema_version": 1, "updated_at": now_iso(), "receipts": []})
         self.rebuild_index()
 
     @contextmanager
@@ -210,6 +218,25 @@ class CaseArchive:
     def _retrieval_store(self):
         return json.loads(self.retrievals_path.read_text(encoding="utf-8"))
 
+    def _ingest_store(self):
+        return json.loads(self.ingest_receipts_path.read_text(encoding="utf-8"))
+
+    def _active_inbox_files(self) -> list[Path]:
+        out = []
+        for fp in self.inbox_root.rglob("*"):
+            if not fp.is_file():
+                continue
+            try:
+                rel = fp.relative_to(self.inbox_root)
+            except ValueError:
+                continue
+            if rel.parts and rel.parts[0] in {"PROCESSED", "UNRESOLVED"}:
+                continue
+            if rel.as_posix() == "_INBOX-RULES.md":
+                continue
+            out.append(fp)
+        return sorted(out, key=lambda x: str(x).casefold())
+
     def _resolve_inbox_path(self, relative_path: str):
         root = self.inbox_root.resolve()
         raw = Path(os.path.abspath(str(self.inbox_root / relative_path)))
@@ -217,6 +244,8 @@ class CaseArchive:
             rel = raw.relative_to(root)
         except ValueError as exc:
             raise ValueError("INBOX_PATH_ESCAPE") from exc
+        if rel.parts and rel.parts[0] in {"PROCESSED", "UNRESOLVED"}:
+            raise ValueError("INBOX_PATH_NOT_ACTIVE")
         current = root
         for part in rel.parts:
             current = current / part
@@ -444,7 +473,7 @@ class CaseArchive:
     def prepare_inbox(self):
         last=None
         for _ in range(SNAPSHOT_CAPTURE_ATTEMPTS):
-            for fp in sorted((x for x in self.inbox_root.rglob("*") if x.is_file()), key=lambda x:str(x).casefold()):
+            for fp in self._active_inbox_files():
                 rp=str(fp.relative_to(self.inbox_root)).replace("\\","/")
                 snap=self.capture_inbox_file(rp); self.observe_snapshot(snap["snapshot_id"])
             inv=self.inventory(); last=inv
@@ -458,13 +487,31 @@ class CaseArchive:
             rec={"case_id":d.name}
             for name,key in (("CASE.json","case_json"),("CASE.md","case_md")):
                 fp=d/name; rec[key]={"exists":fp.is_file(),"sha256":sha256_file(fp) if fp.is_file() else None}
-            docs=[]; doc_dir=d/"documents"
+            docs=[]; seen=set(); doc_dir=d/"documents"
+            candidates=[]
             if doc_dir.exists():
-                for fp in sorted((x for x in doc_dir.rglob("*") if x.is_file()),key=lambda x:str(x).casefold()): docs.append({"relative_path":str(fp.relative_to(d)).replace("\\","/"),"sha256":sha256_file(fp),"size_bytes":fp.stat().st_size})
+                candidates.extend(x for x in doc_dir.rglob("*") if x.is_file())
+            case_fp=d/"CASE.json"
+            if case_fp.is_file():
+                try:
+                    case_data=json.loads(case_fp.read_text(encoding="utf-8"))
+                except Exception:
+                    case_data={}
+                workspace=case_data.get("workspace_folder")
+                if isinstance(workspace,str) and workspace:
+                    workspace_root=d/workspace
+                    if workspace_root.is_dir() and not is_reparse_point(workspace_root):
+                        candidates.extend(x for x in workspace_root.rglob("DOC-*__*") if x.is_file())
+            for fp in sorted(candidates,key=lambda x:str(x).casefold()):
+                resolved=str(fp.resolve())
+                if resolved in seen:
+                    continue
+                seen.add(resolved)
+                docs.append({"relative_path":str(fp.relative_to(d)).replace("\\","/"),"sha256":sha256_file(fp),"size_bytes":fp.stat().st_size})
             rec["documents"]=docs; cases.append(rec)
 
         snaps=self._snapshot_store().get("snapshots",[]); observations=self._observation_store().get("observations",[]); inbox=[]
-        for fp in sorted((x for x in self.inbox_root.rglob("*") if x.is_file()),key=lambda x:str(x).casefold()):
+        for fp in self._active_inbox_files():
             rp=str(fp.relative_to(self.inbox_root)).replace("\\","/"); source_sha=sha256_file(fp)
             matches=[x for x in snaps if x.get("source_relative_path")==rp and x.get("source_sha256")==source_sha]
             snap=matches[-1] if matches else None; obs=None; snapshot_current=False
@@ -477,6 +524,50 @@ class CaseArchive:
         snapshot={"schema_version":3,"case_archives":cases,"inbox_files":inbox,"control_files":[]}
         snapshot["inventory_sha256"]=hashlib.sha256(json.dumps(snapshot,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
         return snapshot
+
+    def _archive_number_for_year(self, year: int) -> str:
+        highest = 0
+        prefix = f"IRL-{year:04d}-"
+        for d in self._case_directories():
+            fp = d / "CASE.json"
+            if not fp.is_file():
+                continue
+            try:
+                value = json.loads(fp.read_text(encoding="utf-8")).get("archive_number")
+            except Exception:
+                continue
+            if isinstance(value, str) and value.startswith(prefix) and value[len(prefix):].isdigit():
+                highest = max(highest, int(value[len(prefix):]))
+        return f"{prefix}{highest + 1:06d}"
+
+    def _workspace_name(self, archive_number: str, display_name: str) -> str:
+        return archive_number + " - " + safe_filename(display_name)
+
+    def _ensure_case_workspace(self, case: dict[str, Any]) -> Path:
+        folder = case.get("workspace_folder")
+        if not isinstance(folder, str) or not folder:
+            raise RuntimeError("CASE_WORKSPACE_FOLDER_MISSING")
+        case_dir = self._case_dir(case["case_id"])
+        raw_root = case_dir / folder
+        if raw_root.exists() and is_reparse_point(raw_root):
+            raise RuntimeError("CASE_WORKSPACE_REPARSE_POINT")
+        raw_root.mkdir(parents=True, exist_ok=True)
+        root = raw_root.resolve()
+        try:
+            root.relative_to(case_dir)
+        except ValueError as exc:
+            raise RuntimeError("CASE_WORKSPACE_ESCAPE") from exc
+        if root.parent != case_dir:
+            raise RuntimeError("CASE_WORKSPACE_NOT_DIRECT_CHILD")
+        paths = list(set(DOCUMENT_CATEGORIES.values())) + [("01-Client-Statements",), ("07-Timeline",), ("08-Analysis",)]
+        for parts in paths:
+            current = root
+            for part in parts:
+                current = current / part
+                if current.exists() and is_reparse_point(current):
+                    raise RuntimeError("CASE_WORKSPACE_CATEGORY_REPARSE_POINT")
+                current.mkdir(exist_ok=True)
+        return root
 
     def _case_dir(self, case_id: str) -> Path:
         if not is_case_id(case_id or ""):
@@ -555,6 +646,8 @@ class CaseArchive:
             "aliases": sorted(set(aliases)),
             "party_names": sorted(set(party_names)),
             "status": case.get("status") or case.get("stage"),
+            "archive_number": case.get("archive_number"),
+            "workspace_folder": case.get("workspace_folder"),
             "updated_at": case.get("updated_at"),
             "schema_kind": "legacy-v0" if legacy else "v1",
             "read_only": legacy,
@@ -593,34 +686,46 @@ class CaseArchive:
         path = self._case_json_path(case["case_id"])
         atomic_json(path, case)
         atomic_text(path.with_name("CASE.md"), self.render_markdown(case))
+        if case.get("archive_number") and case.get("workspace_folder"):
+            atomic_json(path.with_name("CASE-INDEX.json"), {
+                "schema_version": 1,
+                "case_id": case["case_id"],
+                "archive_number": case["archive_number"],
+                "display_name": case.get("display_name"),
+                "workspace_folder": case["workspace_folder"],
+                "updated_at": case["updated_at"],
+            })
         self._update_index(case)
 
-    @archive_write_locked
-    def create(self, display_name: str, aliases: list[str] | None = None, parties: list[dict[str, Any]] | None = None, summary: str = "", status: str = "OPEN") -> dict[str, Any]:
+    def _create_case_unlocked(self, display_name: str, aliases: list[str] | None = None, parties: list[dict[str, Any]] | None = None, summary: str = "", status: str = "OPEN", created_from_ingest_id: str | None = None) -> dict[str, Any]:
         if not isinstance(display_name, str) or not display_name.strip():
             raise ValueError("CASE_DISPLAY_NAME_REQUIRED")
         index = self._load_index()
         if len(index.get("cases", [])) >= MAX_CASES:
             raise RuntimeError("CASE_ARCHIVE_LIMIT_REACHED")
         case_id = "CASE-" + datetime.now().strftime("%Y%m%d") + "-" + uuid.uuid4().hex[:8].upper()
+        archive_number = self._archive_number_for_year(datetime.now().year)
+        workspace_folder = self._workspace_name(archive_number, display_name.strip())
         case_dir = self._case_dir(case_id)
         case_dir.mkdir(parents=False, exist_ok=False)
         (case_dir / "documents").mkdir()
         case = {
-            "schema_version": 1,
-            "case_id": case_id,
-            "display_name": display_name.strip(),
+            "schema_version": 1, "case_id": case_id, "archive_number": archive_number,
+            "workspace_folder": workspace_folder, "display_name": display_name.strip(),
             "aliases": sorted({x.strip() for x in (aliases or []) if isinstance(x, str) and x.strip()}),
-            "status": status,
-            "summary": summary.strip() if isinstance(summary, str) else "",
-            "parties": parties or [],
-            "created_at": now_iso(),
-            "updated_at": now_iso(),
+            "status": status, "summary": summary.strip() if isinstance(summary, str) else "",
+            "parties": parties or [], "created_at": now_iso(), "updated_at": now_iso(),
+            "created_from_ingest_id": created_from_ingest_id,
             "statements": [], "events": [], "notes": [], "decisions": [], "claims": [], "defenses": [],
             "open_questions": [], "contradictions": [], "currentness": [], "documents": [],
         }
+        self._ensure_case_workspace(case)
         self._save_case(case)
-        return {"case_id": case_id, "case_dir": str(case_dir), "case_md": str(case_dir / "CASE.md")}
+        return {"case_id": case_id, "archive_number": archive_number, "workspace_folder": workspace_folder, "case_dir": str(case_dir), "case_md": str(case_dir / "CASE.md")}
+
+    @archive_write_locked
+    def create(self, display_name: str, aliases: list[str] | None = None, parties: list[dict[str, Any]] | None = None, summary: str = "", status: str = "OPEN") -> dict[str, Any]:
+        return self._create_case_unlocked(display_name, aliases, parties, summary, status)
 
     def search(self, query: str, limit: int = 50) -> list[dict[str, Any]]:
         needle = normalize_fa(query)
@@ -718,6 +823,155 @@ class CaseArchive:
         self._save_case(case)
         return {"case_id": case_id, "document_id": doc_id, "storage_status": "CHAT_ONLY_REFERENCE"}
 
+    def _ingest_id(self, decision: dict[str, Any]) -> str:
+        payload = json.dumps(decision, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return "ING-" + hashlib.sha256(payload).hexdigest()[:16].upper()
+
+    def _find_case_created_from_ingest(self, ingest_id: str) -> dict[str, Any] | None:
+        for d in self._case_directories():
+            fp = d / "CASE.json"
+            if not fp.is_file():
+                continue
+            case = json.loads(fp.read_text(encoding="utf-8"))
+            if case.get("created_from_ingest_id") == ingest_id:
+                return case
+        return None
+
+    def _move_raw_to_queue(self, relative_path: str, queue_root: Path, ingest_id: str, expected_sha: str) -> Path:
+        inbox = self.inbox_root.resolve()
+        if is_reparse_point(queue_root):
+            raise RuntimeError("INGEST_QUEUE_REPARSE_POINT")
+        qroot = queue_root.resolve()
+        try:
+            qroot.relative_to(inbox)
+        except ValueError as exc:
+            raise RuntimeError("INGEST_QUEUE_ESCAPE") from exc
+        target_dir = qroot / ingest_id
+        if target_dir.exists() and is_reparse_point(target_dir):
+            raise RuntimeError("INGEST_QUEUE_TARGET_REPARSE_POINT")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / safe_filename(Path(relative_path).name)
+        if target.is_file():
+            if sha256_file(target) != expected_sha:
+                raise RuntimeError("INGEST_QUEUE_EXISTING_HASH_MISMATCH")
+            return target
+        src = self._resolve_inbox_path(relative_path)
+        if sha256_file(src) != expected_sha:
+            raise RuntimeError("INGEST_RAW_SOURCE_HASH_MISMATCH")
+        os.replace(src, target)
+        if sha256_file(target) != expected_sha:
+            raise RuntimeError("INGEST_QUEUE_MOVE_HASH_MISMATCH")
+        return target
+
+    def _categorized_copy_unlocked(self, case: dict[str, Any], snapshot_path: Path, decision: dict[str, Any], ingest_id: str) -> dict[str, Any]:
+        for item in case.get("documents", []):
+            if isinstance(item, dict) and item.get("ingest_id") == ingest_id:
+                return item
+        workspace = self._ensure_case_workspace(case)
+        parts = DOCUMENT_CATEGORIES[decision["document_category"]]
+        target_dir = workspace.joinpath(*parts)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        doc_id = "DOC-" + uuid.uuid4().hex[:12].upper()
+        target = target_dir / (doc_id + "__" + safe_filename(Path(decision["source_relative_path"]).name))
+        tmp = target.with_name(target.name + ".tmp-" + uuid.uuid4().hex)
+        shutil.copyfile(snapshot_path, tmp)
+        digest = sha256_file(tmp)
+        if digest != decision["snapshot_sha256"]:
+            tmp.unlink(missing_ok=True)
+            raise RuntimeError("INGEST_CATEGORIZED_COPY_HASH_MISMATCH")
+        os.replace(tmp, target)
+        item = {
+            "document_id": doc_id, "ingest_id": ingest_id, "title": decision["document_title"].strip(),
+            "original_filename": Path(decision["source_relative_path"]).name,
+            "document_category": decision["document_category"], "storage_status": "LOCAL_IMMUTABLE_COPY",
+            "storage_layout": "CATEGORIZED_CASE_WORKSPACE_V1", "sha256": digest,
+            "size_bytes": target.stat().st_size, "local_path": str(target),
+            "source_snapshot_id": decision["snapshot_id"], "source_relative_path": decision["source_relative_path"],
+            "description": decision.get("document_description", ""), "added_at": now_iso(),
+        }
+        case.setdefault("documents", []).append(item)
+        return item
+
+    @archive_write_locked
+    def commit_ingest(self, decision: dict[str, Any]) -> dict[str, Any]:
+        errors = validate_ingest_decision(decision)
+        if errors:
+            raise ValueError("INGEST_DECISION_INVALID:" + "|".join(errors))
+        ingest_id = self._ingest_id(decision)
+        store = self._ingest_store()
+        existing = [x for x in store.get("receipts", []) if x.get("ingest_id") == ingest_id]
+        if existing:
+            return {**existing[-1], "deduplicated": True}
+
+        rec = self._snapshot_record(decision["snapshot_id"])
+        if rec.get("snapshot_sha256") != decision["snapshot_sha256"] or rec.get("source_relative_path") != decision["source_relative_path"]:
+            raise RuntimeError("INGEST_SNAPSHOT_BINDING_MISMATCH")
+        snapshot_path, state = self._snapshot_file_status(rec)
+        if snapshot_path is None:
+            raise RuntimeError("INGEST_SNAPSHOT_NOT_AUTHENTIC:" + state)
+        source = self._resolve_inbox_path(decision["source_relative_path"])
+        if sha256_file(source) != decision["snapshot_sha256"]:
+            raise RuntimeError("INGEST_RAW_SOURCE_HASH_MISMATCH")
+
+        disposition = decision["disposition"]
+        if disposition in {"UNRESOLVED", "NOT_RELEVANT"}:
+            queue = self.unresolved_root if disposition == "UNRESOLVED" else self.processed_root
+            moved = self._move_raw_to_queue(decision["source_relative_path"], queue, ingest_id, decision["snapshot_sha256"])
+            receipt = {
+                "ingest_id": ingest_id, "protocol": INGEST_PROTOCOL, "disposition": disposition,
+                "reason": decision["reason"], "source_relative_path": decision["source_relative_path"],
+                "snapshot_id": decision["snapshot_id"], "snapshot_sha256": decision["snapshot_sha256"],
+                "case_id": None, "archive_number": None, "document_id": None,
+                "queue_path": str(moved), "committed_at": now_iso(),
+            }
+            store.setdefault("receipts", []).append(receipt); store["updated_at"] = now_iso(); atomic_json(self.ingest_receipts_path, store)
+            return {**receipt, "deduplicated": False}
+
+        if disposition == "EXISTING_CASE":
+            case = self._load_case(decision["case_id"])
+            self._require_writable_case(case)
+        else:
+            case = self._find_case_created_from_ingest(ingest_id)
+            if case is None:
+                nc = decision["new_case"]
+                made = self._create_case_unlocked(nc["display_name"], nc.get("aliases"), nc.get("parties"), nc.get("summary", ""), nc.get("status", "OPEN"), ingest_id)
+                case = self._load_case(made["case_id"])
+
+        document = self._categorized_copy_unlocked(case, snapshot_path, decision, ingest_id)
+        existing_statement_ids = {x.get("ingest_statement_key") for x in case.get("statements", []) if isinstance(x, dict)}
+        for idx, statement in enumerate(decision.get("statements", [])):
+            key = ingest_id + f":{idx}"
+            if key in existing_statement_ids:
+                continue
+            entry = {
+                "entry_id": "STATEMENT-" + uuid.uuid4().hex[:10].upper(),
+                "ingest_statement_key": key, "ingest_id": ingest_id,
+                "statement_type": statement["statement_type"],
+                "verification_status": STATEMENT_VERIFICATION,
+                "speaker_name": statement.get("speaker_name"), "party_id": statement.get("party_id"),
+                "role": statement.get("role", ""), "text": statement["text"].strip(),
+                "source_anchor": statement["source_anchor"], "recorded_at": now_iso(),
+            }
+            case.setdefault("statements", []).append(entry)
+        case.setdefault("events", []).append({
+            "entry_id": "EVENT-" + uuid.uuid4().hex[:10].upper(), "ingest_id": ingest_id,
+            "summary": "Intake document categorized and archived from authenticated snapshot.",
+            "recorded_at": now_iso(),
+        }) if not any(isinstance(x, dict) and x.get("ingest_id") == ingest_id for x in case.get("events", [])) else None
+        self._save_case(case)
+        moved = self._move_raw_to_queue(decision["source_relative_path"], self.processed_root, ingest_id, decision["snapshot_sha256"])
+        receipt = {
+            "ingest_id": ingest_id, "protocol": INGEST_PROTOCOL, "disposition": disposition,
+            "reason": decision["reason"], "source_relative_path": decision["source_relative_path"],
+            "snapshot_id": decision["snapshot_id"], "snapshot_sha256": decision["snapshot_sha256"],
+            "case_id": case["case_id"], "archive_number": case.get("archive_number"),
+            "workspace_folder": case.get("workspace_folder"), "document_id": document["document_id"],
+            "document_category": decision["document_category"], "queue_path": str(moved),
+            "statement_count": len(decision.get("statements", [])), "committed_at": now_iso(),
+        }
+        store.setdefault("receipts", []).append(receipt); store["updated_at"] = now_iso(); atomic_json(self.ingest_receipts_path, store)
+        return {**receipt, "deduplicated": False}
+
     def verify(self, case_id: str) -> dict[str, Any]:
         case = self._load_case(case_id)
         legacy = self._is_legacy_case(case)
@@ -736,7 +990,23 @@ class CaseArchive:
             if not raw_path:
                 errors.append(f"DOCUMENT_PATH_MISSING:{label}")
                 continue
-            p = self._resolved_regular_file(Path(raw_path), case_doc_root)
+            allowed_root = case_doc_root
+            if item.get("storage_layout") == "CATEGORIZED_CASE_WORKSPACE_V1":
+                workspace_folder = case.get("workspace_folder")
+                if not isinstance(workspace_folder, str) or not workspace_folder:
+                    errors.append(f"DOCUMENT_WORKSPACE_MISSING:{label}")
+                    continue
+                raw_workspace = self._case_dir(case_id) / workspace_folder
+                if is_reparse_point(raw_workspace) or not raw_workspace.is_dir():
+                    errors.append(f"DOCUMENT_WORKSPACE_INVALID:{label}")
+                    continue
+                allowed_root = raw_workspace.resolve()
+                try:
+                    allowed_root.relative_to(self._case_dir(case_id))
+                except ValueError:
+                    errors.append(f"DOCUMENT_WORKSPACE_INVALID:{label}")
+                    continue
+            p = self._resolved_regular_file(Path(raw_path), allowed_root)
             if p is None:
                 errors.append(f"DOCUMENT_PATH_INVALID:{label}")
                 continue
@@ -774,7 +1044,7 @@ class CaseArchive:
         return {"ok": not errors, "errors": errors, "warnings": warnings, "case_id": case_id, "document_count": len(case.get("documents", [])), "case_md": str(md_path), "schema_kind": "legacy-v0" if legacy else "v1", "read_only": legacy}
 
     def render_markdown(self, case: dict[str, Any]) -> str:
-        out = [f"# پرونده: {case.get('display_name','')}", "", f"- شناسه: `{case.get('case_id','')}`", f"- وضعیت: {case.get('status','')}", f"- آخرین بروزرسانی: {case.get('updated_at','')}", "- منبع ساختاریافته حقیقت: `CASE.json` (این فایل مشتق‌شده است).", ""]
+        out = [f"# پرونده: {case.get('display_name','')}", "", f"- شماره بایگانی: `{case.get('archive_number') or 'ثبت نشده'}`", f"- شناسه ماشینی: `{case.get('case_id','')}`", f"- وضعیت: {case.get('status','')}", f"- آخرین بروزرسانی: {case.get('updated_at','')}", "- منبع ساختاریافته حقیقت: `CASE.json` (این فایل مشتق‌شده است).", ""]
         out += ["## خلاصه", "", case.get("summary") or "ثبت نشده.", "", "## طرفین و نقش‌ها", ""]
         if case.get("parties"):
             for p in case["parties"]:
@@ -787,7 +1057,9 @@ class CaseArchive:
                 who = s.get("speaker_name") or s.get("party_id") or s.get("witness_id") or "نامشخص"
                 role = s.get("role", "")
                 text = s.get("text") or s.get("summary") or ""
-                out += [f"### {who}" + (f" — {role}" if role else ""), "", text, "", f"- ثبت: `{s.get('entry_id','')}` | تاریخ/مرجع: {s.get('date') or s.get('source_anchor') or 'نامشخص'}", ""]
+                stype = s.get("statement_type") or "STATEMENT"
+                verification = s.get("verification_status") or "UNSPECIFIED"
+                out += [f"### {who}" + (f" — {role}" if role else ""), "", text, "", f"- نوع: `{stype}`", f"- وضعیت اثبات: `{verification}`", f"- ثبت: `{s.get('entry_id','')}` | تاریخ/مرجع: {s.get('date') or s.get('source_anchor') or 'نامشخص'}", ""]
         else: out.append("اظهاری ثبت نشده.\n")
         sections = [("رویدادها و خط زمانی", "events"), ("ادعاها/خواسته‌ها", "claims"), ("دفاع‌ها", "defenses"), ("تصمیم‌ها و آراء", "decisions"), ("تناقض‌ها و نکات تعارض", "contradictions"), ("وضعیت تازگی قانون/منبع", "currentness"), ("سؤالات باز", "open_questions"), ("یادداشت‌ها", "notes")]
         for title, field in sections:
