@@ -230,9 +230,9 @@ class CaseArchive:
                 rel = fp.relative_to(self.inbox_root)
             except ValueError:
                 continue
-            if rel.parts and rel.parts[0] in {"PROCESSED", "UNRESOLVED"}:
+            if rel.parts and rel.parts[0].casefold() in {"processed", "unresolved"}:
                 continue
-            if rel.as_posix() == "_INBOX-RULES.md":
+            if rel.as_posix().casefold() == "_inbox-rules.md":
                 continue
             out.append(fp)
         return sorted(out, key=lambda x: str(x).casefold())
@@ -244,7 +244,7 @@ class CaseArchive:
             rel = raw.relative_to(root)
         except ValueError as exc:
             raise ValueError("INBOX_PATH_ESCAPE") from exc
-        if rel.parts and rel.parts[0] in {"PROCESSED", "UNRESOLVED"}:
+        if rel.parts and rel.parts[0].casefold() in {"processed", "unresolved"}:
             raise ValueError("INBOX_PATH_NOT_ACTIVE")
         current = root
         for part in rel.parts:
@@ -837,7 +837,7 @@ class CaseArchive:
                 return case
         return None
 
-    def _move_raw_to_queue(self, relative_path: str, queue_root: Path, ingest_id: str, expected_sha: str) -> Path:
+    def _queue_target(self, relative_path: str, queue_root: Path, ingest_id: str) -> Path:
         inbox = self.inbox_root.resolve()
         if is_reparse_point(queue_root):
             raise RuntimeError("INGEST_QUEUE_REPARSE_POINT")
@@ -847,21 +847,41 @@ class CaseArchive:
         except ValueError as exc:
             raise RuntimeError("INGEST_QUEUE_ESCAPE") from exc
         target_dir = qroot / ingest_id
-        if target_dir.exists() and is_reparse_point(target_dir):
+        if is_reparse_point(target_dir):
             raise RuntimeError("INGEST_QUEUE_TARGET_REPARSE_POINT")
         target_dir.mkdir(parents=True, exist_ok=True)
         target = target_dir / safe_filename(Path(relative_path).name)
-        if target.is_file():
+        if is_reparse_point(target):
+            raise RuntimeError("INGEST_QUEUE_TARGET_REPARSE_POINT")
+        return target
+
+    def _move_raw_to_queue(self, relative_path: str, queue_root: Path, ingest_id: str, expected_sha: str) -> Path:
+        target = self._queue_target(relative_path, queue_root, ingest_id)
+        raw_candidate = self.inbox_root / relative_path
+        if target.exists():
+            if not target.is_file():
+                raise RuntimeError("INGEST_QUEUE_TARGET_NOT_REGULAR_FILE")
             if sha256_file(target) != expected_sha:
                 raise RuntimeError("INGEST_QUEUE_EXISTING_HASH_MISMATCH")
+            if raw_candidate.exists() or is_reparse_point(raw_candidate):
+                raise RuntimeError("INGEST_QUEUE_TARGET_COLLISION")
             return target
         src = self._resolve_inbox_path(relative_path)
         if sha256_file(src) != expected_sha:
             raise RuntimeError("INGEST_RAW_SOURCE_HASH_MISMATCH")
         os.replace(src, target)
+        if is_reparse_point(target) or not target.is_file():
+            raise RuntimeError("INGEST_QUEUE_MOVE_TARGET_INVALID")
         if sha256_file(target) != expected_sha:
             raise RuntimeError("INGEST_QUEUE_MOVE_HASH_MISMATCH")
         return target
+
+    def _persist_ingest_receipt(self, store: dict[str, Any], receipt: dict[str, Any]) -> None:
+        rows = [x for x in store.get("receipts", []) if x.get("ingest_id") != receipt["ingest_id"]]
+        rows.append(receipt)
+        store["receipts"] = rows
+        store["updated_at"] = now_iso()
+        atomic_json(self.ingest_receipts_path, store)
 
     def _categorized_copy_unlocked(self, case: dict[str, Any], snapshot_path: Path, decision: dict[str, Any], ingest_id: str) -> dict[str, Any]:
         for item in case.get("documents", []):
@@ -898,10 +918,18 @@ class CaseArchive:
         if errors:
             raise ValueError("INGEST_DECISION_INVALID:" + "|".join(errors))
         ingest_id = self._ingest_id(decision)
+        decision_sha = hashlib.sha256(json.dumps(decision, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         store = self._ingest_store()
         existing = [x for x in store.get("receipts", []) if x.get("ingest_id") == ingest_id]
-        if existing:
-            return {**existing[-1], "deduplicated": True}
+        if len(existing) > 1:
+            raise RuntimeError("INGEST_RECEIPT_DUPLICATE_ID")
+        pending = existing[0] if existing else None
+        if pending and pending.get("decision_sha256") != decision_sha:
+            raise RuntimeError("INGEST_RECEIPT_ID_COLLISION")
+        if pending and pending.get("state") == "COMMITTED":
+            return {**pending, "deduplicated": True}
+        if pending and pending.get("state") != "PENDING":
+            raise RuntimeError("INGEST_RECEIPT_STATE_INVALID")
 
         rec = self._snapshot_record(decision["snapshot_id"])
         if rec.get("snapshot_sha256") != decision["snapshot_sha256"] or rec.get("source_relative_path") != decision["source_relative_path"]:
@@ -909,22 +937,36 @@ class CaseArchive:
         snapshot_path, state = self._snapshot_file_status(rec)
         if snapshot_path is None:
             raise RuntimeError("INGEST_SNAPSHOT_NOT_AUTHENTIC:" + state)
-        source = self._resolve_inbox_path(decision["source_relative_path"])
-        if sha256_file(source) != decision["snapshot_sha256"]:
-            raise RuntimeError("INGEST_RAW_SOURCE_HASH_MISMATCH")
 
         disposition = decision["disposition"]
-        if disposition in {"UNRESOLVED", "NOT_RELEVANT"}:
-            queue = self.unresolved_root if disposition == "UNRESOLVED" else self.processed_root
-            moved = self._move_raw_to_queue(decision["source_relative_path"], queue, ingest_id, decision["snapshot_sha256"])
-            receipt = {
-                "ingest_id": ingest_id, "protocol": INGEST_PROTOCOL, "disposition": disposition,
-                "reason": decision["reason"], "source_relative_path": decision["source_relative_path"],
-                "snapshot_id": decision["snapshot_id"], "snapshot_sha256": decision["snapshot_sha256"],
-                "case_id": None, "archive_number": None, "document_id": None,
-                "queue_path": str(moved), "committed_at": now_iso(),
+        queue = self.unresolved_root if disposition == "UNRESOLVED" else self.processed_root
+        if pending is None:
+            source = self._resolve_inbox_path(decision["source_relative_path"])
+            if sha256_file(source) != decision["snapshot_sha256"]:
+                raise RuntimeError("INGEST_RAW_SOURCE_HASH_MISMATCH")
+            pending = {
+                "ingest_id": ingest_id, "decision_sha256": decision_sha, "protocol": INGEST_PROTOCOL,
+                "state": "PENDING", "disposition": disposition, "reason": decision["reason"],
+                "source_relative_path": decision["source_relative_path"], "snapshot_id": decision["snapshot_id"],
+                "snapshot_sha256": decision["snapshot_sha256"], "pending_at": now_iso(),
             }
-            store.setdefault("receipts", []).append(receipt); store["updated_at"] = now_iso(); atomic_json(self.ingest_receipts_path, store)
+            self._persist_ingest_receipt(store, pending)
+        else:
+            raw_candidate = self.inbox_root / decision["source_relative_path"]
+            if raw_candidate.exists() or is_reparse_point(raw_candidate):
+                source = self._resolve_inbox_path(decision["source_relative_path"])
+                if sha256_file(source) != decision["snapshot_sha256"]:
+                    raise RuntimeError("INGEST_RAW_SOURCE_HASH_MISMATCH")
+            else:
+                queued = self._queue_target(decision["source_relative_path"], queue, ingest_id)
+                if not queued.is_file() or is_reparse_point(queued) or sha256_file(queued) != decision["snapshot_sha256"]:
+                    raise RuntimeError("INGEST_PENDING_SOURCE_AND_QUEUE_MISSING")
+
+        if disposition in {"UNRESOLVED", "NOT_RELEVANT"}:
+            moved = self._move_raw_to_queue(decision["source_relative_path"], queue, ingest_id, decision["snapshot_sha256"])
+            receipt = {**pending, "state": "COMMITTED", "case_id": None, "archive_number": None,
+                "document_id": None, "queue_path": str(moved), "committed_at": now_iso()}
+            self._persist_ingest_receipt(store, receipt)
             return {**receipt, "deduplicated": False}
 
         if disposition == "EXISTING_CASE":
@@ -943,33 +985,24 @@ class CaseArchive:
             key = ingest_id + f":{idx}"
             if key in existing_statement_ids:
                 continue
-            entry = {
-                "entry_id": "STATEMENT-" + uuid.uuid4().hex[:10].upper(),
-                "ingest_statement_key": key, "ingest_id": ingest_id,
-                "statement_type": statement["statement_type"],
-                "verification_status": STATEMENT_VERIFICATION,
-                "speaker_name": statement.get("speaker_name"), "party_id": statement.get("party_id"),
-                "role": statement.get("role", ""), "text": statement["text"].strip(),
-                "source_anchor": statement["source_anchor"], "recorded_at": now_iso(),
-            }
-            case.setdefault("statements", []).append(entry)
-        case.setdefault("events", []).append({
-            "entry_id": "EVENT-" + uuid.uuid4().hex[:10].upper(), "ingest_id": ingest_id,
-            "summary": "Intake document categorized and archived from authenticated snapshot.",
-            "recorded_at": now_iso(),
-        }) if not any(isinstance(x, dict) and x.get("ingest_id") == ingest_id for x in case.get("events", [])) else None
+            case.setdefault("statements", []).append({
+                "entry_id": "STATEMENT-" + uuid.uuid4().hex[:10].upper(), "ingest_statement_key": key,
+                "ingest_id": ingest_id, "statement_type": statement["statement_type"],
+                "verification_status": STATEMENT_VERIFICATION, "speaker_name": statement.get("speaker_name"),
+                "party_id": statement.get("party_id"), "role": statement.get("role", ""),
+                "text": statement["text"].strip(), "source_anchor": statement["source_anchor"], "recorded_at": now_iso(),
+            })
+        if not any(isinstance(x, dict) and x.get("ingest_id") == ingest_id for x in case.get("events", [])):
+            case.setdefault("events", []).append({"entry_id": "EVENT-" + uuid.uuid4().hex[:10].upper(),
+                "ingest_id": ingest_id, "summary": "Intake document categorized and archived from authenticated snapshot.",
+                "recorded_at": now_iso()})
         self._save_case(case)
         moved = self._move_raw_to_queue(decision["source_relative_path"], self.processed_root, ingest_id, decision["snapshot_sha256"])
-        receipt = {
-            "ingest_id": ingest_id, "protocol": INGEST_PROTOCOL, "disposition": disposition,
-            "reason": decision["reason"], "source_relative_path": decision["source_relative_path"],
-            "snapshot_id": decision["snapshot_id"], "snapshot_sha256": decision["snapshot_sha256"],
-            "case_id": case["case_id"], "archive_number": case.get("archive_number"),
-            "workspace_folder": case.get("workspace_folder"), "document_id": document["document_id"],
-            "document_category": decision["document_category"], "queue_path": str(moved),
-            "statement_count": len(decision.get("statements", [])), "committed_at": now_iso(),
-        }
-        store.setdefault("receipts", []).append(receipt); store["updated_at"] = now_iso(); atomic_json(self.ingest_receipts_path, store)
+        receipt = {**pending, "state": "COMMITTED", "case_id": case["case_id"],
+            "archive_number": case.get("archive_number"), "workspace_folder": case.get("workspace_folder"),
+            "document_id": document["document_id"], "document_category": decision["document_category"],
+            "queue_path": str(moved), "statement_count": len(decision.get("statements", [])), "committed_at": now_iso()}
+        self._persist_ingest_receipt(store, receipt)
         return {**receipt, "deduplicated": False}
 
     def verify(self, case_id: str) -> dict[str, Any]:
