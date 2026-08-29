@@ -17,6 +17,7 @@ from typing import Any
 from functools import wraps
 from case_ingest import DOCUMENT_CATEGORIES, PROTOCOL as INGEST_PROTOCOL, STATEMENT_VERIFICATION, validate_ingest_decision
 from durable_mutation import DurableMutationStore, canonical_json_bytes, canonical_sha256
+from persistence_trust_anchor import IngestDurabilityPolicy, PersistenceTrustError
 
 CASE_ID_RE = re.compile(r"^CASE-[0-9]{8}-[A-F0-9]{8}$")
 LEGACY_CASE_ID_RE = re.compile(r"^CASE-(?:CIV|CRIM)-[0-9]{18}$")
@@ -171,6 +172,9 @@ class CaseArchive:
             atomic_json(self.retrievals_path, {"schema_version": 1, "updated_at": now_iso(), "retrievals": []})
         if not self.ingest_receipts_path.exists():
             atomic_json(self.ingest_receipts_path, {"schema_version": 1, "updated_at": now_iso(), "receipts": []})
+        self._durability_policy = IngestDurabilityPolicy(
+            self.root, self.ingest_receipts_path, self.root / ".durable-mutations"
+        )
         self._durable = DurableMutationStore(
             self.root / ".durable-mutations",
             managed_roots={"case": self.root},
@@ -1030,27 +1034,25 @@ class CaseArchive:
         if pending and pending.get("decision_sha256") != decision_sha:
             raise RuntimeError("INGEST_RECEIPT_ID_COLLISION")
         if pending and pending.get("state") == "COMMITTED":
-            expected_tx = self._durable_ingest_tx_id(ingest_id)
-            durable_tx = pending.get("durable_transaction_id")
-            durable_required = (
-                pending.get("durable_ingest_version") == DURABLE_INGEST_RECEIPT_VERSION
-                or bool(durable_tx)
-                or self._durable.transaction_exists(expected_tx)
-            )
-            if durable_required:
-                if pending.get("durable_ingest_version") != DURABLE_INGEST_RECEIPT_VERSION:
-                    raise RuntimeError("DURABLE_INGEST_RECEIPT_DOWNGRADE_DETECTED")
-                if durable_tx != expected_tx or not pending.get("case_id") or not pending.get("document_id"):
-                    raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
-                self._verify_committed_ingest_mutation(
-                    durable_tx,
-                    expected_ingest_id=ingest_id,
-                    expected_decision_sha=decision_sha,
-                    expected_snapshot_id=decision.get("snapshot_id"),
-                    expected_snapshot_sha=decision.get("snapshot_sha256"),
-                    expected_case_id=pending.get("case_id"),
-                    expected_document_id=pending.get("document_id"),
-                )
+            if pending.get("disposition") in {"NEW_CASE", "EXISTING_CASE"}:
+                expected_tx = self._durable_ingest_tx_id(ingest_id)
+                durable_tx = pending.get("durable_transaction_id")
+                legacy_allowed = self._durability_policy.is_legacy_allowed(ingest_id)
+                has_durable_marker = bool(durable_tx) or pending.get("durable_ingest_version") is not None
+                if not legacy_allowed or has_durable_marker:
+                    if pending.get("durable_ingest_version") != DURABLE_INGEST_RECEIPT_VERSION:
+                        raise RuntimeError("DURABLE_INGEST_RECEIPT_DOWNGRADE_DETECTED")
+                    if durable_tx != expected_tx or not pending.get("case_id") or not pending.get("document_id"):
+                        raise RuntimeError("DURABLE_INGEST_TRANSACTION_BINDING_MISMATCH")
+                    self._verify_committed_ingest_mutation(
+                        durable_tx,
+                        expected_ingest_id=ingest_id,
+                        expected_decision_sha=decision_sha,
+                        expected_snapshot_id=decision.get("snapshot_id"),
+                        expected_snapshot_sha=decision.get("snapshot_sha256"),
+                        expected_case_id=pending.get("case_id"),
+                        expected_document_id=pending.get("document_id"),
+                    )
             return {**pending, "deduplicated": True}
         if pending and pending.get("state") != "PENDING":
             raise RuntimeError("INGEST_RECEIPT_STATE_INVALID")

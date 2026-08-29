@@ -20,6 +20,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -83,6 +84,14 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+def trust_anchored(fn):
+    @wraps(fn)
+    def wrapped(self, *args, **kwargs):
+        with self._operation_trust_anchor():
+            return fn(self, *args, **kwargs)
+    return wrapped
+
+
 class DurableMutationStore:
     """A filesystem-only write-ahead journal for deterministic file effects.
 
@@ -119,6 +128,7 @@ class DurableMutationStore:
 
     # ---- Public API -------------------------------------------------
 
+    @trust_anchored
     def plan_file(
         self,
         transaction_id: str,
@@ -220,6 +230,7 @@ class DurableMutationStore:
         self._write_record(record)
         return copy.deepcopy(record)
 
+    @trust_anchored
     def materialize(
         self,
         transaction_id: str,
@@ -249,6 +260,7 @@ class DurableMutationStore:
             "manifest_sha256": record["manifest_sha256"],
         }
 
+    @trust_anchored
     def commit(
         self,
         transaction_id: str,
@@ -272,6 +284,7 @@ class DurableMutationStore:
         self._write_record(record)
         return self.verify_committed(transaction_id, request=request, resolved_context=resolved_context)
 
+    @trust_anchored
     def verify_committed(
         self,
         transaction_id: str,
@@ -294,6 +307,7 @@ class DurableMutationStore:
             "resolved_context_sha256": record["resolved_context_sha256"],
         }
 
+    @trust_anchored
     def recover(self) -> dict[str, Any]:
         """Scan all journals and finish safe *file* effects for non-commits.
 
@@ -321,11 +335,13 @@ class DurableMutationStore:
                 recovered.append(transaction_id)
         return {"recovered_transaction_ids": recovered, "committed_transaction_ids": committed}
 
+    @trust_anchored
     def get_transaction(self, transaction_id: str) -> dict[str, Any]:
         """Return a validated copy of a transaction for caller reconciliation."""
 
         return copy.deepcopy(self._read_record(transaction_id))
 
+    @trust_anchored
     def transaction_exists(self, transaction_id: str) -> bool:
         transaction_id = self._validate_transaction_id(transaction_id)
         path = self._journal_path(transaction_id)
@@ -333,6 +349,7 @@ class DurableMutationStore:
             raise DurableMutationError("DURABLE_MUTATION_JOURNAL_REPARSE_POINT")
         return path.is_file()
 
+    @trust_anchored
     def transaction_ids(self) -> list[str]:
         """Return validated transaction IDs without exposing raw journal bytes."""
         self._ensure_directory(self.transactions_root, "JOURNAL_ROOT")
@@ -352,6 +369,16 @@ class DurableMutationStore:
     # A short alias makes diagnostics/recovery code pleasant without exposing
     # unvalidated journal bytes.
     transaction = get_transaction
+
+    @contextmanager
+    def _operation_trust_anchor(self):
+        anchor_root = self.control_root.parent
+        with self._pin_directory_chain(anchor_root, self.transactions_root):
+            if self._root_bindings() != self.root_bindings:
+                raise DurableMutationError("DURABLE_MUTATION_CURRENT_ROOT_BINDING_MISMATCH")
+            yield
+            if self._root_bindings() != self.root_bindings:
+                raise DurableMutationError("DURABLE_MUTATION_CURRENT_ROOT_BINDING_MISMATCH")
 
     @contextmanager
     def _transaction_guard(self, transaction_id: str):
