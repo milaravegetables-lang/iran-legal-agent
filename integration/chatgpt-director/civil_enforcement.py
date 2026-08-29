@@ -78,38 +78,36 @@ def civil_enforcement_contract() -> dict[str, Any]:
         "active_topic_currentness": ACTIVE_CURRENTNESS,
         "current_official_verification_allowed": False,
         "semantic_binding_required": True,
+        "topic_element_binding_required": True,
+        "cross_topic_element_reuse_forbidden": True,
+        "semantic_element_topic_marker": "specialist_topic",
         "claim_and_proceeding_binding_required": True,
         "overall_status": OVERALL_STATUS,
     }
 
 
-def _reachable_semantic_nodes(semantic: dict[str, Any], claim_ids: list[str]) -> tuple[set[str], set[str], set[str]]:
-    claim_elements = semantic.get("claim_elements") if isinstance(semantic.get("claim_elements"), dict) else {}
+def _reachable_from_elements(semantic: dict[str, Any], element_ids: list[str]) -> tuple[set[str], set[str], set[str]]:
     elements = semantic.get("elements") if isinstance(semantic.get("elements"), dict) else {}
     facts = semantic.get("facts") if isinstance(semantic.get("facts"), dict) else {}
     fact_ids: set[str] = set()
     authority_ids: set[str] = set()
     evidence_ids: set[str] = set()
-    for claim_id in claim_ids:
-        element_ids = claim_elements.get(claim_id, [])
-        if not isinstance(element_ids, list):
+    for element_id in element_ids:
+        element = elements.get(element_id)
+        if not isinstance(element, dict):
             continue
-        for element_id in element_ids:
-            element = elements.get(element_id)
-            if not isinstance(element, dict):
-                continue
-            for fact_id in element.get("fact_ids", []):
-                if isinstance(fact_id, str) and fact_id in facts:
-                    fact_ids.add(fact_id)
-                    fact = facts[fact_id]
-                    if isinstance(fact, dict):
-                        for field in ("supporting_evidence_ids", "contradicting_evidence_ids"):
-                            for evidence_id in fact.get(field, []):
-                                if isinstance(evidence_id, str):
-                                    evidence_ids.add(evidence_id)
-            for authority_id in element.get("authority_ids", []):
-                if isinstance(authority_id, str):
-                    authority_ids.add(authority_id)
+        for fact_id in element.get("fact_ids", []):
+            if isinstance(fact_id, str) and fact_id in facts:
+                fact_ids.add(fact_id)
+                fact = facts[fact_id]
+                if isinstance(fact, dict):
+                    for field in ("supporting_evidence_ids", "contradicting_evidence_ids"):
+                        for evidence_id in fact.get(field, []):
+                            if isinstance(evidence_id, str):
+                                evidence_ids.add(evidence_id)
+        for authority_id in element.get("authority_ids", []):
+            if isinstance(authority_id, str):
+                authority_ids.add(authority_id)
     return fact_ids, evidence_ids, authority_ids
 
 
@@ -149,6 +147,8 @@ def validate_civil_enforcement(analysis: dict[str, Any], plan: dict[str, Any]) -
     proceedings = analysis.get("proceeding_registry") if isinstance(analysis.get("proceeding_registry"), dict) else {}
     parties = analysis.get("party_registry") if isinstance(analysis.get("party_registry"), dict) else {}
     semantic = analysis.get("semantic_graph_v2") if isinstance(analysis.get("semantic_graph_v2"), dict) else {}
+    semantic_elements = semantic.get("elements") if isinstance(semantic.get("elements"), dict) else {}
+    semantic_claim_elements = semantic.get("claim_elements") if isinstance(semantic.get("claim_elements"), dict) else {}
     semantic_facts = semantic.get("facts") if isinstance(semantic.get("facts"), dict) else {}
     semantic_evidence = semantic.get("evidence") if isinstance(semantic.get("evidence"), dict) else {}
     semantic_authorities = semantic.get("authorities") if isinstance(semantic.get("authorities"), dict) else {}
@@ -188,6 +188,7 @@ def validate_civil_enforcement(analysis: dict[str, Any], plan: dict[str, Any]) -
     for topic_id in sorted(actual_topics - expected_topics):
         errors.append("CIVIL_ENFORCEMENT_TOPIC_EXTRA:" + topic_id)
 
+    element_topic_owner: dict[str, str] = {}
     for topic_id in TOPICS:
         item = topic_records.get(topic_id)
         if not isinstance(item, dict):
@@ -204,6 +205,9 @@ def validate_civil_enforcement(analysis: dict[str, Any], plan: dict[str, Any]) -
         topic_claim_ids = _exact_unique_ids(
             item.get("claim_ids"), claims, "CIVIL_ENFORCEMENT_TOPIC_CLAIMS:" + topic_id, errors, status != "NOT_APPLICABLE"
         )
+        topic_element_ids = _exact_unique_ids(
+            item.get("element_ids"), semantic_elements, "CIVIL_ENFORCEMENT_TOPIC_ELEMENTS:" + topic_id, errors, status != "NOT_APPLICABLE"
+        )
         topic_fact_ids = _exact_unique_ids(
             item.get("fact_ids"), semantic_facts, "CIVIL_ENFORCEMENT_TOPIC_FACTS:" + topic_id, errors
         )
@@ -215,9 +219,23 @@ def validate_civil_enforcement(analysis: dict[str, Any], plan: dict[str, Any]) -
         )
         if not set(topic_claim_ids).issubset(set(claim_ids)):
             errors.append("CIVIL_ENFORCEMENT_TOPIC_CLAIM_OUTSIDE_PROFILE:" + topic_id)
+        for element_id in topic_element_ids:
+            element = semantic_elements.get(element_id)
+            if not isinstance(element, dict):
+                continue
+            claim_id = element.get("claim_id")
+            if claim_id not in topic_claim_ids or element_id not in semantic_claim_elements.get(claim_id, []):
+                errors.append("CIVIL_ENFORCEMENT_TOPIC_ELEMENT_OUTSIDE_CLAIMS:" + topic_id + ":" + element_id)
+            if element.get("specialist_topic") != topic_id:
+                errors.append("CIVIL_ENFORCEMENT_TOPIC_ELEMENT_TOPIC_MISMATCH:" + topic_id + ":" + element_id)
+            prior_topic = element_topic_owner.get(element_id)
+            if prior_topic is not None and prior_topic != topic_id:
+                errors.append("CIVIL_ENFORCEMENT_ELEMENT_REUSED_ACROSS_TOPICS:" + element_id + ":" + prior_topic + ":" + topic_id)
+            else:
+                element_topic_owner[element_id] = topic_id
 
         if status == "NOT_APPLICABLE":
-            if topic_claim_ids or topic_fact_ids or topic_evidence_ids or topic_authority_ids:
+            if topic_claim_ids or topic_element_ids or topic_fact_ids or topic_evidence_ids or topic_authority_ids:
                 errors.append("CIVIL_ENFORCEMENT_NOT_APPLICABLE_HAS_BINDINGS:" + topic_id)
             if item.get("currentness_status") != INACTIVE_CURRENTNESS:
                 errors.append("CIVIL_ENFORCEMENT_NOT_APPLICABLE_CURRENTNESS_INVALID:" + topic_id)
@@ -230,7 +248,7 @@ def validate_civil_enforcement(analysis: dict[str, Any], plan: dict[str, Any]) -
         if not (topic_fact_ids or topic_evidence_ids or topic_authority_ids):
             errors.append("CIVIL_ENFORCEMENT_TOPIC_SEMANTIC_BINDING_MISSING:" + topic_id)
 
-        reachable_facts, reachable_evidence, reachable_authorities = _reachable_semantic_nodes(semantic, topic_claim_ids)
+        reachable_facts, reachable_evidence, reachable_authorities = _reachable_from_elements(semantic, topic_element_ids)
         for fact_id in topic_fact_ids:
             if fact_id not in reachable_facts:
                 errors.append("CIVIL_ENFORCEMENT_TOPIC_FACT_UNREACHABLE:" + topic_id + ":" + fact_id)

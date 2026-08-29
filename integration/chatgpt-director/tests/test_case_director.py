@@ -489,17 +489,63 @@ class DirectorTests(unittest.TestCase):
         proceeding_ids = sorted({analysis["claim_registry"][cid]["proceeding_id"] for cid in claim_ids})
         party_ids = sorted(analysis["party_registry"])
         target_claim = claim_ids[0]
-        element_id = sem["claim_elements"][target_claim][0]
-        fact_id = sem["elements"][element_id]["fact_ids"][0]
-        authority_id = sem["elements"][element_id]["authority_ids"][0]
-        fact = sem["facts"][fact_id]
-        evidence_id = fact["supporting_evidence_ids"][0]
+        base_element_id = sem["claim_elements"][target_claim][0]
+        base_fact_id = sem["elements"][base_element_id]["fact_ids"][0]
+        base_authority_id = sem["elements"][base_element_id]["authority_ids"][0]
+        base_evidence_id = sem["facts"][base_fact_id]["supporting_evidence_ids"][0]
         topics = {}
         for topic_id in civil_enforcement.TOPICS:
+            suffix = topic_id.upper().replace("_", "-")
+            element_id = "S2-EL-CIV-" + suffix
+            fact_id = "S2-FT-CIV-" + suffix
+            evidence_id = "S2-EV-CIV-" + suffix
+            authority_id = "S2-AU-CIV-" + suffix
+            sem["claim_elements"][target_claim].append(element_id)
+            element = copy.deepcopy(sem["elements"][base_element_id])
+            element.update({
+                "claim_id": target_claim,
+                "specialist_topic": topic_id,
+                "label": "Civil enforcement specialist element: " + topic_id,
+                "analysis": "This element is scoped only to the named civil-enforcement lifecycle topic.",
+                "fact_ids": [fact_id],
+                "authority_ids": [authority_id],
+            })
+            sem["elements"][element_id] = element
+            fact = copy.deepcopy(sem["facts"][base_fact_id])
+            fact.update({
+                "element_ids": [element_id],
+                "statement": "Topic-scoped civil-enforcement allegation or procedural fact: " + topic_id,
+                "analysis": "This fact is intentionally reachable only from its dedicated specialist element.",
+                "supporting_evidence_ids": [evidence_id],
+                "contradicting_evidence_ids": [],
+            })
+            sem["facts"][fact_id] = fact
+            evidence = copy.deepcopy(sem["evidence"][base_evidence_id])
+            evidence.update({
+                "description": "Topic-scoped evidence binding for civil enforcement: " + topic_id,
+                "analysis": "The evidence is bound to this topic fact only; it does not prove current substantive law.",
+                "supports_fact_ids": [fact_id],
+                "contradicts_fact_ids": [],
+            })
+            sem["evidence"][evidence_id] = evidence
+            authority = copy.deepcopy(sem["authorities"][base_authority_id])
+            authority.update({
+                "proposition": "Routing authority for civil-enforcement topic " + topic_id + "; current official law remains pending.",
+                "analysis": "This authority is scoped to the dedicated topic element and is not promoted to current official law.",
+                "element_ids": [element_id],
+            })
+            sem["authorities"][authority_id] = authority
+            sem["edges"].extend([
+                {"from_type":"CLAIM","from_id":target_claim,"relation":"CLAIM_HAS_ELEMENT","to_type":"ELEMENT","to_id":element_id},
+                {"from_type":"ELEMENT","from_id":element_id,"relation":"ELEMENT_HAS_FACT","to_type":"FACT","to_id":fact_id},
+                {"from_type":"ELEMENT","from_id":element_id,"relation":"ELEMENT_GOVERNED_BY_AUTHORITY","to_type":"AUTHORITY","to_id":authority_id},
+                {"from_type":"FACT","from_id":fact_id,"relation":"FACT_SUPPORTED_BY_EVIDENCE","to_type":"EVIDENCE","to_id":evidence_id},
+            ])
             topics[topic_id] = {
                 "status":"ADDRESSED",
                 "analysis":"This specialist topic is explicitly screened; substantive current law remains pending official verification.",
                 "claim_ids":[target_claim],
+                "element_ids":[element_id],
                 "fact_ids":[fact_id],
                 "evidence_ids":[evidence_id],
                 "authority_ids":[authority_id],
@@ -576,7 +622,7 @@ class DirectorTests(unittest.TestCase):
 
     def test_civil_enforcement_foundation_cannot_be_not_applicable(self):
         plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["enforceable_title_or_judgment"]
-        item.update({"status":"NOT_APPLICABLE","claim_ids":[],"fact_ids":[],"evidence_ids":[],"authority_ids":[],"currentness_status":"NOT_APPLICABLE"})
+        item.update({"status":"NOT_APPLICABLE","claim_ids":[],"element_ids":[],"fact_ids":[],"evidence_ids":[],"authority_ids":[],"currentness_status":"NOT_APPLICABLE"})
         r=self.d.analysis_validate(plan,a)
         self.assertIn("CIVIL_ENFORCEMENT_FOUNDATION_NOT_APPLICABLE:enforceable_title_or_judgment",r["errors"])
 
@@ -606,6 +652,71 @@ class DirectorTests(unittest.TestCase):
         plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["party_ids"]=["P-A"]
         r=self.d.analysis_validate(plan,a)
         self.assertIn("CIVIL_ENFORCEMENT_PARTY_BINDING_INCOMPLETE",r["errors"])
+
+    def test_civil_cs1_contract_requires_topic_elements(self):
+        c=self.plan["civil_enforcement_contract"]
+        self.assertTrue(c["topic_element_binding_required"]); self.assertTrue(c["cross_topic_element_reuse_forbidden"]); self.assertEqual(c["semantic_element_topic_marker"],"specialist_topic")
+
+    def test_civil_cs1_active_topic_requires_element_ids(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["topic_records"]["asset_discovery"].pop("element_ids")
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_ELEMENTS:asset_discovery:LIST_REQUIRED",errors)
+
+    def test_civil_cs1_unknown_element_fails(self):
+        plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["topic_records"]["asset_discovery"]["element_ids"]=["S2-EL-NOT-REGISTERED"]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_ELEMENTS:asset_discovery:UNKNOWN:S2-EL-NOT-REGISTERED",errors)
+
+    def test_civil_cs1_cross_claim_element_fails(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["asset_discovery"]
+        item["element_ids"]=["S2-EL-REC"]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_ELEMENT_OUTSIDE_CLAIMS:asset_discovery:S2-EL-REC",errors)
+
+    def test_civil_cs1_element_reuse_across_topics_fails(self):
+        plan,a=self._complete_civil_analysis(); topics=a["civil_enforcement"]["topic_records"]
+        reused=topics["asset_discovery"]["element_ids"][0]; topics["valuation_and_appraisal"]["element_ids"]=[reused]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertTrue(any(x.startswith("CIVIL_ENFORCEMENT_ELEMENT_REUSED_ACROSS_TOPICS:"+reused+":") for x in errors),errors)
+
+    def test_civil_cs1_element_topic_marker_mismatch_fails(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["asset_discovery"]; element_id=item["element_ids"][0]
+        a["semantic_graph_v2"]["elements"][element_id]["specialist_topic"]="valuation_and_appraisal"
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_ELEMENT_TOPIC_MISMATCH:asset_discovery:"+element_id,errors)
+
+    def test_civil_cs1_same_claim_wrong_topic_fact_fails(self):
+        plan,a=self._complete_civil_analysis(); topics=a["civil_enforcement"]["topic_records"]; wrong=topics["valuation_and_appraisal"]["fact_ids"][0]
+        topics["asset_discovery"]["fact_ids"]=[wrong]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_FACT_UNREACHABLE:asset_discovery:"+wrong,errors)
+
+    def test_civil_cs1_same_claim_wrong_topic_evidence_fails(self):
+        plan,a=self._complete_civil_analysis(); topics=a["civil_enforcement"]["topic_records"]; wrong=topics["valuation_and_appraisal"]["evidence_ids"][0]
+        topics["asset_discovery"]["evidence_ids"]=[wrong]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_EVIDENCE_UNREACHABLE:asset_discovery:"+wrong,errors)
+
+    def test_civil_cs1_same_claim_wrong_topic_authority_fails(self):
+        plan,a=self._complete_civil_analysis(); topics=a["civil_enforcement"]["topic_records"]; wrong=topics["valuation_and_appraisal"]["authority_ids"][0]
+        topics["asset_discovery"]["authority_ids"]=[wrong]
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_TOPIC_AUTHORITY_UNREACHABLE:asset_discovery:"+wrong,errors)
+
+    def test_civil_cs1_not_applicable_cannot_keep_element(self):
+        plan,a=self._complete_civil_analysis(); item=a["civil_enforcement"]["topic_records"]["auction_and_sale"]
+        item["status"]="NOT_APPLICABLE"; item["claim_ids"]=[]; item["fact_ids"]=[]; item["evidence_ids"]=[]; item["authority_ids"]=[]; item["currentness_status"]="NOT_APPLICABLE"
+        errors=self.d.analysis_validate(plan,a)["errors"]
+        self.assertIn("CIVIL_ENFORCEMENT_NOT_APPLICABLE_HAS_BINDINGS:auction_and_sale",errors)
+
+    def test_civil_cs1_generic_element_for_all_topics_is_rejected(self):
+        plan,a=self._complete_civil_analysis(); sem=a["semantic_graph_v2"]; topics=a["civil_enforcement"]["topic_records"]
+        claim=sorted(a["claim_registry"])[0]; element=next(x for x in sem["claim_elements"][claim] if x in {"S2-EL-MAIN","S2-EL-REC"})
+        fact=sem["elements"][element]["fact_ids"][0]; authority=sem["elements"][element]["authority_ids"][0]; evidence=sem["facts"][fact]["supporting_evidence_ids"][0]
+        for item in topics.values():
+            item.update({"claim_ids":[claim],"element_ids":[element],"fact_ids":[fact],"evidence_ids":[evidence],"authority_ids":[authority]})
+        r=self.d.analysis_validate(plan,a)
+        self.assertFalse(r["complete"]); self.assertTrue(any(x.startswith("CIVIL_ENFORCEMENT_ELEMENT_REUSED_ACROSS_TOPICS:") for x in r["errors"]),r["errors"]); self.assertTrue(any(x.startswith("CIVIL_ENFORCEMENT_TOPIC_ELEMENT_TOPIC_MISMATCH:") for x in r["errors"]),r["errors"])
 
     def test_civil_enforcement_duplicate_profile_claim_id_fails(self):
         plan,a=self._complete_civil_analysis(); a["civil_enforcement"]["claim_ids"]=["CL-MAIN","CL-MAIN"]
