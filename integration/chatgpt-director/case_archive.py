@@ -931,9 +931,8 @@ class CaseArchive:
 
     @archive_write_locked
     def commit_ingest(self, decision: dict[str, Any]) -> dict[str, Any]:
-        errors = validate_ingest_decision(decision)
-        if errors:
-            raise ValueError("INGEST_DECISION_INVALID:" + "|".join(errors))
+        if not isinstance(decision, dict):
+            raise ValueError("INGEST_DECISION_INVALID:INGEST_DECISION_OBJECT_REQUIRED")
         ingest_id = self._ingest_id(decision)
         decision_sha = hashlib.sha256(json.dumps(decision, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         store = self._ingest_store()
@@ -945,6 +944,9 @@ class CaseArchive:
             raise RuntimeError("INGEST_RECEIPT_ID_COLLISION")
         if pending and pending.get("state") == "COMMITTED":
             return {**pending, "deduplicated": True}
+        errors = validate_ingest_decision(decision)
+        if errors:
+            raise ValueError("INGEST_DECISION_INVALID:" + "|".join(errors))
         if pending and pending.get("state") != "PENDING":
             raise RuntimeError("INGEST_RECEIPT_STATE_INVALID")
 
@@ -1012,10 +1014,6 @@ class CaseArchive:
             made = self._create_case_unlocked(nc["display_name"], nc.get("aliases"), nc.get("parties"), nc.get("summary", ""), nc.get("status", "OPEN"), ingest_id, case["case_id"])
             case = self._load_case(made["case_id"])
         document = self._categorized_copy_unlocked(case, snapshot_path, decision, ingest_id, planned_document_id)
-        topology_result = self._matter_store.bind_case_unlocked(
-            case, decision["topology"], binding_id=ingest_id,
-            current_document_id=document["document_id"], current_document_sha=document["sha256"]
-        )
         existing_statement_ids = {x.get("ingest_statement_key") for x in case.get("statements", []) if isinstance(x, dict)}
         for idx, statement in enumerate(decision.get("statements", [])):
             key = ingest_id + f":{idx}"
@@ -1032,7 +1030,12 @@ class CaseArchive:
             case.setdefault("events", []).append({"entry_id": "EVENT-" + uuid.uuid4().hex[:10].upper(),
                 "ingest_id": ingest_id, "summary": "Intake document categorized and archived from authenticated snapshot.",
                 "recorded_at": now_iso()})
+        topology_result = self._matter_store.bind_case_unlocked(
+            case, decision["topology"], binding_id=ingest_id,
+            current_document_id=document["document_id"], current_document_sha=document["sha256"]
+        )
         self._save_case(case)
+        self._matter_store.finalize_binding_unlocked(topology_result["binding_id"], case)
         moved = self._move_raw_to_queue(decision["source_relative_path"], self.processed_root, ingest_id, decision["snapshot_sha256"])
         receipt = {**pending, "state": "COMMITTED", "case_id": case["case_id"],
             "archive_number": case.get("archive_number"), "workspace_folder": case.get("workspace_folder"),
@@ -1047,9 +1050,10 @@ class CaseArchive:
     @archive_write_locked
     def topology_bind_case(self, case_id: str, binding: dict[str, Any], current_document_id: str | None = None):
         case = self._load_case(case_id)
-        self._require_writable_case(case)
         result = self._matter_store.bind_case_unlocked(case, binding, current_document_id=current_document_id)
-        self._save_case(case)
+        if not self._is_legacy_case(case):
+            self._save_case(case)
+        self._matter_store.finalize_binding_unlocked(result["binding_id"], case)
         return result
 
     def matter_search(self, query: str): return self._matter_store.search(query)
